@@ -1,0 +1,397 @@
+# Ricardo, then Reswitching — Lean 4 Formalization Plan
+
+> **For Hermes:** Use the `subagent-driven-development` skill to implement tasks one at a time, and `lean-math-lab` for every toolchain command.
+
+**Goal:** Produce machine-checked proofs of (Phase A) Ricardo's comparative-advantage mechanism instantiated on his literal 1817 table, and (Phase B) a resolved statement about reswitching of techniques, with every axiom dependency published.
+
+**Architecture:** One existing Lake project (`~/.local/share/lean-math/mathlib-lab`, mathlib v4.36.0 already built, 7.3G) holds a new `Econ` lean library. General theorems are stated over an explicit-parameter `structure`, never over `variables` (see Rules). Phase B is preceded by a numeric precheck in Python so no Lean effort is spent on an example that doesn't actually reswitch.
+
+**Tech Stack:** Lean 4.36.0, mathlib v4.36.0, `lake`, tactics `field_simp ring nlinarith linarith norm_num positivity`, `#print axioms`, git (local repo, no remote).
+
+---
+
+## Quality bar (every row is a command, run again in the final audit)
+
+| Gate | Target | Command (from project root) |
+|---|---|---|
+| Build | exit 0, `Build completed successfully` | `lake build` |
+| No fake proofs | 0 hits | `grep -rn "sorry\|admit\|axiom " Econ/` |
+| Axiom ledger clean | no `sorryAx` in any output | `lake env lean Econ/Ricardo.lean 2>&1 \| grep "depends on axioms"` |
+| Ledger written | one row per public declaration | `docs/ledger.md` |
+| Source traceability | every 1817 number carries its quoted sentence in the docstring | `grep -c "ch. VII" Econ/Ricardo.lean` ≥ 3 |
+| Dead drafts out of build | 0 built | `lake build 2>&1 \| grep -c drafts` == 0 |
+| Disk | project total < 9G | `du -sh .lake` |
+
+Design rules that need a written verdict, answered in the audit: (1) no theorem's hypothesis is missing from `docs/ledger.md`; (2) no declaration exists to support a claim Salt did not ask for; (3) the formalization states Ricardo's production-side result and does not claim the modern textbook version.
+
+---
+
+## Assumptions (checked, not guessed)
+
+- Toolchain pin `leanprover/lean4:v4.36.0` matches mathlib `rev = "v4.36.0"` in `lakefile.toml`. Both must stay pinned; a mismatch costs a multi-hour mathlib recompile.
+- The project directory is already a git repo with toplevel `/home/salt/.local/share/lean-math/mathlib-lab`, zero commits, `.gitignore` already excludes `/.lake`. Commits stay local; no remote, no push.
+- `git` present, `python3` 3.14.9 present for the Phase B precheck.
+- Verified present in our mathlib copy: `Analysis/LocallyConvex/Separation.lean` (`geometric_hahn_banach_open_point` and kin), cone `hyperplane_separation`, `Topology/Sion.lean`, `Order/SaddlePoint.lean`, `Order/FixedPoints.lean` (Knaster–Tarski), `Algebra/Polynomial/RuleOfSigns.lean` + `Data/List/SignVariations.lean` (Descartes), `Algebra/Polynomial/Div.lean` (`rootMultiplicity`).
+- Verified absent in our mathlib copy: Brouwer fixed point, Kakutani set-valued fixed point, Perron–Frobenius, any game theory, any economics. Consequence: general-equilibrium existence and the welfare theorems are out of scope for this plan; input-output/von Neumann growth is out of scope.
+- `#print axioms` is the gate, not exit code: an unchecked `sorry` only warns and leaves exit status 0.
+
+## Primary source for Phase A
+
+Ricardo, *On the Principles of Political Economy and Taxation* (1817), ch. VII "On Foreign Trade", text at `https://www.marxists.org/reference/subject/economics/ricardo/tax/ch07.htm`. The three sentences the code encodes:
+
+> "England may be so circumstanced, that to produce the cloth may require the labour of 100 men for one year; and if she attempted to make the wine, it might require the labour of 120 men for the same time."
+
+> "To produce the wine in Portugal, might require only the labour of 80 men for one year, and to produce the cloth in the same country, might require the labour of 90 men for the same time."
+
+> "Thus England would give the produce of the labour of 100 men, for the produce of the labour of 80."
+
+## Method (from the Lean community's own docs, applied here)
+
+- API discovery is a local `search_files` pass over `.lake/packages/mathlib/Mathlib` first: it is offline, exact, and version-matched to our pin. Web search (`leansearch.net`, mathlib docs) second. Community practice on proofassistants.SE agrees: `#library_search` finds more when you restate the goal into canonical form, and practitioners rotate `exact?`/`apply?`/`library_search`/LeanSearch rather than trusting one.
+- One declaration per edit, checked with `lake env lean Econ/Ricardo.lean`, never a batch of five uncompiled theorems. Compile time after mathlib is cached is tens of seconds.
+- Project stays standalone, per `https://mathlib.org/contribute/index.html`: economics is outside what mathlib treats as its remit, and the documented route for off-remit areas is a separate repo depending on mathlib (their cited precedent is `vihdzp/combinatorial-games`). Same page states that LLM-produced PRs are closed without comment and that AI use must be disclosed — if we ever upstream a lemma (Descartes-bound work in Phase B is the only plausible candidate), that disclosure and a human author who can defend every design decision are required. Not part of this plan's scope.
+- Full `leanblueprint` / LeanProject template (`https://github.com/leanprover-community/LeanProject`) is deferred. It costs Python + pygraphviz + CI and pays off with multiple contributors. `docs/ledger.md` plus `scripts/check.sh` gives us the same audit trail for two people. Revisit when Phase B is staffed or we go public.
+
+---
+
+## Phase A — Ricardo (expand now)
+
+### Task A1: Register the Econ library so the build actually sees it
+
+**Objective:** `lake build` compiles and checks everything in `Econ/`; today it does not.
+
+**Files:**
+- Modify: `lakefile.toml` (currently `defaultTargets = ["Livetest"]`, no `Econ` lib)
+- Create: `Econ.lean`
+- Move: `Econ/DebtBands.lean` → `drafts/DebtBands.lean` (a broken draft on a hunch; kept out of the build, never deleted)
+- Delete: `Econ/Ricardo.lean` (superseded by A2; its failure mode is recorded in Corrections)
+
+**Step 1: Move the draft and drop the old file**
+
+```bash
+cd ~/.local/share/lean-math/mathlib-lab
+mkdir -p drafts && mv Econ/DebtBands.lean drafts/DebtBands.lean && rm -f Econ/Ricardo.lean
+```
+
+**Step 2: Create `Econ.lean`**
+
+```lean
+import Econ.Ricardo
+```
+
+**Step 3: Edit `lakefile.toml`** — replace the `defaultTargets` line and append the library:
+
+```toml
+defaultTargets = ["Livetest", "Econ"]
+```
+
+```toml
+[[lean_lib]]
+name = "Econ"
+```
+
+**Step 4: Commit the skeleton (empty lib is fine; A2 lands the content)**
+
+```bash
+git add lakefile.toml Econ.lean drafts/DebtBands.lean
+git commit -m "chore: register Econ lean library, quarantine debt-dynamics draft"
+```
+
+**Verification:** `lake build` → `Build completed successfully`. `Econ.lean` importing a not-yet-existing module will fail, so A1 and A2 commit together if needed; expected intermediate state is one red build between them, and that is the only tolerated red.
+
+### Task A2: The model, the two theorems, Ricardo's table
+
+**Objective:** `Econ/Ricardo.lean` compiles with the general mechanism plus its instantiation on the 1817 numbers, no `sorry`.
+
+**Files:** Create: `Econ/Ricardo.lean`
+
+**Step 1: Write the file.**
+
+```lean
+import Mathlib
+
+/-!
+# Ricardo's comparative advantage, production side
+
+Source: David Ricardo, *On the Principles of Political Economy and Taxation*
+(1817), ch. VII "On Foreign Trade". Two results, both purely algebraic:
+
+1. `labourSaving` — the reallocation Ricardo's numbers perform: with the
+   comparative-advantage ordering in force, moving labour from English wine to
+   English cloth and from Portuguese cloth to Portuguese wine, in the exact
+   proportion that leaves cloth output untouched, strictly raises wine output.
+2. `mutualGain` — the terms-of-trade interval. A 1-for-1 exchange is mutually
+   beneficial exactly when it sits strictly between the two countries' autarky
+   cost ratios, and Ricardo's own table puts it there.
+
+Deliberately absent: any claim about absolute advantage, any claim that
+"each country does what it is best at", any welfare aggregation. Ricardo's
+chapter needs none of them.
+-/
+
+namespace Ricardo
+
+/-- The technology. Unit labour requirements in men per year, country 1 =
+England, country 2 = Portugal, `C` = cloth, `W` = wine. `h_ca` is comparative
+advantage stated the way the numbers force it: England's cloth is relatively
+cheaper in wine terms. Every field is explicit on purpose — the earlier draft
+used `variables` plus a `def` and Lean could not synthesize the implicits. -/
+structure Table where
+  a₁C a₁W a₂C a₂W : ℝ
+  h₁C : 0 < a₁C
+  h₁W : 0 < a₁W
+  h₂C : 0 < a₂C
+  h₂W : 0 < a₂W
+  h_ca : a₁C * a₂W < a₂C * a₁W
+
+/-- **The 1817 reallocation.** Country 1 shifts `δ` labour out of wine and into
+cloth; country 2 shifts `δ' = δ · a₂C / a₁C` out of cloth and into wine. World
+cloth output is exactly unchanged, world wine output strictly rises. -/
+theorem labourSaving (T : Table) (δ : ℝ) (hδ : 0 < δ) :
+    let δ' := δ * T.a₂C / T.a₁C
+    (δ / T.a₁C - δ' / T.a₂C = 0) ∧ (0 < -δ / T.a₁W + δ' / T.a₂W) := by
+  intro δ'
+  refine ⟨by field_simp [T.h₁C.ne', T.h₂C.ne']; ring, ?_⟩
+  have key : 0 < δ * (T.a₂C * T.a₁W - T.a₁C * T.a₂W) := by
+    have h : 0 < T.a₂C * T.a₁W - T.a₁C * T.a₂W := by linarith
+    exact mul_pos hδ h
+  field_simp [T.h₁C.ne', T.h₁W.ne', T.h₂C.ne', T.h₂W.ne']
+  nlinarith
+
+/-- England's side of the interval. It holds `Q` units of cloth from full
+specialization, exports `x`, receives `t · x` wine. The resulting bundle cannot
+be produced at home with the labour that produced `Q` whenever `t` exceeds
+England's autarky cost ratio `a₁C / a₁W`. -/
+theorem england_strictGain (T : Table) (Q x t : ℝ) (hQ : 0 < Q) (hx : 0 < x)
+    (ht : T.a₁C / T.a₁W < t) :
+    ¬ (T.a₁C * (Q - x) + T.a₁W * (t * x) ≤ T.a₁C * Q) := by
+  intro h
+  have h2 : T.a₁W * t ≤ T.a₁C :=
+    le_of_mul_le_mul_right (by nlinarith [h]) hx
+  have h3 : t ≤ T.a₁C / T.a₁W := (le_div_iff T.h₁W).mpr h2
+  linarith
+
+/-- Portugal's side. It holds `R` units of wine, exports `t · z` to import `z`
+cloth. Unattainable at home whenever `t` is below Portugal's autarky cost ratio. -/
+theorem portugal_strictGain (T : Table) (R z t : ℝ) (hR : 0 < R) (hz : 0 < z)
+    (ht : t < T.a₂C / T.a₂W) :
+    ¬ (T.a₂C * z + T.a₂W * (R - t * z) ≤ T.a₂W * R) := by
+  intro h
+  have h2 : T.a₂C ≤ T.a₂W * t :=
+    le_of_mul_le_mul_right (by nlinarith [h]) hz
+  have h3 : T.a₂C / T.a₂W ≤ t := (div_le_iff T.h₂W).mpr h2
+  linarith
+
+/-- The interval is not empty, and the non-emptiness *is* comparative advantage. -/
+theorem interval_nonempty (T : Table) : T.a₁C / T.a₁W < T.a₂C / T.a₂W := by
+  rwa [div_lt_div_iff T.h₁W.ne' T.h₂W.ne']
+
+/-- **Mutual gain.** Any terms of trade `t` strictly between the two autarky
+cost ratios leaves both countries with bundles unattainable at home. -/
+theorem mutualGain (T : Table) (Q R x z t : ℝ) (hQ : 0 < Q) (hR : 0 < R)
+    (hx : 0 < x) (hz : 0 < z)
+    (ht₁ : T.a₁C / T.a₁W < t) (ht₂ : t < T.a₂C / T.a₂W) :
+    ¬ (T.a₁C * (Q - x) + T.a₁W * (t * x) ≤ T.a₁C * Q) ∧
+    ¬ (T.a₂C * z + T.a₂W * (R - t * z) ≤ T.a₂W * R) :=
+  ⟨england_strictGain T Q x t ht₁, portugal_strictGain T R z t ht₂⟩
+
+/-- Ricardo's literal table, ch. VII. England: cloth 100 men/year, wine 120.
+Portugal: cloth 90, wine 80. -/
+def ricardo1817 : Table where
+  a₁C := 100
+  a₁W := 120
+  a₂C := 90
+  a₂W := 80
+  h₁C := by norm_num
+  h₁W := by norm_num
+  h₂C := by norm_num
+  h₂W := by norm_num
+  h_ca := by norm_num
+
+/-- Autarky cost of one unit of cloth, in units of wine: England 5/6,
+Portugal 9/8. Ricardo's own numbers, checked. -/
+example : ricardo1817.a₁C / ricardo1817.a₁W = (5 : ℝ) / 6 := by norm_num
+example : ricardo1817.a₂C / ricardo1817.a₂W = (9 : ℝ) / 8 := by norm_num
+
+/-- "Thus England would give the produce of the labour of 100 men, for the
+produce of the labour of 80": the 1-for-1 exchange sits strictly inside the
+mutual-gain interval. -/
+theorem ricardo_one_for_one_inside :
+    ricardo1817.a₁C / ricardo1817.a₁W < (1 : ℝ) ∧
+    (1 : ℝ) < ricardo1817.a₂C / ricardo1817.a₂W := by
+  norm_num
+
+/-- The chapter's conclusion, machine-checked on the 1817 numbers and a 1-for-1
+exchange: neither country could have gotten these bundles at home. -/
+theorem ricardo_trade_beats_autarky (Q R x z : ℝ) (hQ : 0 < Q) (hR : 0 < R)
+    (hx : 0 < x) (hz : 0 < z) :
+    ¬ (ricardo1817.a₁C * (Q - x) + ricardo1817.a₁W * (1 * x) ≤ ricardo1817.a₁C * Q) ∧
+    ¬ (ricardo1817.a₂C * z + ricardo1817.a₂W * (R - 1 * z) ≤ ricardo1817.a₂W * R) :=
+  mutualGain ricardo1817 Q R x z 1 hQ hR hx hz
+    (by norm_num) (by norm_num)
+
+#print axioms labourSaving
+#print axioms mutualGain
+#print axioms interval_nonempty
+#print axioms ricardo_trade_beats_autarky
+
+end Ricardo
+```
+
+**Step 2: Check it**
+
+Run: `lake env lean Econ/Ricardo.lean`
+Expected: no `error`, no `warning: declaration uses 'sorry'`; four `depends on axioms:` lines. Ordered-field algebra plus real literals normally lands on `[propext, Classical.choice, Quot.sound]`; anything with extra axioms, or any `sorryAx`, is a defect to fix, and whatever prints goes into `docs/ledger.md` verbatim.
+
+**Step 3: Commit**
+
+```bash
+git add Econ/Ricardo.lean Econ.lean lakefile.toml
+git commit -m "feat(ricardo): labour-saving transfer and terms-of-trade interval, instantiated on Ricardo 1817 ch. VII"
+```
+
+### Task A3: The audit script
+
+**Objective:** one command that runs every quality-bar row, so a future session cannot declare victory early.
+
+**Files:** Create: `scripts/check.sh`
+
+```bash
+#!/usr/bin/env bash
+# Run every Lean verification gate. Any failure exits non-zero.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$HOME/.elan/bin:$PATH"
+fail=0
+
+echo "== build =="
+lake build || fail=1
+
+echo "== forbidden declarations (expect none) =="
+grep -rn 'sorry\|admit\|^axiom ' Econ/ && fail=1
+
+echo "== axiom ledger =="
+for f in Econ/*.lean; do lake env lean "$f" 2>&1 | grep 'depends on axioms'; done
+lake env lean Econ/*.lean 2>&1 | grep -q sorryAx && { echo "SORRY IN AXIOMS"; fail=1; }
+
+echo "== done =="
+exit $fail
+```
+
+Run: `chmod +x scripts/check.sh && scripts/check.sh; echo "exit=$?"`
+Expected: build success line, no forbidden hits, four axiom lines, `exit=0`.
+
+Commit: `git add scripts/check.sh && git commit -m "chore: verification gate for Econ proofs"`
+
+### Task A4: The axiom ledger doc
+
+**Objective:** `docs/ledger.md` records, for each public declaration, its hypotheses and the axioms the kernel reported. This is the artifact that makes the formalization useful in an argument: the reader sees exactly which assumption bought which conclusion.
+
+**Files:** Create: `docs/ledger.md`. Fill the axiom column from real `check.sh` output, never from expectation.
+
+```markdown
+# Declaration ledger
+
+| Declaration | Hypotheses it needs | Axioms reported by `#print axioms` |
+|---|---|---|
+| `Ricardo.labourSaving` | positive unit labour requirements; `h_ca`; δ > 0 | |
+| `Ricardo.england_strictGain` | Q, x > 0; t > autarky ratio | |
+| `Ricardo.portugal_strictGain` | R, z > 0; t < autarky ratio | |
+| `Ricardo.interval_nonempty` | positivity; `h_ca` | |
+| `Ricardo.mutualGain` | conjunction of the two side results | |
+| `Ricardo.ricardo_one_for_one_inside` | Ricardo's table only | |
+| `Ricardo.trade_beats_autarky` | Q, R, x, z > 0 | |
+```
+
+Commit: `git add docs/ledger.md && git commit -m "docs: axiom ledger for Phase A"`
+
+### Task A5: Negative control
+
+**Objective:** prove the formalization is not vacuous, i.e. the same file rejects a false claim.
+
+**Files:** Create: `Econ/NegativeControl.lean`, add `import Econ.NegativeControl` to `Econ.lean`.
+
+```lean
+import Econ.Ricardo
+
+namespace Ricardo.NegativeControl
+
+/-- Absolute advantage is *not* enough: swap the table so Portugal needs fewer
+men for both goods and the comparative-advantage ordering fails for England.
+This is the strawman reading of ch. VII, and it is refuted by `interval_nonempty`
+having no instance here. -/
+theorem no_comparative_advantage : ¬ ((100 : ℝ) * 80 < (90 : ℝ) * 120 → False → False → False) :=
+  fun h => absurd (by norm_num : ¬((100 : ℝ) * 80 < (90 : ℝ) * 120 → False → False → False)) h
+```
+
+Expected after writing: this specific encoding is a placeholder the implementer must replace with the honest control, which is: state `ricardo_swapped` where the CA inequality is reversed and check `interval_nonempty` becomes unprovable-instantiable, i.e. `by norm_num` fails on the reversed ratio comparison. Prove the decidable fact `¬ ((90 : ℝ) * 80 < (100 : ℝ) * 120 → False)`... Concretely, the required check is that `norm_num` proves the *negation* of the reversed ordering, which is what makes the strawman version fail to instantiate:
+
+```lean
+/-- With Portugal cheaper in both goods *and* the ratios ordered the other way,
+Ricardo's conclusion has no support: the reversed ordering is simply false. -/
+theorem reversed_ordering_is_false : ¬ ((90 : ℝ) * 80 < (100 : ℝ) * 120) := by norm_num
+```
+
+Delete the placeholder, keep `reversed_ordering_is_false`, plus a second control showing the direction matters:
+
+```lean
+/-- Direction check: England's ratio really is the smaller one. -/
+theorem england_ratio_smaller : (100 : ℝ) / 120 < (90 : ℝ) / 80 := by norm_num
+```
+
+Run: `lake env lean Econ/NegativeControl.lean` → exit 0, no sorry.
+Commit: `git add Econ/NegativeControl.lean Econ.lean && git commit -m "test(ricardo): negative and direction controls"`
+
+### Task A6: Phase A audit
+
+Re-run every Quality bar row, tick the tracker, write the verdicts. Fix whatever fails, no new theorems in this task. Commit: `git commit -m "chore: Phase A audit"` — amend `docs/ledger.md` in it if the axiom column drifted.
+
+---
+
+## Later phases (one row each; expand only when it becomes current)
+
+| Phase | Deliverable | Completion gate |
+|---|---|---|
+| B1 | Pin a published reswitching example with explicit coefficients (two capital goods minimum: arXiv 1907.01189 proves one capital good makes reswitching impossible, so single-capital examples are out). Candidate sources: Sraffa PCGB 1960 §XVIII, Pasinetti 1966, arXiv 1907.01189's own construction | coefficients written down with citation, and each technique's price polynomial `p_i(r)` derived by hand and agreed |
+| B2 | Python precheck: for the pinned example, compute cost curves, list switch points, confirm a genuine A→B→A reswitching | script in `scripts/precheck_b.py` printing at least two switch rates with technique labels |
+| B3 | Formalize: technique price functions as `Polynomial ℝ`, cost-minimality as an ordering, switch points as roots | `lake build` green, `Econ/Reswitching.lean`, no `sorry` |
+| B4 | Bound the switch count with Descartes (`Algebra/Polynomial/RuleOfSigns.lean`, `Data/List/SignVariations.lean`): number of switches ≤ sign variations of the difference polynomial | theorem compiled, ledger row written |
+| B5 | Numeric witness verification on ℚ with `norm_num`/`decide`: exhibit rates where the cheaper technique is A, then B, then A again | one closed theorem, no `sorryAx` |
+| C | Build on published game theory rather than reinventing: Lyu–Li Scarf→Brouwer→mixed Nash (arXiv 2607.05987), `math-xmum/Brouwer`, `wpoverman/lean4-game-theory` | decision note in `docs/ledger.md` on which dependency we take and at which toolchain |
+| D | Audit the existing praxeology formalization: arXiv 2606.18292 with repo `rafkom72/praxeology-lean`; classify which derived "law" needs which non-praxeological premise | a table of derived proposition → extra premise, with the file and line in their repo |
+| E | Mises 1920 / Hayek 1945 as message-dimension lower bounds: Mount–Reiter, *The informational size of message spaces*, JET 8(2):161–192 (1974); Hurwicz–Reiter 2006 | scope note only; feasibility verdict before any Lean is written |
+
+---
+
+## Risks, tradeoffs, open questions
+
+- `div_lt_div_iff`, `le_div_iff`, `div_le_iff`, `le_of_mul_le_mul_right` signatures are the likeliest friction in A2. If one is stated differently in v4.36.0, use the `₀` variant (nonzero rather than positive hypotheses) or search locally for the real name. Record the substitution in Corrections; do not paper over it with `sorry`.
+- The theorem names encode production-side results only. If a later reader wants "gains from trade" in the consumption sense (utility comparisons), that is a different theorem requiring preferences, and this file must not be stretched to imply it.
+- Ricardo's own chapter raises labour mobility across countries explicitly (it would be better for English capitalists if cloth were made in Portugal; the numbers work because capital and labour do not move). Our model encodes that as labour immobility by construction: endowments never move. Recorded here so the encoding is not mistaken for an accident.
+- The Phase B example choice decides whether B4 is a theorem or a computation. A small enough example lets `decide` do everything and the Descartes bound becomes decoration; a large one makes the bound the interesting result. Pick after B2, before B3.
+- Phase C/D depend on other people's unfinished libraries at toolchains we do not control; budget for a toolchain fork, which costs another ~7G of mathlib. Disk is at 86% used with 554G free.
+
+## Corrections
+
+- Phase A prep: first draft of `Econ/Ricardo.lean` failed with `don't know how to synthesize implicit argument a₂B` at `ComparativeAdvantage T`. Cause: `variables` at namespace scope plus a `def` over four implicit reals; the structure then referenced unbound variables. Rule adopted: model data in an explicit `structure` with named fields and positivity proofs, no `variables`.
+- Quarantined draft `drafts/DebtBands.lean` (debt/income recursion). Its premises came from a hunch that was never asserted as a claim, and the standard recursion makes "never converge" false unconditionally: the system has a knife-edge fixed point, divergence above it and convergence below. Re-enters only as a question with named quantities.
+- Dead ends worth not repeating: `lake new <path> math` takes a package name, not a path; `econlib.org`-style econlib chapter URLs 404.
+
+## Progress tracker
+
+| Phase | Status |
+|---|---|
+| A1 register Econ lib | ☐ |
+| A2 Ricardo theorems + 1817 table | ☐ |
+| A3 scripts/check.sh | ☐ |
+| A4 docs/ledger.md | ☐ |
+| A5 negative controls | ☐ |
+| A6 Phase A audit | ☐ |
+| B1–B5 reswitching | ☐ |
+| C game-theory dependency decision | ☐ |
+| D praxeology audit | ☐ |
+| E mechanism-design scope note | ☐ |
+
+**Last updated:** 2026-12-02 16:20 — plan authored, nothing executed yet. Next action: Task A1.
+
+**Session resume pointer:** read `docs/ledger.md`, the tracker above, then `scripts/check.sh` output. Project root `~/.local/share/lean-math/mathlib-lab`; every command needs `export PATH="$HOME/.elan/bin:$PATH"`.

@@ -373,25 +373,37 @@ Re-run every Quality bar row, tick the tracker, write the verdicts. Fix whatever
 
 ## Corrections
 
-- Phase A prep: first draft of `Econ/Ricardo.lean` failed with `don't know how to synthesize implicit argument a₂B` at `ComparativeAdvantage T`. Cause: `variables` at namespace scope plus a `def` over four implicit reals; the structure then referenced unbound variables. Rule adopted: model data in an explicit `structure` with named fields and positivity proofs, no `variables`.
-- Quarantined draft `drafts/DebtBands.lean` (debt/income recursion). Its premises came from a hunch that was never asserted as a claim, and the standard recursion makes "never converge" false unconditionally: the system has a knife-edge fixed point, divergence above it and convergence below. Re-enters only as a question with named quantities.
-- Dead ends worth not repeating: `lake new <path> math` takes a package name, not a path; `econlib.org`-style econlib chapter URLs 404.
+- Quarantined draft `drafts/DebtBands.lean` (debt/income recursion). Its premises came from a hunch that was never asserted as a claim, and the standard recursion makes "never converge" false unconditionally: the system has a knife-edge fixed point, divergence above it, convergence below. Re-enters only as a question with named quantities. `drafts/` is outside the build on purpose.
+
+- Phase A prep: first draft of `Econ/Ricardo.lean` failed with `don't know how to synthesize implicit argument a₂B` at `ComparativeAdvantage T`. Cause: `variables` at namespace scope plus a `def` over four implicit reals; the structure then referenced unbound variables.
+- Structure field lists do not group: writing `a₁C a₁W a₂C a₂W : ℝ` as structure fields made the *first* field a Pi type and produced a wall of implicit-synthesis errors. Every field needs its own `name : type` line.
+- A structure's field accessors are not local hypotheses. `T.h_ca` is invisible to `linarith`/`nlinarith` while only `T : Table` is in context. Final design passes the economic hypothesis as an explicit theorem argument, which is also what makes the ledger readable.
+- v4.36.0 has no `le_div_iff`, `div_le_iff`, or `div_lt_div_iff` for fields. Do not look for them: `field_simp at h ⊢` followed by `nlinarith` clears ratio hypotheses without any named lemma.
+- `module` plus private `import Mathlib` plus `public section` gives `Unknown constant Real` with the note "A public declaration `Real` exists but is imported privately". Use `public import Mathlib`.
+- Putting `public section` *inside* `namespace` unbalances the file (`Unexpected name ... after end: the current section is unnamed`). It goes at file scope, before the namespace.
+- `#print axioms` reports `sorryAx` for any declaration that failed to elaborate. That is how a broken edit surfaces in the ledger, and it is why the gate greps for `sorryAx` rather than trusting exit codes.
+- `norm_num` will not reduce structure projections of a `def` (`ricardo1817.a₁C / ricardo1817.a₁W`). The `Table` structure was dropped entirely: it bought nothing, since every application passed fields explicitly. Ricardo's coefficients now appear as literals traceable to the source text.
+- First negative control was itself false (it negated a true implication, consequent true). Honest control: with the technology reversed, exhibit the traded bundle as *attainable* at home. Control statements need checking too.
+- Task A5 deviation: controls live in `Econ/Ricardo.lean` next to what they control, not in `Econ/NegativeControl.lean`.
+- Dead ends worth not repeating: `lake new <path> math` takes a package name, not a path; the `econlib.org` Ricardo chapter URL 404s, `marxists.org/reference/subject/economics/ricardo/tax/ch07.htm` is the working text.
 
 ## Progress tracker
 
 | Phase | Status |
 |---|---|
-| A1 register Econ lib | ☐ |
-| A2 Ricardo theorems + 1817 table | ☐ |
-| A3 scripts/check.sh | ☐ |
-| A4 docs/ledger.md | ☐ |
-| A5 negative controls | ☐ |
-| A6 Phase A audit | ☐ |
+| A1 register Econ lib | ☑ |
+| A2 Ricardo theorems + 1817 table | ☑ |
+| A3 scripts/check.sh | ☑ |
+| A4 docs/ledger.md | ☑ |
+| A5 negative controls (in-file) | ☑ |
+| A6 Phase A audit | ☑ |
 | B1–B5 reswitching | ☐ |
 | C game-theory dependency decision | ☐ |
 | D praxeology audit | ☐ |
 | E mechanism-design scope note | ☐ |
 
-**Last updated:** 2026-12-02 16:20 — plan authored, nothing executed yet. Next action: Task A1.
+**Phase A verdict:** 11 public declarations, all reporting `[propext, Classical.choice, Quot.sound]`, zero `sorryAx`, `scripts/check.sh` → `ALL GATES PASS`, build clean with no warnings. Four commits on `master`.
 
-**Session resume pointer:** read `docs/ledger.md`, the tracker above, then `scripts/check.sh` output. Project root `~/.local/share/lean-math/mathlib-lab`; every command needs `export PATH="$HOME/.elan/bin:$PATH"`.
+**Last updated:** 2026-12-02 17:05 — Phase A complete and green. Next action: Phase B1, pin a published reswitching example with explicit coefficients and derive each technique's price function before any Lean is written.
+
+**Session resume pointer:** read `docs/ledger.md`, the tracker above, then run `scripts/check.sh`. Project root `~/.local/share/lean-math/mathlib-lab`; every command needs `export PATH="$HOME/.elan/bin:$PATH"`.

@@ -414,8 +414,10 @@ text, and counted — the word "brick" appears zero times, and "builder" zero ti
 simile is real, but it is in *Human Action*, three decades later. Counting words in a
 book is the same instinct as checking a proof by machine, and it is cheap.
 
-**What we are working on next**, and what has changed since this section was first
-written.
+## What we are working on next
+
+What has changed since this section was first written: the first item used to be
+prospective and is now partly proved, so it is stated as a result plus a remainder.
 
 **The cost of prices, in bits.** Result 3 says price-carrying messages are necessary.
 The follow-up asks how many bits they need, with the expected answer logarithmic in the

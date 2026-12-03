@@ -253,6 +253,41 @@ theorem need_decay_can_be_negative :
     (needA 0 + needB 0) - (needA 1 + needB 1) < (0 : ℝ) := by
   norm_num [needA, needB]
 
+/-! ## The pincer's other half: the instantaneous reading also MISSES a failure -/
+
+/-- A third winding schedule, deliberately **not** an arithmetic progression: bills `10, 6, 3`.
+Used only to place the "at any moment" reading of *this rate* on the wrong side of a failure too. -/
+def needC : ℕ → ℝ
+  | 0 => 10
+  | 1 => 6
+  | 2 => 3
+  | _ => 0
+
+/-- Feasibility against the `needC` schedule (same shape as `covers`, different requirements). -/
+def coversC (S₀ d : ℝ) : Prop :=
+  needC 0 ≤ S₀ ∧ needC 1 ≤ S₀ - d ∧ needC 2 ≤ S₀ - 2 * d
+
+/-- **A failure the instantaneous reading misses.** Over the coming period the need falls
+`10 - 6 = 4`, so Hayek's "at any moment" reading of *this rate* is `4`. A fund starting at `10`
+and falling at `3.9` is *slower* than that — his test registers no fall-off "faster than this
+rate," hence no danger. Yet it fails: at date 2 only `10 - 2·3.9 = 2.2` is left against a bill of
+`3`. This is the false-negative counterpart to the buffer's false-positive (`falloff_...`). Read
+as the instantaneous decay of the need, "only when the fall-off is faster than this rate does the
+structure fail" is wrong in **both** directions: too strict under slack, too lax here. It is
+exactly right if "this rate" instead means the true maximum `min (10-6) ((10-3)/2) = 3.5` — but
+that is not a quantity a banker can read off "at any moment," which is the whole force of his
+phrasing. -/
+theorem instantaneous_reading_misses_a_failure :
+    ((3.9 : ℝ) ≤ needC 0 - needC 1) ∧ ¬ coversC 10 3.9 := by
+  refine ⟨?_, ?_⟩
+  · show (3.9 : ℝ) ≤ (10 : ℝ) - 6
+    norm_num
+  · intro h
+    rcases h with ⟨-, -, h2⟩
+    rw [show needC 2 = (3 : ℝ) from rfl,
+        show (10 : ℝ) - 2 * 3.9 = 2.2 from by norm_num] at h2
+    exact (by norm_num : ¬ ((3 : ℝ) ≤ 2.2)) h2
+
 /-- The chosen counterfactual arm, stated: the winding-down process presents no requirement after
 date 2, so `needA 3` unfolds to `0` (this is a definitional unfolding, `rfl`, not a finding).
 Flagging how little it carries: the schedule's post-completion value reaches no other theorem
@@ -274,5 +309,6 @@ theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ) := rfl
 #print axioms aggregate_need_rises_when_a_process_starts
 #print axioms need_decay_can_be_negative
 #print axioms nothing_is_due_after_completion
+#print axioms instantaneous_reading_misses_a_failure
 
 end Econ.Pipeline

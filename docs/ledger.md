@@ -425,9 +425,10 @@ maximum exactly at the tight budget and undershoots it once there is slack.
 | `dmax_at_two_budgets` (renamed from `binding_date_switches_at_the_tight_budget`) | none | `dmax 10 = 4` (the two arms tie at `S₀ = 10`) and `dmax 12 = 5` (the later-date arm governs). Two point evaluations of `dmax`, not a proved switch: at the tight budget the arms tie so no date is uniquely binding, and where they cross is a property of the chosen `10,6,2` schedule, not a theorem over `S₀` |
 | `aggregate_need_rises_when_a_process_starts` | none | one process starting at date 1 and aggregate need goes 10 → 11 |
 | `need_decay_can_be_negative` | none | so "the rate at which the need for capital decreases" is negative, and "falling faster than it" is satisfied by every positive fall-off |
+| `instantaneous_reading_misses_a_failure` | none | the false-negative twin: a decelerating wind-down (10, 6, 3), `S₀ = 10`, `d = 3.9` is *slower* than the instantaneous decay (4) so Hayek's at-any-moment test sees no danger, yet date 2 is uncovered (`2.2 < 3`). With the buffer's false-positive this is the pincer: the instantaneous reading of "this rate" is wrong in both directions |
 | `nothing_is_due_after_completion` | none | `needA 3 = 0` by `rfl`: a definitional unfolding, not a finding. Flagged how little it carries — the post-completion value reaches no other theorem (the apparatus is blind to dates past 2), so the "through date 3" fork is a modelling choice, not a dependency of any result |
 
-All eleven: `[propext, Classical.choice, Quot.sound]`.
+All twelve: `[propext, Classical.choice, Quot.sound]`.
 
 **What is not in the file, stated so a referee finds it early.** The level comparison "the
 pipeline completes iff the fund covers every live date" is the *definition* of `covers`, not a

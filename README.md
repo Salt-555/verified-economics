@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and twelve theorems about how trade, prices, money and capital work, each one checked by
+One hundred and thirteen theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 112 -->
+<!-- theorem-count: 113 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -731,6 +731,12 @@ The answer is a split verdict, and it is the most interesting thing in this file
   falls (4): here the true maximum is 5, so outrunning that rate is safe. It does **not** refute
   his literal "only when" sentence — that falling too fast is *necessary* for failure — which this
   file neither asserts nor denies.
+- **And the same reading misses a real failure.** Change the wind-down to bills 10, 6, **3** and
+  start the fund at 10 falling at 3.9. The need still looks like it is falling at 4, so 3.9 is "not
+  faster than this rate" and the test sees no danger — yet at period 2 only 2.2 is left for a bill
+  of 3, and the structure fails. The instantaneous reading is wrong *both* ways: too strict when
+  there is slack, too lax here. It is right only if "this rate" means the true maximum (3.5), which
+  is not something a banker reads off "at any moment" (`instantaneous_reading_misses_a_failure`).
 - **Why it flips — now a theorem, with its limit.** `covers_iff` states the general fact the
   whole example runs on: the fund covers the pipeline **exactly when** the budget reaches the first
   bill and the fall-off is at most `min (S₀-6) ((S₀-2)/2)`. Above the tight budget that ceiling
@@ -758,7 +764,7 @@ the one-period statistic ever misfires. Whether slack buys time depends on wheth
 with the processes already started" is about those processes, which is what the sentence says.
 
 <details>
-<summary><b>Exact statement and axioms (11 results)</b></summary>
+<summary><b>Exact statement and axioms (12 results)</b></summary>
 
 File: [`Econ/Pipeline.lean`](Econ/Pipeline.lean).
 
@@ -806,6 +812,18 @@ theorem aggregate_need_rises_when_a_process_starts :
 
 theorem need_decay_can_be_negative :
     (needA 0 + needB 0) - (needA 1 + needB 1) < (0 : ℝ)
+
+def needC : ℕ → ℝ
+  | 0 => 10
+  | 1 => 6
+  | 2 => 3
+  | _ => 0
+
+def coversC (S₀ d : ℝ) : Prop :=
+  needC 0 ≤ S₀ ∧ needC 1 ≤ S₀ - d ∧ needC 2 ≤ S₀ - 2 * d
+
+theorem instantaneous_reading_misses_a_failure :
+    ((3.9 : ℝ) ≤ needC 0 - needC 1) ∧ ¬ coversC 10 3.9
 
 theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ)
 ```

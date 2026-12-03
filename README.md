@@ -351,20 +351,44 @@ protocol type first, so agents can hold genuinely different kinds of private
 information — the honest statement of the source theorem needs that, and encoding
 it is the interesting half.
 
-**The Austrian capital and money tradition, read from its own texts rather than
-from its caricatures.** That tradition contains a specific claim about the *shape*
-of investment: a builder draws blueprints for a house larger than his brick
-supply, and the damage is that the blueprints were never physically attainable —
-not that brick prices rose. Formalized, that is a statement about physical
-feasibility in a multi-stage production structure under a distorted interest rate,
-which is a different object from the quantity theory and a different object again
-from the Kiyotaki–Wright matching game. The formalizable skeleton we are chasing is
-a credit injection that raises money-claims without raising goods, a production
-structure whose completion requires those goods, and a proof of what is lost when
-the shortfall is discovered late rather than early. Nothing about it is claimed in
-this repository yet. The primary-source reading is underway; whatever comes back,
-including results that *refute* the Austrian position, gets a file, a row in the
-ledger, and a plain-language section here.
+**The Austrian capital and money tradition, read from its own texts rather than from
+its caricatures.** Here is the claim in its author's own words. Mises is answering the
+charge that his theory is an "overinvestment" theory (*Human Action*, 1949, ch. XX §6):
+
+> The whole entrepreneurial class is, as it were, in the position of a master-builder
+> whose task it is to erect a building out of a limited supply of building materials.
+> If this man overestimates the quantity of the available supply, he drafts a plan for
+> the execution of which the means at his disposal are not sufficient. He oversizes the
+> groundwork and the foundations and only discovers later in the progress of the
+> construction that he lacks the material needed for the completion of the structure.
+> It is obvious that our master-builder's fault was not overinvestment, but an
+> inappropriate employment of the means at his disposal.
+
+That is not a sentence about the price level. Taken literally it is a sentence about a
+plan written against a stock of physical inputs that does not exist: the blueprint is
+*physically unattainable*, and the damage shows up as unfinished structure rather than
+as rising brick prices. So the formalizable content is a feasibility claim about a
+multi-stage production structure under a distorted interest rate — a different object
+from the quantity theory, and a different object again from the Kiyotaki-Wright
+matching game above. The skeleton we are chasing: a credit injection that raises
+money-claims without raising goods, a production structure whose completion requires
+those goods, and a proof of what is lost when the shortfall is discovered late instead
+of early.
+
+Three attribution findings, because the story is normally told wrong. The simile is
+**Mises's own, in *Human Action*** — not Rothbard's. The familiar "bricks, wood, glass,
+shingles" enumeration is **Robert P. Murphy's** expansion of it
+(*Understanding Money Mechanics*, 2021, ch. 8). And the analogy is **not in *The
+Theory of Money and Credit* at all**, though that is the citation people give: we
+downloaded the text and counted, and "brick" and "builder" each occur exactly zero
+times. Checking a citation by counting words in the document is the same instinct that
+made us check a theorem by machine, and it has now caught four references in this
+project that were assumed rather than read.
+
+Nothing about the Austrian program is claimed in this repository yet. The
+primary-source reading is underway; whatever comes back, including results that
+*refute* the Austrian position, gets a file, a row in the ledger, and a plain-language
+section here.
 
 ## The tools we chose not to build
 

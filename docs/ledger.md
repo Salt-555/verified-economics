@@ -11,13 +11,13 @@ Every row's axiom column is copied from tool output, not from expectation.
 | Declaration | What it needs | Reads as |
 |---|---|---|
 | `Ricardo.labourSaving` | positivity of the four unit labour requirements; `h_ca : a₁C·a₂W < a₂C·a₁W`; `δ > 0` | the reallocation: cloth output exactly unchanged, wine output strictly up |
-| `Ricardo.england_strictGain` | `0 < a₁W`; `x > 0`; `a₁C / a₁W < t` | England's traded bundle is unattainable at home |
-| `Ricardo.portugal_strictGain` | `0 < a₂W`; `z > 0`; `t < a₂C / a₂W` | Portugal's traded bundle is unattainable at home |
+| `Ricardo.england_bundle_unattainable` | `0 < a₁W`; `x > 0`; `a₁C / a₁W < t` | England's traded bundle is unattainable at home |
+| `Ricardo.portugal_bundle_unattainable` | `0 < a₂W`; `z > 0`; `t < a₂C / a₂W` | Portugal's traded bundle is unattainable at home |
 | `Ricardo.interval_nonempty` | `0 < a₁W`; `0 < a₂W`; `h_ca` | comparative advantage *is* the nonemptiness of the mutual-gain interval |
-| `Ricardo.mutualGain` | both side results' hypotheses | terms of trade inside the interval ⟹ both gain |
+| `Ricardo.mutualUnattainability` | both side results' hypotheses | terms of trade inside the interval ⟹ neither traded bundle is producible at home (NOT a welfare claim: no preferences in this file) |
 | `Ricardo.ricardo_ca` | none | 100·80 < 90·120, Ricardo's table satisfies `h_ca` |
 | `Ricardo.ricardo_one_for_one_inside` | none | 5/6 < 1 < 9/8: the 1-for-1 exchange is inside the interval |
-| `Ricardo.ricardo_trade_beats_autarky` | `x > 0`; `z > 0` | the chapter's conclusion on the 1817 coefficients |
+| `Ricardo.ricardo_traded_bundles_unattainable` | `x > 0`; `z > 0` | the chapter's conclusion on the 1817 coefficients |
 | `Ricardo.ricardo_reallocation` | none | 10 man-years England + 9 Portugal: cloth unchanged, wine up 7/240 |
 | `Ricardo.reversed_tech_trade_attainable` | `0 ≤ x` | control: reverse England's technology and the same trade is attainable at home |
 | `Ricardo.reversed_tech_ratio_fails` | none | control: the strict-gain premise genuinely fails there |
@@ -27,7 +27,7 @@ Every row's axiom column is copied from tool output, not from expectation.
 - `h_ca` is the only economic hypothesis in the production-side results. Strip
   it and `labourSaving` and `interval_nonempty` have nothing to prove from.
 - `x ≤ Q` (do not export more cloth than you hold) is **not** a premise of
-  `england_strictGain`. It is a modelling constraint on admissible trades, and
+  `england_bundle_unattainable`. It is a modelling constraint on admissible trades, and
   the inequality never consults it. Recorded so nobody later mistakes the
   omission for an oversight.
 - No preference, utility, welfare, or equilibrium concept appears anywhere in
@@ -52,7 +52,7 @@ the text's own numbers, in the two sentences quoted in `Econ/Ricardo.lean`.
 | Declaration | What it needs | Reads as |
 |---|---|---|
 | `costDiff_factorises` | none | unit-cost difference is `-R((R-2)(R-3))`, exact |
-| `switch_points_independent_of_wage` | `0 < w` | scaling both costs by a wage changes no switch point |
+| `switch_points_independent_of_wage` | `0 < w` | **Demoted 2026-12-02.** `w * a < w * b ↔ a < b`: a fact about ordering in ℝ (`mul_lt_mul_of_pos_left`). The model contains no wage variable, so it cannot be evidence about wage normalization; the economic content is in `unitCost`, not here. Kept as a remark, not carried as a result. |
 | `A_cheaper_at_zero_interest` | none | at `R = 1` cost is embodied labour: 10 < 12 |
 | `A_cheaper_below_first_switch` | `1 ≤ R`, `R < 2` | A cost-minimising below the first switch |
 | `B_cheaper_between_switches` | `2 < R`, `R < 3` | B cost-minimising between the switches |
@@ -60,7 +60,7 @@ the text's own numbers, in the two sentences quoted in `Econ/Ricardo.lean`.
 | `reswitching` | none | A at `R = 3/2`, B at `R = 5/2`, A at `R = 4` |
 | `switch_iff` | `1 ≤ R` | the switch points are exactly 2 and 3, no others |
 | `quad_not_three_roots` | not all three coefficients zero | a non-zero quadratic has at most two roots |
-| `at_most_two_switch_points` | the two methods differ; `0 < R₁,R₂,R₃` | the paper's general "up to two" bound, proved for arbitrary coefficients |
+| `at_most_two_switch_points` | the two methods differ; `0 < R₁,R₂,R₃` | **Status corrected 2026-12-02.** The degree of a polynomial. Fratini's own sentence contains the proof; this makes the hypotheses explicit for arbitrary coefficients. Housekeeping, not a contribution. |
 | `duration_first_switch` | none | `Θ_A = 21/10 > 2 = Θ_B` at `R = 2` |
 | `duration_second_switch` | none | `Θ_A = 71/32 < 37/16 = Θ_B` at `R = 3` |
 | `affine_one_crossing_only` | `r₁ < r₂ < r₃` | an affine function cannot be negative at both ends and positive between |

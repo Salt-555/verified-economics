@@ -492,7 +492,125 @@ convex and compact three files over. The error came from grepping for applied vo
 "quasiconvex"). Rule: **search mathlib by the mathematical structure you need, never by
 the applied name you would give it.**
 
+## Strategy pivot, 2026-12-02 evening: the field is not empty, and C1 is cancelled
+
+An independent review fan-out (`deleg_7546c964`) reported that formalized economics already
+has serious libraries. I did not take its word; I opened the sources.
+
+- FACT, verified by me at `arXiv:2606.16144` (Bei, Ma, Jing, Fu, Tang; EC'26 AI-EconCS
+  workshop), §2.2 verbatim: *"Representative completed formalizations include Arrow's
+  theorem, Gibbard–Satterthwaite, Zermelo-style determinacy, linear-programming strong
+  duality and Farkas' lemma, minimax via Loomis' theorem, the Brouwer, KKM, and Scarf
+  fixed-point theorems, VCG mechanisms, Myerson's optimal auction, Gale–Shapley's
+  deferred acceptance algorithm, the cut-and-choose procedure and dubins-spanier procedure
+  for cake cutting, and the existence of EFX allocations for two agents. At the snapshot
+  described in this paper, EconCSLib contains over 40,000 lines of Lean code and over
+  1,300 theorems/lemmas, without any additional axioms."* Repo
+  `github.com/gametheoryinlean/EconCSLib`.
+- FACT, verified: a second, independent library of the same name — `arXiv:2606.13306`
+  (Garg), 20 formalized papers plus shared libraries for probability, auctions, matching
+  markets and social choice; repo `github.com/nikhgarg/EconCSLib`. The first paper has a
+  §1.2 "Concurrent Work" section acknowledging the other. Also cited there:
+  `dominikpeters/socialchoicelean`, `mixedmatched/formalizing-game-theory`,
+  `vihdzp/combinatorial-games`, Holliday–Norman–Pacuit voting theory in Lean,
+  Caminati–Kerber–Lange–Rowat auction verification (EC'15).
+- FACT, checked at `raw.githubusercontent.com/.../lean-toolchain`: BOTH EconCSLib repos pin
+  `leanprover/lean4:v4.30.0` (Garg's `v4.30.0-rc2`) against our `v4.36.0`. Six toolchain
+  versions behind. So "just depend on EconCSLib" costs what the Lyu–Li option cost at
+  C5. Cross-pin interop, not existence, is the real bottleneck in this subfield.
+- FACT, verified: **Nisan–Segal, "The communication requirements of efficient
+  allocations and supporting prices", *JET* 129 (2006) 192–224** (ScienceDirect
+  S0022053105000311), abstract: *"any communication finding a value-maximizing allocation
+  in a private-information economy must also discover supporting prices (in general
+  personalized and nonlinear). In particular, to allocate L indivisible items between two
+  agents, a price must be revealed for each of the 2^L − 1 bundles... hence
+  exponential."* This is the exact formal content of the calculation-problem claim, already
+  a theorem.
+- UNVERIFIED (reviewer-supplied, not yet confirmed by me): Mount–Reiter (1974) *JET*
+  8(2):161–192; Jordan (1982) *JET* 28(1):1–18. My own remembered anchors
+  (Hurwicz, Groves–Hurwicz 1977, Reiter 2001) were flagged as memory, and one was the
+  wrong shape for the claim. Nisan–Segal is the right target.
+
+**C1 `Econ/Minimax.lean` is cancelled.** Sion already *is* von Neumann and EconCSLib
+already has minimax; it was a ~50-line instantiation dressed as a step. Nash is not
+blocked on my pin alone either — Brouwer/KKM/Scarf exist there, on a stale pin.
+
+**Still unoccupied, as an observation rather than a consolation:** both EconCSLibs are
+EconCS — mechanism design, social choice, matching, auctions, fair division. Neither
+touches capital theory, distribution or classical political economy. That is the branch
+this corpus already sits in.
+
+### Paper 1 (target): an impossibility, not an exhibit
+
+*Capital-intensity indices: an impossibility.* Not "Fratini formalized", which is a
+checkmark on a 2018 note. The statement is a `forAll`: no real-valued index of a technique,
+continuous and a function of the labour coefficients alone, ranks techniques in the order
+cost-minimization selects them at every interest factor — and no such index extends the
+two-date average period of production. Reswitching is the witness: an index would need
+`I(A) < I(B)` at `R = 3/2` and `I(B) < I(A)` at `R = 5/2`. Generality over admissible
+indices is what makes it a theorem instead of an example. Requires the two things
+`Econ/Reswitching.lean` currently punts: the neighbourhood form of the `Θ` ordering, and
+Fratini's proposition 3 (net output per worker, eqs. 12–13). Aimed at named live claims
+(Cachanosky–Lewin 2014/2016; Lewin–Cachanosky 2018a,b) — verify those
+citations before citing. Venues: *Review of Political Economy*, *Metroeconomica*,
+*Cambridge Journal of Economics*, Lean as appendix. Most of the work is stating the axioms
+on the index defensibly, not proving them in Lean. Frame on the theorem, not the school.
+
+### Paper 2 (target): the calculation problem as a communication lower bound
+
+Formalize the finite core of Nisan–Segal: two agents, `L` indivisible items,
+deterministic protocols as decision trees over finite message sets; prove that computing a
+value-maximizing allocation forces a price for each of the `2^L − 1` bundles, hence
+communication exponential in `L`. Chosen because it needs only `Fin`, `Finset.card` and
+counting — no topology, no measure, no equilibrium existence — which is why it is
+tractable where GE formalization is not. **Lower bounds are the unfilled niche; existence
+results are what a prover hands you easily, which is why EconCSLib is full of them.** Read
+Nisan–Segal in full before writing Lean against it.
+
+### Do not
+
+minimax; Nash; the praxeology audit as a paper (`arXiv:2606.18292` did the first-order
+formalization; the honest yield of an audit is a taxonomy of carried-in premises, which is
+an essay).
+
+## Corrections, 2026-12-02 evening (from `deleg_7546c964`; each reproduced by me before acting)
+
+1. **The sorry gate was dead.** `scripts/check.sh:19` ran `lake env lean Econ/*.lean`;
+   `lean` accepts exactly one file, so it printed its usage banner and exited 1, and the
+   banner contains no `sorryAx` — the grep could never fire on any input. Reproduced:
+   `Expected exactly one file name`. Since `sorry` only *warns* and `lake build` passes with
+   warnings, this was the one check meant to catch a fake proof. `:17` also printed errors
+   without setting `fail`. Fixed with a per-file audit loop **plus a self-test that plants
+   `drafts/Gap.lean` and fails the entire gate unless the kernel reports `sorryAx` for it.**
+   A detector never shown to fire is not a detector.
+2. **`Verified/Check.lean` was compiled by nothing.** `defaultTargets` listed `Livetest` and
+   `Econ`; the gate scanned `Econ/` only; and the spike header claimed the gate scanned
+   `Verified/` too. Fixed: `[[lean_lib]] Verified` with `roots = ["Check"]`, added to
+   `defaultTargets` and to the gate's file list.
+3. **"the bound the literature asserts for fifty years and never proves" was false, and I
+   said it to Salt out loud.** Fratini's own sentence contains the proof: a nonzero
+   quadratic has at most two roots, which is literally `quad_not_three_roots`. Retracted in
+   the module docstring, the theorem docstring and the ledger. Most inflated sentence in a
+   corpus whose whole claim is that prose never outruns the kernel.
+4. **`switch_points_independent_of_wage` is `mul_lt_mul_of_pos_left`.** The model contains no
+   wage variable, so it is a fact about the ordering on ℝ; the economic content lives in
+   `unitCost`. Demoted to a remark in the ledger, kept in the file.
+5. **Four Ricardo names asserted welfare the statements do not establish.** `mutualGain`,
+   `england_strictGain`, `portugal_strictGain`, `ricardo_trade_beats_autarky` prove
+   *unattainability*, and with no preferences in the file an unattainable bundle can also be
+   worse. Renamed to `mutualUnattainability`, `england_bundle_unattainable`,
+   `portugal_bundle_unattainable`, `ricardo_traded_bundles_unattainable`; the docstrings
+   already said the true thing, which is exactly why the names were referee bait.
+   `labourSaving` gained a scope note: marginal accounting identity, no feasibility
+   constraint on `δ`, no welfare claim.
+6. **My "the space is empty" claim was wrong and I delivered it to Salt as strategy.** I had
+   found arXiv:2607.05987 and never searched for *libraries*. Same shape as the Sion miss
+   one day apart: searched the vocabulary I expected, not the territory. New rule: before
+   any "nobody has done this", search the artifact type (library, registry, repo), not just
+   papers.
+
 ## Progress tracker
+
 
 | Phase | Status |
 |---|---|

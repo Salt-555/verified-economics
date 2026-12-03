@@ -22,7 +22,7 @@ Two general results, both purely algebraic:
    into English cloth and from Portuguese cloth into Portuguese wine, in the
    exact proportion that leaves cloth output untouched, strictly raises wine
    output.
-2. `mutualGain` — the terms-of-trade interval. An exchange is mutually
+2. `mutualUnattainability` — the terms-of-trade interval. An exchange is mutually
    beneficial exactly when the terms of trade sit strictly between the two
    countries' autarky cost ratios, and Ricardo's own table puts a 1-for-1
    exchange inside that interval.
@@ -39,7 +39,13 @@ namespace Ricardo
 wine into cloth; country 2 (Portugal) shifts `δ · a₂C / a₁C` out of cloth into
 wine. World cloth output is exactly unchanged; world wine output strictly
 rises. All of the economic content sits in `h_ca`, the comparative-advantage
-ordering. -/
+ordering.
+
+Read it for what it is: a marginal transformation identity plus a strict
+inequality on the wine delta. It imposes no feasibility constraint on `δ` — a
+real reallocation cannot draw more labour from a sector than that sector has —
+and it asserts no welfare improvement. Call it a per-unit-of-reallocation
+accounting identity under `h_ca`. -/
 theorem labourSaving {a₁C a₁W a₂C a₂W : ℝ}
     (h₁C : 0 < a₁C) (h₁W : 0 < a₁W) (h₂C : 0 < a₂C) (h₂W : 0 < a₂W)
     (h_ca : a₁C * a₂W < a₂C * a₁W)
@@ -61,7 +67,7 @@ terms of trade `t` (wine per unit of cloth) beat England's autarky cost ratio
 Note what is *not* a premise: `Q` need only be the reference labour bundle, and
 `x ≤ Q` (not exporting more cloth than exists) is a modelling constraint that
 this inequality never uses. -/
-theorem england_strictGain {a₁C a₁W : ℝ} (h₁W : 0 < a₁W)
+theorem england_bundle_unattainable {a₁C a₁W : ℝ} (h₁W : 0 < a₁W)
     (Q x t : ℝ) (hx : 0 < x)
     (ht : a₁C / a₁W < t) :
     ¬ (a₁C * (Q - x) + a₁W * (t * x) ≤ a₁C * Q) := by
@@ -77,7 +83,7 @@ theorem england_strictGain {a₁C a₁W : ℝ} (h₁W : 0 < a₁W)
 /-- Portugal's side. Holding `R` units of wine, exporting `t · z` of them to
 import `z` cloth. Unattainable at home whenever `t` is below Portugal's autarky
 cost ratio `a₂C / a₂W`. -/
-theorem portugal_strictGain {a₂C a₂W : ℝ} (h₂W : 0 < a₂W)
+theorem portugal_bundle_unattainable {a₂C a₂W : ℝ} (h₂W : 0 < a₂W)
     (R z t : ℝ) (hz : 0 < z)
     (ht : t < a₂C / a₂W) :
     ¬ (a₂C * z + a₂W * (R - t * z) ≤ a₂W * R) := by
@@ -102,13 +108,13 @@ theorem interval_nonempty {a₁C a₁W a₂C a₂W : ℝ}
 /-- **Mutual gain.** Any terms of trade strictly between the two autarky cost
 ratios leaves both countries holding bundles they could not have produced at
 home with the same labour. -/
-theorem mutualGain {a₁C a₁W a₂C a₂W : ℝ}
+theorem mutualUnattainability {a₁C a₁W a₂C a₂W : ℝ}
     (h₁W : 0 < a₁W) (h₂W : 0 < a₂W)
     (Q R x z t : ℝ) (hx : 0 < x) (hz : 0 < z)
     (ht₁ : a₁C / a₁W < t) (ht₂ : t < a₂C / a₂W) :
     ¬ (a₁C * (Q - x) + a₁W * (t * x) ≤ a₁C * Q) ∧
     ¬ (a₂C * z + a₂W * (R - t * z) ≤ a₂W * R) :=
-  ⟨england_strictGain h₁W Q x t hx ht₁, portugal_strictGain h₂W R z t hz ht₂⟩
+  ⟨england_bundle_unattainable h₁W Q x t hx ht₁, portugal_bundle_unattainable h₂W R z t hz ht₂⟩
 
 /-!
 ## Ricardo's table, ch. VII
@@ -139,10 +145,10 @@ theorem ricardo_one_for_one_inside :
 
 /-- The chapter's conclusion, machine-checked on the 1817 coefficients under a
 1-for-1 exchange: neither country could have obtained these bundles at home. -/
-theorem ricardo_trade_beats_autarky (Q R x z : ℝ) (hx : 0 < x) (hz : 0 < z) :
+theorem ricardo_traded_bundles_unattainable (Q R x z : ℝ) (hx : 0 < x) (hz : 0 < z) :
     ¬ ((100 : ℝ) * (Q - x) + 120 * (1 * x) ≤ 100 * Q) ∧
     ¬ ((90 : ℝ) * z + 80 * (R - 1 * z) ≤ 80 * R) :=
-  mutualGain (by norm_num) (by norm_num) Q R x z 1 hx hz (by norm_num) (by norm_num)
+  mutualUnattainability (by norm_num) (by norm_num) Q R x z 1 hx hz (by norm_num) (by norm_num)
 
 /-- The reallocation on Ricardo's own coefficients: England moves 10 man-years
 out of wine into cloth, Portugal moves 9 man-years out of cloth into wine.
@@ -158,7 +164,7 @@ theorem ricardo_reallocation :
 120 for cloth, 100 for wine) and keep the same 1-for-1 exchange: the traded
 bundle is now plainly attainable at home, because England's autarky cost ratio
 6/5 no longer sits below the terms of trade. So the hypothesis in
-`england_strictGain` is load-bearing, and the main theorem is not quietly true
+`england_bundle_unattainable` is load-bearing, and the main theorem is not quietly true
 for every input. -/
 theorem reversed_tech_trade_attainable (Q x : ℝ) (hx : 0 ≤ x) :
     (120 : ℝ) * (Q - x) + 100 * (1 * x) ≤ 120 * Q := by linarith
@@ -167,13 +173,13 @@ theorem reversed_tech_trade_attainable (Q x : ℝ) (hx : 0 ≤ x) :
 theorem reversed_tech_ratio_fails : ¬ ((120 : ℝ) / 100 < (1 : ℝ)) := by norm_num
 
 #print axioms labourSaving
-#print axioms england_strictGain
-#print axioms portugal_strictGain
+#print axioms england_bundle_unattainable
+#print axioms portugal_bundle_unattainable
 #print axioms interval_nonempty
-#print axioms mutualGain
+#print axioms mutualUnattainability
 #print axioms ricardo_ca
 #print axioms ricardo_one_for_one_inside
-#print axioms ricardo_trade_beats_autarky
+#print axioms ricardo_traded_bundles_unattainable
 #print axioms ricardo_reallocation
 #print axioms reversed_tech_trade_attainable
 #print axioms reversed_tech_ratio_fails

@@ -1,7 +1,7 @@
 name = "livetest"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Livetest", "Econ"]
+defaultTargets = ["Livetest", "Econ", "Verified"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -19,3 +19,6 @@ name = "Livetest"
 
 [[lean_lib]]
 name = "Econ"
+
+[[lean_lib]]
+name = "Verified"

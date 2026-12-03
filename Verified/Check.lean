@@ -1,7 +1,18 @@
-import Mathlib
+/-
+Copyright (c) 2026 salt and Artemis. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Artemis
+-/
+module
+
+public import Mathlib
+
+public section
 
 /-!
-Verification probe: two real proofs, no `sorry`, plus the axiom audit.
+Verification probe: three real proofs, no placeholders, plus the axiom audit.
+Exists so the verification gate has something it is *known* to reject if it stops
+working — see the self-test in `scripts/check.sh`.
 -/
 
 /-- Squares of sums dominate four times the product. -/

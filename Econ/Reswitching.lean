@@ -66,8 +66,14 @@ root-finding, no values read off a figure.
 
 Formalized: eqs. (5), (6) as `unitCost`, eq. (3) as `simpleCost`, the eq. (11)
 difference, the regime pattern with the switch-back, the exact switch set, the §4
-general "up to two" bound (`at_most_two_switch_points`, which the paper states and
-never proves), and the cost-weighted average period `Θ` at the two switch points.
+general "up to two" bound (`at_most_two_switch_points`), and the cost-weighted
+average period `Θ` at the two switch points. To be exact about the status of that
+bound: it is the degree of a polynomial. Fratini's own sentence carries the reason
+("as this expression is a second-degree polynomial, there can be up to two..."),
+so formalizing it establishes nothing new mathematically; what the formalization
+buys is that the bound is pinned to the exact hypotheses (methods distinct,
+interest factors positive) instead of being waved at. Do not cite it as a
+contribution.
 
 Not formalized: the neighbourhood form of the `Θ` ordering (the theorems here are
 at the switch points, which is weaker than "in a neighbourhood of"), and the
@@ -261,12 +267,17 @@ theorem quad_not_three_roots (c₀ c₁ c₂ : ℝ)
     simpa using h₁
   exact hne ⟨hc₀, hc₁, hc₂⟩
 
-/-- **At most two switch points, for arbitrary methods.** This is the general
-statement of Fratini §4 — "as this expression is a second-degree polynomial, there
-can be up to two different interest-factor levels for which `p_a – p_b = 0`" —
-which the paper asserts and never proves. Proved here for every pair of distinct
-three-date methods, not just the footnote-6 pair: three positive interest factors
-cannot all be switch points. `reswitching` above shows the bound 2 is attained. The
+/-- **At most two switch points, for arbitrary methods.** Fratini §4: "as this
+expression is a second-degree polynomial, there can be up to two different
+interest-factor levels for which `p_a – p_b = 0`".
+
+HONEST STATUS: the paper's sentence already contains the proof, because a nonzero
+quadratic has at most two roots, and that is what `quad_not_three_roots` is. This
+theorem is a restatement with the hypotheses made explicit — the two methods
+distinct, the interest factors positive — for every pair of three-date methods
+rather than the footnote-6 pair alone. It is a housekeeping result, not a new
+mathematical fact, and it should never be described as having settled an
+open question. `reswitching` above shows the bound 2 is attained. The
 distinctness hypothesis is needed: if the two methods coincide, costs are equal
 everywhere and every rate is a "switch point". -/
 theorem at_most_two_switch_points (a₁ a₂ a₃ b₁ b₂ b₃ : ℝ)

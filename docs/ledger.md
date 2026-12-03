@@ -438,6 +438,38 @@ structure; Hayek's overlapping stages are not modelled.
 
 ---
 
+# The overlapping-process declarations (`Econ/Processes.lean`)
+
+Motivated by Hayek's three-way split of the fund (printed p. 139, opened — see
+`docs/citations.md` C19). A process is a dated requirement schedule; an economy is a `List` of
+them; `aggregate procs t` is their dated sum; `feasible` checks the fund against the aggregate on
+the same three live dates `Econ/Pipeline.covers` uses. Processes are *given*, never chosen: no
+price, no interest rate, no agent, and nothing in the file starts a process.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `aggregate_cons` | none | housekeeping: the dated sum of a cons list is the head plus the sum of the tail |
+| `aggregate_nil` | none | housekeeping: the dated sum of no processes is zero |
+| `needA_is_three_processes` | none | Pipeline's buffer schedule `(10,6,2)` is the pointwise sum of three winding-down processes `(6,4,1)+(3,1)+(1,1,1)` |
+| `decomposition_not_unique` | none | the same schedule is also `(4,4,2)+(4,1)+(2,1)`: feasibility is a statement about sums, so the fund cannot distinguish the two economies |
+| `needC_is_three_processes` | none | Pipeline's missed-failure schedule `(10,6,3)` is `(6,4,2)+(3,1,1)+(1,1)`, and no summand is ramping up |
+| `three_process_buffer_covered` | none | that three-process economy is covered at `S₀ = 12`, `d = 5`: the buffer is not a single-process artifact |
+| `three_process_missed_failure_fails` | none | the other three-process economy is not covered at `S₀ = 10`, `d = 3.9`: the false negative is not a single-process artifact either |
+| `aggregate_noninc_of_processes_noninc` | `∀ p ∈ procs, p 1 ≤ p 0` | a sum of pointwise nonincreasing schedules is nonincreasing (`ℝ` linearity only; no economics in the proof) |
+| `rising_aggregate_needs_a_ramping_process` | `aggregate procs 0 < aggregate procs 1` | contrapositive: a rising aggregate need forces some process to grow. This is the content behind "the need is not decreasing" in Pipeline |
+
+All nine: `[propext, Classical.choice, Quot.sound]`.
+
+**What is not in the file, stated so a referee finds it early.** `feasible` inspects dates 0, 1, 2
+only — the same three-date window Pipeline commits to; a schedule with a later live date is out of
+scope by that choice, not by a theorem. No process is chosen or started, so
+`rising_aggregate_needs_a_ramping_process` is a fact about sums and its economic reading ("a new
+process has begun") is a reading, logged in C19. `Process` is unrestricted `ℕ → ℝ`: no
+nonnegativity or finite-support hypothesis, because no result above needs one.
+
+
+---
+
 # Gate probe declarations
 
 `Verified/Check.lean`. Three ordinary true propositions whose only job is to be a

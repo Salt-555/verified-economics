@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and thirteen theorems about how trade, prices, money and capital work, each one checked by
+One hundred and twenty-two theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 113 -->
+<!-- theorem-count: 122 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -26,6 +26,7 @@ axioms each one rests on, for readers who want them.
   - [7. Many sound plans that fail only when added together](#7-many-sound-plans-that-fail-only-when-added-together)
   - [8. The same amount of money, spent in the wrong order](#8-the-same-amount-of-money-spent-in-the-wrong-order)
   - [9. Hayek's fall-off test, and the buffer that breaks it](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it)
+  - [10. One fund, several processes: what a structure is, and what the sum hides](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -66,7 +67,8 @@ part of this repository, documented rather than hidden.
 | [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and exactly what it takes to make it slope downward | the one-unit case proved from almost nothing; the many-unit case shown to need a value scale, which closes the gap — a claim we first got backwards and then corrected | `Econ/Demand.lean` (23) |
 | [7](#7-many-sound-plans-that-fail-only-when-added-together) | Plans can be jointly impossible while every one of them is individually sound — the part of the boom story that is arithmetic | proved, with witnesses | `Econ/Aggregate.lean` (6) |
 | [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved; the general negative (any total-only test is blind) is a theorem | `Econ/Shape.lean` (6) |
-| [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (9) |
+| [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack — and wrong in the other direction too | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (12) |
+| [10](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides) | What several processes demand together, and the one thing that can make a total need rise | proved; both of section 9's counterexamples shown to be sums of ordinary processes | `Econ/Processes.lean` (9) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -832,10 +834,109 @@ theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ)
 fall-offs at a budget are exactly the numbers at or below `dmax`, once the budget clears the first
 bill. The middle two results are what make `dmax` a maximum rather than a guess: the sustainable rate
 is attainable, and everything above it uncovers a date. `nothing_is_due_after_completion` is a
-fact about our own definition, kept because the modelling fork above turns on it. No interest
+definitional unfolding, kept because the modelling fork above is a choice *about* that value; no
+theorem in the file depends on it. No interest
 rate, no price, no bank and no agent appears anywhere in the file.
 
+Axiom set of all twelve: `propext, Classical.choice, Quot.sound`.
+</details>
+
+## 10. One fund, several processes: what a structure is, and what the sum hides
+
+Hayek's word for what a boom distorts is a *structure*: many processes sitting at different stages,
+each needing to be kept going while the oldest ones are finished. Section 9 ran its two
+counterexamples on a single schedule of bills, and the fair objection is that one schedule is not a
+structure at all. This section answers that objection, and turns up a fact worth having on its own.
+
+A process is a list of bills falling due at successive dates. An economy is several of them running
+at once, and what the fund has to meet on any given date is their **sum**.
+
+- **Both of section 9's counterexamples survive being made of ordinary processes.** The bill pattern
+  that let a "too fast" fall-off finish safely (10, then 6, then 2) is the sum of three winding-down
+  processes: one paying 6, 4, 1; one paying 3, 1; one paying 1, 1, 1. And the pattern where a
+  "slow enough" fall-off still ran out (10, 6, 3) is likewise the sum of three processes — none of
+  which is starting anything, which is what makes that one hard to wave away. So neither result
+  needed us to invent a single process that spends 10, then 6, then 2. No process behaves like that.
+- **The fund cannot see who it owes.** A completely different trio (4, 4, 2 and 4, 1 and 2, 1)
+  produces exactly the same bills on every date. Feasibility is a statement about sums, so to the
+  fund the two economies are the same economy.
+- **Only something starting can make the total need rise.** If every process asks for no more next
+  date than it asks this date, the total cannot rise either. So on the occasions when the total
+  *does* rise — the case where Hayek's "rate at which the need for capital decreases" stops being a
+  number at all, which section 9's last bullet turned on — some process must be growing. That is his
+  own first use of the fund, "part of the fund available will be used to start new processes,"
+  arriving as an arithmetic necessity rather than as a description.
+
+What this section is not: nobody here chooses anything, no price or interest rate appears, and
+nothing starts a process by itself. The last result is a fact about sums of schedules, and "has
+started" means only "demanding more next date than this one." The numerals are ours, not Hayek's.
+
+<details>
+<summary><b>Exact statement and axioms (9 results)</b></summary>
+
+File: [`Econ/Processes.lean`](Econ/Processes.lean). Each schedule is written as an `if`-chain on
+the date so that its value at an arbitrary later date reduces; only the bills matter.
+
+```lean
+abbrev Process := ℕ → ℝ
+
+def aggregate (procs : List Process) (t : ℕ) : ℝ := (procs.map (fun p => p t)).sum
+
+def feasible (procs : List Process) (S₀ d : ℝ) : Prop :=
+  aggregate procs 0 ≤ S₀ ∧ aggregate procs 1 ≤ S₀ - d ∧ aggregate procs 2 ≤ S₀ - 2 * d
+
+-- winding-down processes; the bills each one presents
+def procA : Process :=
+  fun t => if t = 0 then 6 else if t = 1 then 4 else if t = 2 then 1 else 0
+def procB : Process :=
+  fun t => if t = 0 then 3 else if t = 1 then 1 else 0
+def procC : Process :=
+  fun t => if t = 0 then 1 else if t = 1 then 1 else if t = 2 then 1 else 0
+
+-- a second, different decomposition of the same bills
+def procD : Process :=
+  fun t => if t = 0 then 4 else if t = 1 then 4 else if t = 2 then 2 else 0
+def procE : Process :=
+  fun t => if t = 0 then 4 else if t = 1 then 1 else 0
+def procF : Process :=
+  fun t => if t = 0 then 2 else if t = 1 then 1 else 0
+
+-- the decomposition of the missed-failure bills
+def procG : Process :=
+  fun t => if t = 0 then 6 else if t = 1 then 4 else if t = 2 then 2 else 0
+def procH : Process :=
+  fun t => if t = 0 then 3 else if t = 1 then 1 else if t = 2 then 1 else 0
+def procI : Process :=
+  fun t => if t = 0 then 1 else if t = 1 then 1 else 0
+
+theorem needA_is_three_processes : ∀ t, aggregate [procA, procB, procC] t = needA t
+
+theorem decomposition_not_unique : ∀ t, aggregate [procD, procE, procF] t = needA t
+
+theorem needC_is_three_processes : ∀ t, aggregate [procG, procH, procI] t = needC t
+
+theorem three_process_buffer_covered : feasible [procA, procB, procC] 12 5
+
+theorem three_process_missed_failure_fails : ¬ feasible [procG, procH, procI] 10 3.9
+
+theorem aggregate_cons (p : Process) (ps : List Process) (t : ℕ) :
+    aggregate (p :: ps) t = p t + aggregate ps t
+
+theorem aggregate_nil (t : ℕ) : aggregate [] t = 0
+
+theorem aggregate_noninc_of_processes_noninc (procs : List Process)
+    (h : ∀ p ∈ procs, p 1 ≤ p 0) : aggregate procs 1 ≤ aggregate procs 0
+
+theorem rising_aggregate_needs_a_ramping_process (procs : List Process)
+    (h : aggregate procs 0 < aggregate procs 1) : ∃ p ∈ procs, p 0 < p 1
+```
+
+`needA` and `needC` are the two schedules from `Econ/Pipeline.lean`, so the first and third results
+are what make section 9's counterexamples structural rather than stipulated.
+`aggregate_cons` and `aggregate_nil` are housekeeping about sums, labelled as such.
+
 Axiom set of all nine: `propext, Classical.choice, Quot.sound`.
+
 </details>
 
 ## The whole Austrian program, claim by claim
@@ -1079,6 +1180,7 @@ invisible is not verifying anything.
 | `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
 | `Econ/Demand.lean` | the law of demand: proved for one unit from almost nothing, false for two units with an explicit table |
 | `Econ/Pipeline.lean` | Hayek's maximum fall-off rate: when a one-period test for "saving is falling too fast" reads the true threshold, and the budget slack that makes it misfire |
+| `Econ/Processes.lean` | what a capital structure is here: several dated processes against one fund, the two fall-off counterexamples rebuilt as sums of processes, and the fact that only a starting process can make total need rise |
 | `Econ/Shape.lean` | malinvestment is not overinvestment: equal total outlays, one completable plan and one not, plus the proof that a total-only feasibility test cannot tell them apart |
 | `Econ/Aggregate.lean` | the arithmetic behind "the impossibility is in the sum": jointly impossible plans, each individually sound, plus the rule that would prevent it and what that rule costs |
 | `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |

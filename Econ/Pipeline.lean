@@ -257,7 +257,7 @@ theorem need_decay_can_be_negative :
 
 /-- A third winding schedule, deliberately **not** an arithmetic progression: bills `10, 6, 3`.
 Used only to place the "at any moment" reading of *this rate* on the wrong side of a failure too. -/
-def needC : ℕ → ℝ
+@[expose] def needC : ℕ → ℝ
   | 0 => 10
   | 1 => 6
   | 2 => 3

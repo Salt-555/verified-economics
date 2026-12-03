@@ -1,21 +1,63 @@
 # Verified economics: machine-checked results in Lean 4
 
-Forty-three theorems about how trade, prices and money work, each one checked by
+[![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
+
+Forty-six theorems about how trade, prices and money work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
-on your own laptop ([instructions further down](#check-it-yourself-rather-than-trusting-us)).
+on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
 
-A proof assistant does not understand economics and cannot be argued with. It
+**Everything on this page is navigable, and nothing above a grey fold-out bar
+contains an equation.** The fold-outs hold the exact formal statements and the
+axioms each one rests on, for readers who want them.
+
+## Contents
+
+- [Start here: what this is](#start-here-what-this-is)
+- [The results, at a glance](#the-results-at-a-glance)
+  - [1. Better at everything, still needs to trade](#1-better-at-everything-still-needs-to-trade)
+  - [2. The interest rate is not a dial](#2-the-interest-rate-is-not-a-dial)
+  - [3. You cannot design your way out of prices](#3-you-cannot-design-your-way-out-of-prices)
+  - [4. Barter contains no money](#4-barter-contains-no-money)
+- [What is not proved, said plainly](#what-is-not-proved-said-plainly)
+- [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
+- [What we are working on next](#what-we-are-working-on-next)
+- [The tools we chose not to build](#the-tools-we-chose-not-to-build)
+- [Check it yourself rather than trusting us](#check-it-yourself-rather-than-trusting-us)
+- [Our mistakes, left in on purpose](#our-mistakes-left-in-on-purpose)
+- [Layout](#layout)
+- [License and citing](#license-and-citing)
+
+## Start here: what this is
+
+Economics argues in words, and words let the same theorem mean something slightly
+different on every page it appears on. So we write the claims down in a formal
+language and hand them to a proof assistant, which refuses to be charmed. It
 checks a proof against the rules of logic, line by line. If it accepts a theorem,
 the theorem follows from its stated assumptions with no gaps, no "it can be
 shown", and no appeal to intuition. Everything here rests on three standard
 logical building blocks and nothing else: no hidden assumption, no placeholder
 steps.
 
-## The results, in plain language
+What comes back is a list of what survives, what collapses, and what turns out to
+depend on an assumption nobody noticed being made. A proof assistant does not make
+an economics claim true. It makes it impossible to be vague. Several famous
+arguments turn out, when you write down what they actually say, to be saying
+something different from what everybody remembered — and that is the interesting
+part of this repository, documented rather than hidden.
 
-### 1. Being better at everything still leaves you needing to trade
+## The results, at a glance
+
+| | The claim | Status | Formalized in |
+|---|---|---|---|
+| [1](#1-better-at-everything-still-needs-to-trade) | Ricardo's comparative advantage does not need money prices to be true | proved | `Econ/Ricardo.lean` (11) |
+| [2](#2-the-interest-rate-is-not-a-dial) | Reswitching: the interest rate is not a dial that reads off capital scarcity | proved | `Econ/Reswitching.lean` (14) |
+| [3](#3-you-cannot-design-your-way-out-of-prices) | Any procedure that allocates efficiently is already speaking in prices | proved, **both directions** | `Econ/Prices.lean` (12) |
+| [4](#4-barter-contains-no-money) | A barter economy contains no medium of exchange | definitions and the counting part proved | `Econ/Medium.lean` (6) |
+| — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
+
+## 1. Better at everything, still needs to trade
 
 Suppose one producer is absolutely better than another at making both goods. The
 naive conclusion is that the worse producer has nothing to offer. The theorem says
@@ -28,9 +70,28 @@ This is David Ricardo's comparative advantage from 1817, usually presented with 
 story about cloth and wine plus a hand-wave about "opportunity cost". Here the
 reasoning is exact and the conditions are written down rather than implied.
 
-*Formalized in `Econ/Ricardo.lean` (11 results).*
+<details>
+<summary><b>Exact statement and axioms (11 results)</b></summary>
 
-### 2. The interest rate is not a dial that reads off how scarce capital is
+`mutualUnattainability` is the headline: for positive labour coefficients and any
+terms of trade `t` strictly between the two autarky cost ratios
+(`a₁C / a₁W < t < a₂C / a₂W`), *neither* country can produce the bundle it ends up
+holding at home with the labour it contributed. Both strictly gain, and no price
+level, exchange rate, or labour theory of value appears in the statement.
+
+`ricardo_reallocation` runs Ricardo's own Chapter VII table on his own numbers
+(England 100 cloth / 120 wine, Portugal 90 / 80): England moves 10 man-years out of
+wine into cloth, Portugal moves 9 man-years out of cloth into wine, world cloth is
+unchanged, world wine strictly rises. `reversed_tech_trade_attainable` and
+`reversed_tech_ratio_fails` are negative controls: reverse the technology and the
+traded bundle becomes plainly attainable at home, so the cost-ratio hypothesis is
+load-bearing and the theorem is not quietly true for any data.
+
+Axiom set of every declaration: `propext, Classical.choice, Quot.sound` — the
+ordinary background of mathlib, with nothing economics-specific smuggled in.
+</details>
+
+## 2. The interest rate is not a dial
 
 This one was an actual fight between Cambridge, England and Cambridge,
 Massachusetts in the 1960s, and it was settled with word games and authority
@@ -51,12 +112,42 @@ amount of capital" as a single measurable quantity, which is exactly the
 assumption that begs the question. Nothing in this file is permitted to use an
 aggregate capital quantity at all.
 
-*Formalized in `Econ/Reswitching.lean` (14 results).*
+<details>
+<summary><b>Exact statement and axioms (14 results)</b></summary>
 
-### 3. Any procedure that gets allocation right is already speaking in prices
+`reswitching` is the whole result in one line, on two techniques with integer
+coefficients and no plotting anywhere:
 
-The main result. A 2006 theorem of Noam Nisan and Ian Segal that had never been
-formally proved anywhere before — not in Lean, not in Coq, not in Isabelle.
+```lean
+theorem reswitching :
+    pA (3 / 2) < pB (3 / 2) ∧ pB (5 / 2) < pA (5 / 2) ∧ pA 4 < pB 4
+```
+
+Technique A is cheaper at rate `3/2`, loses at `5/2`, and wins again at `4`.
+`costDiff_factorises` explains why by factoring the cost gap,
+`pA R - pB R = -(R · (R - 2) · (R - 3))`, and `switch_iff` pins the switch points to
+exactly `2` and `3`. `at_most_two_switch_points` and `quad_not_three_roots` are the
+general ceiling: two techniques with three dated inputs can cross at most twice, so
+the phenomenon is as bounded as it is real.
+
+The refinement worth knowing: `affine_one_crossing_only` and
+`no_reswitching_under_simple_interest` prove that under **simple** interest the cost
+difference is affine, so two techniques cross at most once and reswitching cannot
+occur. Reswitching is therefore a property of compounding, not of capital — which is
+a sharper thing to have proved than the textbook example itself.
+
+Axiom set: `propext, Classical.choice, Quot.sound`.
+</details>
+
+## 3. You cannot design your way out of prices
+
+The main result, and the reason this repository exists. Proposition 1 of Nisan &
+Segal, *"The communication requirements of efficient allocations and supporting
+prices"*, J. Econ. Theory 129(1):192–224, 2006 — proved there in prose, and read off
+the author-hosted PDF before we encoded anything (`docs/citations.md` records the
+DOI). Our search found no machine-checked proof of either direction anywhere — not in
+Lean, not in Coq, not in Isabelle — and the searches themselves are recorded in that
+ledger rather than asserted.
 
 Setting: a group of people with private information about what they value. A
 *procedure* is any scheme for reaching a decision: somebody proposes something,
@@ -69,28 +160,74 @@ The theorem: such a procedure reliably reaches efficient outcomes **if and only
 if** its messages can be read as carrying prices.
 
 One direction is the classical fact that competitive prices deliver efficient
-outcomes. The other direction is the strange one, and it is the result. If your
-procedure works, then it is *already* a price system, whether or not anyone
-intended it. You do not get to design a clever non-price mechanism that achieves
-efficient allocation. The prices are neither assumed nor chosen: they can be
-**extracted mechanically from the messages**, as "the most any agent could have
-been paid to accept this message instead of what he announced". A procedure that
-reliably allocates well cannot help but be quoting prices.
+outcomes — the First Welfare Theorem. The other direction is the strange one, and
+it is the result worth staring at. If your procedure works, then it is *already* a
+price system, whether or not anyone intended it. You do not get to design a clever
+non-price mechanism that achieves efficient allocation. The prices are neither
+assumed nor chosen: they can be **extracted mechanically from the messages**, as
+"the most any agent could have been paid to accept this message instead of the one
+he announced". A procedure that reliably allocates well cannot help but be quoting
+prices.
 
-The easy half is that prices imply efficiency (the First Welfare Theorem, a few
-lines). The hard step is the one economists skip in prose: showing that each
-agent's individual worst case can be assembled into one coherent scenario, which
-requires that what a message means depends only on each agent's own information
-and not on what the others happen to hold. The proof names exactly which
-assumption does that work — something the original paper never says out loud.
+The easy half takes a few lines. The hard step is the one economists skip in prose:
+showing that each agent's individual worst case can be assembled into one coherent
+scenario, which needs a message's meaning to depend only on each agent's own
+information and not on what the others happen to hold. In our encoding that fact is
+structural rather than assumed — a message *is* a profile of one valuing per agent,
+so the set of profiles sending it is a product of per-agent sets, and the per-agent
+maximizers assemble for free. We read this as the job their Privacy Preservation
+condition is doing. That last sentence is **our reading of their text, not a claim
+about what they say**; the encoding choice is stated in the file header so you can
+disagree with it.
 
 We also proved the class of such procedures is not empty: a concrete
-"declare-everything" mechanism satisfies the hypothesis. So this is a
-characterization of something, not a statement about nothing.
+"declare-everything" mechanism satisfies the hypothesis, so this characterizes
+something rather than nothing.
 
-*Formalized in `Econ/Prices.lean` (12 results).*
+<details>
+<summary><b>Exact statement and axioms (12 results)</b></summary>
 
-### 4. Barter contains no money, and that is a theorem rather than a mood
+Central result `prop1`, stated as the paper's Proposition 1 reads — an if and only
+if, with its Existence clause carried as a visible hypothesis:
+
+```lean
+theorem prop1 (P : Protocol N K M V) (valuation : V → K → ℝ) (hex : hasExistence P) :
+    (∀ u : N → V, realizesEfficient P valuation u) ↔
+      ∃ (p : M → N → K → ℝ), ∀ (u : N → V) (m : M), m ∈ accepted P u →
+        PriceEquilibrium (profile valuation u) (p m) (P.outcome m)
+```
+
+Read it left to right: "the procedure announces an efficient allocation at every
+message its users would accept" is *equivalent* to "there is a price vector attached
+to each message such that, whenever a profile of types accepts that message, the
+allocation it announces is a competitive equilibrium for those types at those
+prices." `PriceEquilibrium` is Definition 2 verbatim: agent-wise optimality
+`u i k' - p i k' ≤ u i k - p i k` for every agent and every alternative allocation,
+plus the aggregate condition `∑ i, p i k' ≤ ∑ i, p i k`.
+
+The two halves are proved separately and one is nearly free.
+`firstWelfare_of_priceEquilibrium` (prices ⇒ efficiency, the First Welfare Theorem)
+uses **no** efficiency hypothesis and no finiteness on the allocation set — it is
+adding up inequalities. The content is `prop1_onlyIf`, via `messagePrices_attained`
+and `sum_messagePrices_le_zero`: prices are defined as a supremum of each agent's
+surplus over exactly the types who would have accepted the message he did, and the
+per-agent maximizers are then assembled into a single profile.
+
+Two honest scope notes, both also in the file header. Agents are modelled
+homogeneous — one value type shared by all — which is why a per-agent refactor is a
+logged prerequisite for the bit-counting branch. And `hex` is *carried because the
+paper states the result for protocols where a message is always available, but our
+proof never consumes it*; Lean even warns us so, and we left the warning in place
+rather than deleting the hypothesis and quietly narrowing the theorem.
+
+Non-vacuity is witnessed, not asserted: `directRevelation`,
+`directRevelation_realizes` and `exists_prices_directRevelation` exhibit a
+declare-everything protocol that satisfies the left side.
+
+Axiom set of all twelve: `propext, Classical.choice, Quot.sound`.
+</details>
+
+## 4. Barter contains no money
 
 Kiyotaki and Wright's 1989 model is the standard answer to "why would anybody
 accept a thing nobody wants to consume?" Three goods, three kinds of people; each
@@ -113,16 +250,42 @@ exchange"), then proves the two facts that need no economics at all:
 Two of these six results depend on **no axioms whatsoever**, which is as
 constructive as mathematics gets.
 
-*Formalized in `Econ/Medium.lean` (6 results). The hard part of their model — that
-an equilibrium exists, that in one parameter region none does, and that in another
-region which equilibrium you land in is decided by what people believe the others
-will do — is not proved yet.*
+Worth saying, because it cuts against how this literature is usually described: the
+1989 model is a **commodity-money** model. Three perishable goods, no issuing
+authority, no money supply variable. It is not a defence of fiat money and it is
+not a refutation of it.
 
-## What is *not* proved, said plainly
+<details>
+<summary><b>Exact statement and axioms (6 results)</b></summary>
+
+`barter_is_not_a_medium (m : Good) : ¬ isMedium barter m` — immediate from the
+definitions, and it uses **no axioms at all**: under the barter rule agent `i`
+accepts a good only if it is the one he produces, so the medium condition
+(`i` accepts `m`, and `m ≠ i`) is unsatisfiable.
+
+`eight_ways` turns their prose cardinality into a computation. Their reduced
+strategies are "each of three types picks one of the two goods it can hold", which
+we encode as a dependent type:
+
+```lean
+abbrev ReducedProfile : Type := (i : Good) → { g : Good // g ∈ holdable i }
+
+theorem card_holdable (i : Good) : Fintype.card (holdable i) = 2 := by decide
+theorem eight_ways : Fintype.card ReducedProfile = 8 := by decide
+```
+
+So "exactly eight ways" is a `#eval`-able fact about a type rather than a sentence in
+a paper — which is the least we can do before claiming to have reproduced their case
+analysis. `trades_symmetric` also uses no axioms; `modelAFundamental_has_a_medium`
+uses only `propext`, and the rest sit inside `propext, Classical.choice, Quot.sound`.
+</details>
+
+## What is not proved, said plainly
 
 - **Money's emergence is not proved yet.** Only the rules of the Kiyotaki–Wright
-  game and the shape of their strategy space are checked. Existence, uniqueness
-  and belief-driven multiplicity are still to come.
+  game and the shape of their strategy space are checked. Existence, the parameter
+  region where *no* steady-state equilibrium exists, and the belief-driven
+  multiplicity in another region are still to come.
 - Two formulas in the Kiyotaki–Wright paper were unreadable in the copy we could
   access. Wherever a result eventually depends on them they will appear in the
   code as **named assumptions, visible in the theorem statement**, never as facts.
@@ -140,62 +303,147 @@ will do — is not proved yet.*
   common knowledge of what is possible. The results concern what any decision
   procedure must *communicate*, given those assumptions. Each source file says so
   at the top.
+- **The one claim we took back.** We once sketched an argument that debt growing
+  faster than income faster than is sustainable must eventually fail to roll over.
+  The algebra worked; the economics did not. The model gave its borrower an outside
+  option no sovereign in a closed system has — paying off in full at the terminal
+  date without consequence — so the "crash" was a boundary condition we invented,
+  not a conclusion. We de-asserted the headline, kept the arithmetic, and
+  quarantined the file with a banner saying exactly that. The *sound* nearby
+  theorem is different and we state that instead: an **open** economy, where a
+  foreign lender genuinely can refuse, has a maximum sustainable debt-to-GDP growth
+  rate `(1+r)/(1+g)`, and exceeding it exhausts that lender's tolerance. That is a
+  balance-of-payments argument, not a fiscal-sustainability argument.
+
+## Two honesty rules, enforced by machinery
+
+**The formula you cannot open, you do not assert.** Some of our sources reach us
+only as third-party copies with unreliable mathematics. Any theorem that would
+need one of those formulas carries it as a *named hypothesis* in the statement, so
+the dependency is visible in the type, and it is listed as unverified in
+[`docs/ledger.md`](docs/ledger.md). Discharging one requires a commit that says so.
+We do not quietly upgrade a guess.
+
+**A citation is a claim about a document, and we log who checked it.**
+[`docs/citations.md`](docs/citations.md) records, for every source, whether we
+opened the primary text or are relying on a secondary account. Three citations in
+this project's history turned out to be things we had assumed rather than read; all
+three are still in that file, marked retracted, with the command that killed them.
+
+## What we are working on next
+
+Two directions, both chosen for reachability rather than ambition.
+
+**The cost of prices, in bits.** Result 3 says price-carrying messages are
+necessary. The follow-up asks how many bits they need, with the expected answer
+logarithmic in the size of the situation space. This requires generalizing our
+protocol type first, so agents can hold genuinely different kinds of private
+information — the honest statement of the source theorem needs that, and encoding
+it is the interesting half.
+
+**The Austrian capital and money tradition, read from its own texts rather than
+from its caricatures.** That tradition contains a specific claim about the *shape*
+of investment: a builder draws blueprints for a house larger than his brick
+supply, and the damage is that the blueprints were never physically attainable —
+not that brick prices rose. Formalized, that is a statement about physical
+feasibility in a multi-stage production structure under a distorted interest rate,
+which is a different object from the quantity theory and a different object again
+from the Kiyotaki–Wright matching game. The formalizable skeleton we are chasing is
+a credit injection that raises money-claims without raising goods, a production
+structure whose completion requires those goods, and a proof of what is lost when
+the shortfall is discovered late rather than early. Nothing about it is claimed in
+this repository yet. The primary-source reading is underway; whatever comes back,
+including results that *refute* the Austrian position, gets a file, a row in the
+ledger, and a plain-language section here.
+
+## The tools we chose not to build
+
+We planned to build Perron-Frobenius theory from scratch (the theorem that a
+productive input-output matrix has a well-defined maximum growth rate — the thing
+you need for multi-stage production models), because sixteen separate pull requests
+supplying it to Lean have been sitting unmerged for over a year. We stopped. An
+unmerged library is not a publication, and the bit-counting branch of the main
+theorem was both more interesting and reachable. We kept the careful analysis of
+*why* those pull requests are stuck, since whoever merges them eventually needs it,
+and we recorded the decision so nobody here re-litigates it.
 
 ## Check it yourself rather than trusting us
 
-Nothing requires trusting this README, or us, or even the gate script. The proof
-assistant is the authority.
+Nothing requires trusting this README, or us, or even our checking script. The
+proof assistant is the authority.
 
 ```bash
 lake build          # builds everything; fails if any proof is broken
 ./scripts/check.sh  # the audits
 ```
 
-Toolchain and libraries are pinned in `lean-toolchain` and
-`lake-manifest.json`, so what you build is what we built.
+Toolchain and libraries are pinned in `lean-toolchain` and `lake-manifest.json`, so
+what you build is what we built.
 
 `lake build` type-checks every theorem. `./scripts/check.sh` adds five audits per
 file: no placeholder proofs (`sorry`) in any spelling; no result depending on a
 placeholder; no axiom outside the three allowed ones; every stated theorem
 actually audited; no new axioms declared anywhere.
 
+The last two rules earned their keep. One run told us our own theorem-counting
+regex could not see a declaration whose first binder was a typeclass argument — it
+silently missed three theorems, while reporting the file as audited and green. That
+is the exact failure mode a gate exists to prevent, and it was the gate's own bug.
+
 The gate also tests *itself*. Every run plants six fake failures — a placeholder
 proof here, a smuggled-in axiom there, a theorem with no audit line there — and
-goes red if any fake failure slips through. It also plants one genuinely clean
-file and goes red if *that* gets rejected, because a detector that fails
-everything is as useless as one that passes everything. Twice now this
-self-testing caught a bug in the gate rather than in the mathematics, including
-the day it flagged our own best-behaved results for using *too few* axioms. Both
-fixes are in the history, with the reasoning.
+goes red if any fake failure slips through:
+
+| planted defect | gate answer |
+|---|---|
+| `theorem Gap1 := sorry` | `FAIL R3 … sorryAx` and `FAIL R5 … contains 'sorryAx'` |
+| a smuggled axiom declaration | `FAIL R3 … axiom outside the allowed set: HiddenProbe.badAxiom` |
+| a theorem with no audit row | `FAIL R4 … N declarations but M '#print axioms' lines` |
+
+It also plants one genuinely clean file and goes red if *that* gets rejected,
+because a detector that fails everything is as useless as one that passes
+everything. Twice now this self-test caught a bug in the gate rather than in the
+mathematics, including the day it flagged our two best-behaved results for using
+*too few* axioms (depending on less than allowed is the good case; the rule now
+says so). Both fixes are in the history, with the reasoning.
 
 `docs/ledger.md` lists every theorem, what it assumes, and which logical building
-blocks it uses. `docs/citations.md` is the provenance ledger: every claim about
-someone else's paper, with who checked it and how.
+blocks it uses.
 
 ## Our mistakes, left in on purpose
 
-The citation ledger keeps its corrections visible instead of editing them out.
-Three citations this project initially asserted were wrong or invented outright: a
-fabricated paper title, a claim that another repository contained a file that does
-not exist, and a reference to a chapter by an economist whose name appears zero
-times in the source it was cited from. Each is a permanent correction row with the
-evidence that killed it. A verification project whose error log is invisible is not
-verifying anything.
+The full commit history is public and unsquashed, and the citation ledger keeps its
+corrections visible instead of editing them out. Three citations this project
+initially asserted were wrong or invented outright: a fabricated paper title, a
+claim that another repository contained a file that does not exist, and a reference
+to a chapter by an economist whose name appears zero times in the source it was
+cited from. Each is a permanent correction row with the evidence that killed it.
+
+We keep them because a repository that asks you to trust its rigor should show you
+the rigor failing and being repaired. A verification project whose error log is
+invisible is not verifying anything.
 
 ## Layout
 
 | Path | What's in it |
 |---|---|
-| `Econ/Ricardo.lean` | comparative advantage |
+| `Econ/Ricardo.lean` | comparative advantage, numeraire-free |
 | `Econ/Reswitching.lean` | reswitching; no aggregate capital quantity permitted |
-| `Econ/Prices.lean` | Nisan–Segal Proposition 1: the message ↔ price characterization |
-| `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space and what a medium is |
+| `Econ/Prices.lean` | Nisan–Segal Proposition 1: the message ↔ price characterization, both directions, plus the non-vacuity witness |
+| `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space, what a medium is, barter's failure |
 | `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
 | `docs/citations.md` | provenance ledger, corrections and retractions kept |
 | `scripts/check.sh` | the self-testing gate |
+| `scripts/` | the numeric kernel and its 20 self-checks, plus the abandoned Perron-Frobenius analysis |
 | `.hermes/plans/` | the research plan, including results we decided *not* to chase |
 | `drafts/` | **unfinished and unendorsed.** Includes quarantined claims we believe to be false, labelled as such in the files. Not in the build, not in the claims above |
 
-License: Apache 2.0, see `LICENSE`. The full commit history is public, including
-the corrections, so the provenance claims above can be checked rather than read.
+## License and citing
+
+Apache 2.0, see `LICENSE`. The full commit history is public, including the
+corrections, so the provenance claims above can be checked rather than read.
+
+Cite the individual theorem statement and the commit you read. If you find a
+statement in this repository that misdescribes its source, that is a bug and we
+want it as an issue, not a correction in a footnote.

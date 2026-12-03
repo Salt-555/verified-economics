@@ -3,3 +3,4 @@ import Econ.Reswitching
 import Econ.Prices
 import Econ.Medium
 import Econ.Structure
+import Econ.Demand

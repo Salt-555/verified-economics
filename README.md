@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-Fifty-five theorems about how trade, prices, money and capital work, each one checked by
+Sixty-two theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 55 -->
+<!-- theorem-count: 62 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -22,6 +22,8 @@ axioms each one rests on, for readers who want them.
   - [3. You cannot design your way out of prices](#3-you-cannot-design-your-way-out-of-prices)
   - [4. Barter contains no money](#4-barter-contains-no-money)
   - [5. Cheap money buys a house that cannot be finished](#5-cheap-money-buys-a-house-that-cannot-be-finished)
+  - [6. The demand curve has to slope down — until it is allowed to](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to)
+- [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
 - [What we are working on next](#what-we-are-working-on-next)
@@ -58,6 +60,7 @@ part of this repository, documented rather than hidden.
 | [3](#3-you-cannot-design-your-way-out-of-prices) | Any procedure that allocates efficiently is already speaking in prices | proved, **both directions** | `Econ/Prices.lean` (12) |
 | [4](#4-barter-contains-no-money) | A barter economy contains no medium of exchange | definitions and the counting part proved | `Econ/Medium.lean` (6) |
 | [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (9) |
+| [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and the exact point where that stops being a theorem | one direction proved from almost nothing; the general claim refuted by an explicit counterexample | `Econ/Demand.lean` (7) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -359,6 +362,126 @@ constant-payoff version of "the boom destroys value" was automatically true and 
 worthless, which is the reason the rate channel is load-bearing.
 </details>
 
+## 6. The demand curve has to slope down — until it is allowed to
+
+Here is a claim one of the twentieth century's most combative economists made about his
+own method. Rothbard wrote that as the price falls, "the quantity demanded must always
+either remain the same or increase, never decrease", and he took this to be a theorem
+about action itself: not a statistical regularity, not a modelling assumption, something
+no possible exception could survive. Then, a few pages later, he noticed that the argument
+was thinner once a buyer could purchase more than one unit, and called in the law of
+marginal utility to "reinforce the aforementioned rule".
+
+We proved the first half and broke the second, and the split is the interesting part.
+
+**If you can buy at most one thing, the law is a theorem, and it is cheaper than anyone
+claimed.** It needs one assumption — having more money left over is better — plus the
+ordinary idea that the buyer chose the best thing available. It needs nothing at all about
+how the buyer ranks the good: no value scale, no diminishing marginal utility, no
+continuity, nothing about preferences. The reason is purely geometric. At the low price,
+"buy it and keep the change" was affordable. At the high price, "don't buy it and keep
+everything" is affordable. Both comparisons are always on the table, so a buyer who buys
+only when things are expensive has ranked three options in a circle. That is the whole
+proof.
+
+**If you can buy two things, it is false** — and the counterexample is fully written out,
+not hand-waved. Income 6; prices 2 and 3; a preference table in which every row strictly
+prefers more money left over, checked line by line by the machine. At price 2 the buyer
+takes one unit. At price 3 the same buyer takes two. Demand rose with price in a world
+where nothing about "more is better" was violated.
+
+So where did the argument actually leak? Not where Rothbard said. The missing premise is
+not about marginal utility at all; it is about **how many units a buyer is allowed to
+purchase**. At the low price, "buy two" is affordable, so the choice at the low price
+constrains it. At the high price, "buy one the way you did at the low price" is no longer
+affordable, so the second leg of the circle simply isn't there. That is a fact about
+budget sets. It is not a truth about purposeful behaviour, which means the general law of
+demand carries a modelling assumption that the derivation never mentions.
+
+This is the pattern we keep running into, and it is what a proof assistant is actually
+good for here: not checking whether famous economists were right, but locating the exact
+hinge on which a famous claim turns. Sometimes the hinge is in an unexpected place, and
+sometimes a claim turns out to need far less than its author thought — which is also true
+of the one-unit case.
+
+<details>
+<summary><b>Exact statement and axioms (7 results)</b></summary>
+
+File: [`Econ/Demand.lean`](Econ/Demand.lean).
+
+```lean
+structure Pref where
+  rank : ℕ → ℕ → ℕ
+  money_mono : ∀ q m m', m < m' → rank q m < rank q m'
+
+theorem one_unit_law_of_demand (P : Pref) (M p p' : ℕ) (_hp : 1 ≤ p) (hpp : p < p')
+    (hbuy : p' ≤ M)
+    (hlow : optimum P p M 0 M)
+    (hhigh : optimum P p' M 1 (M - p')) : False
+```
+
+Preferences are rankings into `ℕ`, so completeness and transitivity come for free — this
+is the ordinal case, where only the order of ranks means anything, exactly as Mises and
+Rothbard insisted. `money_mono` is the only behavioural assumption. The theorem is a
+`False` conclusion: the two choices cannot both be optimal.
+
+Axioms: `propext, Quot.sound` for the two theorems; **no axioms at all** for
+`giffen_monotone`, `giffen_feasible` and `giffen_cycle_leg_missing`, which are `decide`
+checks on a finite table. The `Pref` structure has no cardinal-utility field and no
+`StrictConvexOn` hypothesis, and the counterexample is a table rather than a formula, so
+it cannot be dismissed as an artifact of smoothness.
+
+The `giffen_cycle_leg_missing` declaration is the one to read if you want the diagnosis
+rather than the surprise: `2·2 + 2 ≤ 6` but `¬(1·3 + 4 ≤ 6)`. The unaffordability of that
+second bundle *is* the reason the one-unit proof does not generalize.
+
+Two honest limits. There are only two dimensions — the good and a composite numeraire —
+so income and substitution effects are not separable and nothing here is a statement about
+the Slutsky equation. And a Giffen case is what the counterexample is: we are not claiming
+demand curves usually slope up, only that the derivation from the action axiom alone has
+an unstated premise.
+</details>
+
+## The whole Austrian program, claim by claim
+
+Most arguments about Austrian economics are arguments about a bundle of claims with wildly
+different logical strength glued together under one name, attacked or defended as if they
+were a single thing. So we read the primary sources and wrote down every assertion with
+mathematical content in it, one row per claim, and labelled each: **proved here**,
+**provable and not yet done**, **true by definition**, **empirical**, **refuted or
+dissolved**, or **blocked** because the library we build on cannot express it yet.
+
+That document is [`docs/austrian-map.md`](docs/austrian-map.md), and it is arguably more
+useful than any single theorem here, because it is the part that ends arguments instead of
+restarting them. Four of its findings are worth previewing, since each one is a place where
+the popular version of a position, on either side, does not survive contact with the text:
+
+- **The calculation debate has a real theorem in it, and it is not about ownership.**
+  Mises's actual argument is that a valuation built on one factor — labour time — ranks
+  plans correctly only when that factor is the only binding constraint. That is sharp,
+  true, and formalizable. The famous conclusion, that private ownership of the means of
+  production is therefore required, does not follow from it: the rigorous mechanism results
+  in the neighbourhood contain no ownership hypothesis at all. And the sentence usually
+  quoted as Mises's own version of it was written by an editor in 1990.
+- **Prices do not turn out to economize on knowledge, in our own file about prices.** Our
+  characterization says which *form* a necessary message must take, and says nothing about
+  its *size* — Hayek's claim was about size, and about discovery rather than verification.
+  The theorem people keep reaching for to support Hayek does not speak to his sentence.
+  Nothing here refutes Hayek; it just declines to launder him through a result he did not
+  have.
+- **Rothbard's law of demand is a theorem for one unit and false for two** (result 6
+  above), and the premise he recruited to plug the gap is not the premise that closes it.
+- **The commodity-versus-fiat question has no formal stability theorem on either side**,
+  and the pieces that do exist lean against the commodity standard: multiplicity afflicts
+  any medium, and a fiat medium with no storage cost can out-compete a commodity one.
+  "Commodity money is stable, fiat is not" is a theorem we expect to come out false, which
+  is worth saying before someone spends a month formalizing it.
+
+The document also lists the attribution errors we found in our own reading list, including
+seven sentences circulating in the praxeology literature that get zero hits in the books
+they are cited from, and the fact that the master-builder simile everyone cites to *The
+Theory of Money and Credit* is not in that book at all.
+
 ## What is not proved, said plainly
 
 - **Money's emergence is not proved yet.** Only the rules of the Kiyotaki–Wright
@@ -425,15 +548,17 @@ size of the situation space. This requires generalizing our protocol type first,
 agents can hold genuinely different kinds of private information — the honest statement
 of the source theorem needs that, and encoding it is the interesting half.
 
-**The Austrian capital and money program, which is now partly proved.** Result 5 above
+**The Austrian capital and money program, which is now partly proved.** Result 5
 formalizes the feasibility-and-selection core of the master-builder passage: below a
 computed threshold, cheap money picks the blueprint the savings cannot finish, and a
-builder confined to finishable projects cannot go wrong by rate alone. The remaining
-Austrian material is being read from primary texts before any of it is encoded: the
-Böhm-Bawerk refutation of profit-from-unequal-exchange, Menger's conditions for a
-thing to be a good, the praxeological axiom sets and the known validity problems in them,
-and the fractional-reserve and money-multiplier arithmetic. Nothing in that list is
-claimed here until it has a file and a ledger row.
+builder confined to finishable projects cannot go wrong by rate alone. Result 6 pins the
+law of demand: proved for a single unit from one behavioural axiom, and false as soon as a
+buyer may buy two, with the counterexample checked exhaustively. The rest of the program is
+inventoried claim by claim in [`docs/austrian-map.md`](docs/austrian-map.md) — Böhm-Bawerk's
+no-arbitrage term structure, Mises's one-factor calculation metric, Wieser's imputation
+system and its double-counting defect, the fractional-reserve pigeonhole argument with its
+contract premise made a named hypothesis — and each is read from a primary text before any
+of it is encoded. Nothing in that list is claimed here until it has a file and a ledger row.
 
 Here is the claim in its author's own words. Mises is answering the
 charge that his theory is an "overinvestment" theory (*Human Action*, 1949, ch. XX §6):
@@ -549,8 +674,10 @@ invisible is not verifying anything.
 | `Econ/Prices.lean` | Nisan–Segal Proposition 1: the message ↔ price characterization, both directions, plus the non-vacuity witness |
 | `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space, what a medium is, barter's failure |
 | `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
+| `Econ/Demand.lean` | the law of demand: proved for one unit from almost nothing, false for two units with an explicit table |
 | `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
+| [`docs/austrian-map.md`](docs/austrian-map.md) | **every Austrian claim we could find, one per row, labelled proved / provable / identity / empirical / refuted / blocked** |
 | `docs/citations.md` | provenance ledger, corrections and retractions kept |
 | `scripts/check.sh` | the self-testing gate |
 | `scripts/` | the exact-rational root-count kernel and its 20 self-checks (`test_sturm.py`), plus `precheck_b.py`, an earlier circulating-capital search for a reswitching pair, kept with its notes on why that route needs Perron-Frobenius machinery we do not have |

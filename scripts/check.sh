@@ -61,7 +61,13 @@ allowed_names=' propext Classical.choice Quot.sound '
 # 2026-12-03. Bracket classes are split into `[[(]` and `[{:}]` so that `[` and
 # `:` never sit adjacent inside one class (`[:` is a collating/class introducer
 # and has already produced one invalid-ERE gate bug in this repo).
-DECL_RE='^(public +)?(theorem|lemma) +[A-Za-z0-9_]+ *([[(]|[{:}]|$)'
+# The name class must include `'`: on 2026-12-03 `one_unit_law_of_demand'_exists`
+# in Econ/Demand.lean was invisible to this recognizer, which counted 6
+# declarations against 7 audit lines. Lean permits primes in identifiers, so a
+# prime-bearing name is a legal theorem that this rule would silently stop
+# counting. That is the silent direction, so the class was widened rather than the
+# theorem renamed to suit the tool.
+DECL_RE="^(public +)?(theorem|lemma) +[A-Za-z0-9_']+ *([[(]|[{:}]|\$)"
 
 # audit_file FILE: compile FILE with the kernel, apply R0-R3, append its output to
 # the ledger. Returns 0 iff the file passes every rule.

@@ -252,6 +252,45 @@ message names the offending axiom.
 
 ---
 
+# The demand declarations (`Econ/Demand.lean`)
+
+Rothbard, *Man, Economy, and State* ch. 2, printed pp. 120 and 124–125; opened and
+grep-verified by the `deleg_c1904fbf` reader, with the quoted sentences re-checked here
+(see `docs/citations.md` §4c, which also records that the popular sentence "the demand
+curve can never run up and to the right" gets **zero** hits and must not be quoted).
+Model: one good, integer units, a numeraire left unspent, and a preference given as a
+ranking into `ℕ` — complete and transitive by construction, since a ranking is a linear
+order on the image. The one behavioural axiom is `Pref.money_mono`: more money left over
+is strictly better.
+
+| Declaration | Needs | Reads as |
+|---|---|---|
+| `one_unit_law_of_demand` | `propext, Quot.sound` | **The result.** With income buying at most one unit, "did not buy at the low price" and "did buy at the higher price" are jointly impossible. Used: feasibility, `money_mono`, and nothing about how the good is ranked |
+| `one_unit_law_of_demand'_exists` | `propext, Quot.sound` | Same with the optimal quantity existentially quantified rather than assumed to spend all income; the spending-all-income step is itself a consequence of `money_mono`, so the theorem does not smuggle in a "saturating money" assumption |
+| `giffen_monotone` | **no axioms** | The counterexample's table is strictly increasing in money left over, in every row. Checked exhaustively. Without this row the counterexample proves nothing |
+| `giffen_demand_rises` | `propext` | At price 2 the bundle "one unit, 4 left" outranks every feasible bundle; at price 3 the bundle "two units, 0 left" does. Demand rises with price |
+| `giffen_reversal_is_strict` | `propext` | The inequalities are strict against the best rival purchase in each of the other quantities, so this is a reversal, not a tie to be explained away |
+| `giffen_feasible` | no axioms | The two chosen purchases are affordable at the stated prices and income. Trivial on purpose: it is here so the counterexample cannot be dismissed as infeasible |
+| `giffen_cycle_leg_missing` | no axioms | **Why the two halves differ.** At the low price, "buy two" is affordable, so the price-2 choice constrains it; at the high price, "buy one as chosen at price 2" is not affordable (`1·3 + 4 = 7 > 6`), so the second leg of the one-unit cycle does not exist. The distinction is about affordability, not about utility |
+
+**Modelling assumptions, stated where a referee will hit them.** Two dimensions only (the
+good, and a composite numeraire), so income and substitution effects are not separable and
+this is not a statement about the Slutsky equation. Quantities are integers over a finite
+range; `decide` discharges every finite check, which means `giffenRank` is a fact about an
+explicit table rather than a preference with a formula. `optimum` is *an* optimum, not a
+unique one, except where strictness is proved separately. Nothing in the file assumes
+continuity, differentiability, convexity, or diminishing marginal utility — that absence
+is the point of the file, not an oversight.
+
+**Attribution discipline.** The file proves a theorem *about* a claim Rothbard makes and
+a counterexample *to* the general version of that claim. It does not assert that
+demand curves usually slope up, that Giffen goods are common, or that Rothbard's economics
+is wrong. The claim is that the derivation from the action axiom alone has a hidden
+premise about the number of purchasable units, and that the premise he named — the law of
+marginal utility — is not the one that closes the gap.
+
+---
+
 # Gate probe declarations
 
 `Verified/Check.lean`. Three ordinary true propositions whose only job is to be a

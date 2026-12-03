@@ -159,6 +159,57 @@ What is extractable, and how strongly:
 
 ---
 
+## 4c. Source wave `deleg_c1904fbf` (8 readers, Austrian primaries), and what it killed
+
+Eight readers, each instructed to open a primary and report only what is on the page.
+Their full inventories are on this machine, not in this repo, because they quote
+copyrighted text at length: `/home/salt/.hermes/cache/scratch/{mises-tmc,hayek,bohm,menger,rothbard,rothmoney,modern,libsurvey}/`.
+A reader's summary is a *report*, so anything below that we intend to rely on was
+re-grepped here. Phantoms are listed with the grep that killed them, per rule 1.
+
+**Primaries opened by readers** (status = their claim; the ones we rely on are re-checked):
+Mises *TMC*; Mises "Economic Calculation in the Socialist Commonwealth" (1920); Mises
+*Socialism* (1922, Kahane tr.); *Human Action*; Menger *Principles* (Dingwall & Hoselitz,
+plus the 1871 German); Wieser *Natural Value* (two scans cross-checked); Hayek *Individualism and Economic Order* (which carries *Use of Knowledge*, *Economics and Knowledge*, *Meaning of Competition*); Hayek *Prices and Production* (2nd ed. 1935 — so page offsets differ from 1931); Böhm-Bawerk *Capital and Interest* and *Positive Theory of Capital* (William Smart's translation, **not** Miaskovsky — cite accordingly); Rothbard *MES*, *What Has Government Done to Our Money?*, *The Case Against the Fed*, *The Mystery of Banking* (read from a mirror of the Mises 2008 edition); Bank of England Quarterly Review 2014 Q1 (McLeay et al.); Diamond–Dybvig 1983; Radner 1972; Laffont–Maskin 1982; Sargent–Wallace 1981.
+
+**Corrections to citations already circulating in this field, all grep-verified by readers:**
+
+| Claim in circulation | Finding |
+|---|---|
+| "Without private ownership of the means of production there can be no economic calculation" as *Mises* | That sentence is **Salerno's 1990 editor's postscript** to the 1920 article (p. 63), not Mises. Mises's own: "Where there is no free market, there is no pricing mechanism; without a pricing mechanism, there is no economic calculation" (1920, p. 25) |
+| Menger's translator is "Sayrs 1950" | The opened title page says **Dingwall & Hoselitz**. Zero grep hits for "Sayrs". A fourth phantom-in waiting |
+| "marginal pairs" as Menger 1871 | Phrase occurs only in **Hayek's introduction** to this edition (p. 8); the analysis belongs to Menger's 1883 investigations, which are not open-access |
+| Hayek's "net change" terminology in *Use of Knowledge* | The phrase **does not occur** in the essay or anywhere in *IEO*. His words are "how much more or less difficult to procure they have become compared with other things" |
+| *Economics and Knowledge* as Economica **4(14)** | Crossref says **4(13)**, Feb 1937 |
+| Radner 1972 in *Journal of Economic Theory* | **Econometrica 40(2):289–303** |
+| Böhm-Bawerk's "exploitation" refutation resting on a zero-sum slogan ("what one loses the other gains, summing over all exchanges gives zero") | No such sentence in the opened English **or** German corpus including the 1884 first edition. Its closest loci are *Marx's* sentence quoted by Böhm-Bawerk, and **the translator's** gloss in Smart's preface. Do not put it in his mouth |
+| Seven sentences quoted around the Rothbard praxeology literature (incl. "the demand curve can never run up and to the right", "ordinal ordination opens a field", numbered postulates at MES pp. 92–94) | **Zero grep hits** in the opened text. Real loci substituted in the reader's report; the phantoms stay listed there |
+| Rothbard, "The Federal Reserve Question" | **Not located.** Do not cite; *The Case Against the Fed* chapters cover the intended content |
+| Krugman, "The Uneven Austrians" | **No trace found.** Do not cite |
+
+**Two load-bearing negatives we verified ourselves, on this machine, against code:**
+* A repo claiming ~54,000 lines of formalized Austrian economics (`praxeology-lean`,
+  AleryBerry, Oct–Nov 2026, self-described as AI-assisted and unrefereed) does carry
+  business-cycle modules. We read the theorem statements, not the README. Its
+  `abct_grounded_frame_cannot_host_two_borrowers` is a **cardinality fact about its own
+  two-agent frame** — `3 ≤ Fintype.card (Fin 2)`, therefore `False` — not a claim about
+  credit. Grep over its `Praxeology/BusinessCycle/` for `presentValue | discount |
+  threshold` attached to a theorem: nothing. So **no present-value, no interest-rate
+  threshold, no completion-infeasibility result is claimed there**, which is the space
+  `Econ/Structure.lean` occupies. Verified by us on 2026-12-03; if that repo grows, this
+  row must be re-checked before it is quoted.
+* The pinned mathlib tree was re-grepped here for the five gaps the reader reported:
+  `Topology/FixedPoint/` **ABSENT**; `bellman` 0 files; `leontief` 0 files; `brouwer` 3
+  files and `kakutani` 6 and `perron` 6 — all of which are docstring or unrelated-name
+  hits (Riesz–Markov–Kakutani, Frobenius endomorphism), not the theorems. So:
+  **no Brouwer, no Kakutani, no Perron–Frobenius, no Bellman, no preference/utility
+  representation in `v4.36.0`.** Live names the same audit found and we spot-checked:
+  `Finset.exists_max_image` (`Data/Finset/Max.lean:386`), `Sion.exists_isSaddlePointOn`
+  (`Topology/Sion.lean:16` header / :407), `geom_sum_mul` (`Algebra/Ring/GeomSum.lean`),
+  `MeasureTheory.IsProbabilityMeasure` (`MeasureTheory/Measure/Typeclasses/Probability.lean:61`).
+
+---
+
 ## 5. mathlib name audit (pinned `v4.36.0` snapshot; SELF greps, paths relative to `.lake/packages/mathlib/Mathlib/`)
 
 | Name | Path | Note |

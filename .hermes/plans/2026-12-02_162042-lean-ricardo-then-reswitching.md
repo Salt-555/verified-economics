@@ -540,7 +540,13 @@ EconCS — mechanism design, social choice, matching, auctions, fair division. N
 touches capital theory, distribution or classical political economy. That is the branch
 this corpus already sits in.
 
-### Paper 1 (target): an impossibility, not an exhibit
+### Paper 1 ~~(target)~~ **CANCELLED 2026-12-02 late evening**: an impossibility that the type signature already assumes
+
+Dead for four reasons, in the section "Strategy decision ... Paper 1 cancelled, artifact first"
+at the end of this file. Read that before reviving it: the direction of axiom-setting was
+inverted (`∀ I ∈ A` gets *weaker* as you add hypotheses to `A`), `index : Technique → ℝ`
+forbids seeing `R` by typing, and the prose claim is already in Asaf, SSRN 7559682
+(385 pp., written 18 Jun 2026).
 
 *Capital-intensity indices: an impossibility.* Not "Fratini formalized", which is a
 checkmark on a 2018 note. The statement is a `forAll`: no real-valued index of a technique,
@@ -637,6 +643,88 @@ an essay).
 
 **Phase C verdict (decision, 2026-12-02):** von Neumann minimax becomes `Econ/Minimax.lean` on our existing pin by instantiating `Sion.exists_isSaddlePointOn` on `stdSimplex ℝ (Fin n)` with a bilinear payoff — no external dependency, no toolchain fork. Yao follows as a corollary. Nash stays blocked on Brouwer, which neither this pin nor anything we control supplies; the `v4.35.0` library that has it is parked at C5.
 
-**Last updated:** 2026-12-02 20:15 — Phase B closed (14 declarations, review-clean, `75f4da2`). Sturm root counter fixed twice and now gated by 20 planted cases (`36660a3`). Phase C decision taken: `Mathlib/Topology/Sion.lean` is in our pin, so von Neumann minimax is standalone; the Lyu&Li `math-xmum/Brouwer` library is `v4.35.0`, one version behind, and is only needed for Nash — deferred with reasons. Next action: C0 simplex spike in `drafts/`, then `Econ/Minimax.lean`.
+**Last updated:** 2026-12-02 20:15 — Phase B closed (14 declarations, review-clean, `75f4da2`). Sturm root counter fixed twice and now gated by 20 planted cases (`36660a3`). Phase C decision taken: `Mathlib/Topology/Sion.lean` is in our pin, so von Neumann minimax is standalone; the Lyu&Li `math-xmum/Brouwer` library is `v4.35.0`, one version behind, and is only needed for Nash — deferred with reasons. Next action: write the artifact paper (see the late-evening strategy decision below); C1 is **cancelled**, so do not open `Econ/Minimax.lean`.
+
+## Strategy decision, 2026-12-02 late evening: Paper 1 cancelled, artifact first
+
+A second independent review (`deleg_8d5346e4`) found two more holes in my verification
+gate. I reproduced both before acting, and both were real.
+
+1. The gate PASSED a corpus file containing `exact (sorry : 1 = 1)`. The kernel's own
+   `warning: declaration uses \`sorry\`` was sitting unread in the gate's output because
+   the gate grepped only `sorryAx`, which appears only for declarations that happen to
+   carry a hand-written `#print axioms` line.
+2. It PASSED an indented `axiom badAxiom : False` inside a namespace plus a theorem proved
+   from it: the source scan anchored `^axiom ` at column 0, and the using theorem had no
+   audit line, so the axiom-set check never saw it.
+
+Fixed in `9495e92`: one `audit_file()` applies rules R0-R5 to every file, six planted
+failure shapes run through that same function on every gate run, and a **clean file must be
+accepted** (counter-control against an always-red gate). The axiom rule became "the set must
+equal the allowed three exactly", which is what catches a foreign axiom entering through a
+proof. CI now runs the gate, since `lean-action` alone is green on a `sorry`.
+
+Two meta-lessons, both already costing me a commit:
+- A detector tested only on the shape it was written for is not a gate. Two generations of
+  that failure, both found by someone else.
+- A broken detector must not be allowed to speak. My first R4 had an invalid ERE bracket
+  (`[({[:]`), grep exited 2, and `|| true` turned the *tool error* into an empty string that
+  then printed as a MISMATCH on my own clean files. v1 of this gate read a tool error as
+  silence; that read it as a finding. Both directions are now loud.
+
+### Paper 1 is dead, and why
+
+- **My logic was inverted.** I wrote that the contribution must be bought by "strengthening
+  the axioms until the result stops being trivial". For `∀ I ∈ A, ¬P(I)`, adding hypotheses
+  shrinks `A` and makes the claim *weaker*. Non-triviality here would need a characterization
+  ("the consistent indices are exactly...") or a quantitative conclusion, not more hypotheses.
+- **The type encodes the answer.** With `index : Technique → ℝ`, the index cannot see `R`, so
+  of course it cannot rank correctly at every interest factor. The quantifier over indices
+  adds nothing the signature has not already decided.
+- **Prior art in prose.** Asaf, *Mathematical Theory of Capital*, SSRN 7559682 — 385 pp.,
+  date written 18 Jun 2026, posted 5 Oct 2026, 0 references, 36 downloads, not refereed
+  (verified on the SSRN abstract page). Search snippet carries the exact shape: an index of
+  "capital intensity" assigned to the techniques would have to rank A below B and above B.
+  Not peer-reviewed, but dated before this project.
+- **Cheap prerequisite = thin paper.** The one thing Paper 1 needed (neighbourhood form of
+  the `Θ` ordering) is strict inequality at `R = 2` plus continuity of a rational function
+  with positive denominator. A few lines. That made Paper 1 closer only by making it smaller.
+
+### What IS verified new, and is therefore the deliverable
+
+**No machine-checked reswitching exists.** Evidence, all collected 2026-12-02:
+- Grepped our pinned mathlib (`.lake/packages/mathlib/Mathlib`, 9k+ files) for
+  `reswitch|resumption|capital.?intensity|average period of production|cambridge capital`:
+  **zero hits**. Also no Leontief/Sraffa input-output adjacency.
+- EconCSLib's own completed list (`arXiv:2606.16144` §2.2) contains no capital theory.
+- Web search for a proof-assistant formalization of reswitching: none (the hits were input-
+  output literature, e.g. ten Raa, *Reswitching and capital models*, J. Econ. Struct. 2022).
+
+So the artifact is the contribution: *a machine-checked reswitching exhibit, with an axiom
+ledger, two negative controls, a certified root counter, and a gate that self-tests*. Target
+Journal of Formalized Reasoning, or the ITP/CPP experience track, or a Lean workshop. One to
+two weeks; the cost is writing, not proving. It also makes this corpus citable prior art
+before either bigger bet is attempted. I dismissed this earlier as "a checkmark on a 2018
+note"; that was wrong, because the checkmark is the thing nobody else has.
+
+### Order of work from here
+
+1. Artifact paper on the existing corpus. Ship it.
+2. The `Θ`-continuity lemma (`duration` is continuous in `R` where the denominator is
+   positive, so the strict ordering at a switch point holds on a neighbourhood). Cheap, real,
+   and the only genuine strengthening available in the current file.
+3. BBS 1966 p. 542 as the honest generalization of `at_most_two_switch_points`: *at most `n`
+   switch points between two techniques in an `n`-sector model, and `n` is tight*.
+   Unformalized anywhere. Cost is Perron-Frobenius, which per the reviewer is NOT in our pin
+   (`Mathlib/LinearAlgebra/Matrix/Irreducible/Defs.lean` has irreducibility as quiver
+   reachability only). Budget 2-4 weeks; kill it if PF alone exceeds three days.
+4. Nisan–Segal statement probe, one week, `drafts/` only. Gate: can I state "the protocol
+   reveals a price for bundle S" without inventing a definition the paper does not give? If
+   not, the artifact paper is the deliverable and the lower bound stays a citation.
+
+Framing note for the capital thread: the average period of production is not a dead
+heterodox relic. Antràs, *Measuring the Average Period of Production* (NBER w33499) uses it
+in the mainstream. Any sentence claiming the concept is settled-dead has to be squared with
+that, and I have not read w33499.
 
 **Session resume pointer:** read `docs/ledger.md`, the tracker above, then run `scripts/check.sh`. Project root `~/.local/share/lean-math/mathlib-lab`; every command needs `export PATH="$HOME/.elan/bin:$PATH"`.

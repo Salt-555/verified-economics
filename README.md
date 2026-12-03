@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-Seventy-five theorems about how trade, prices, money and capital work, each one checked by
+Eighty-two theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 75 -->
+<!-- theorem-count: 82 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -24,6 +24,7 @@ axioms each one rests on, for readers who want them.
   - [5. Cheap money buys a house that cannot be finished](#5-cheap-money-buys-a-house-that-cannot-be-finished)
   - [6. The demand curve has to slope down, until it is allowed to](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to)
   - [7. Many sound plans that fail only when added together](#7-many-sound-plans-that-fail-only-when-added-together)
+  - [8. The same amount of money, spent in the wrong order](#8-the-same-amount-of-money-spent-in-the-wrong-order)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -60,9 +61,10 @@ part of this repository, documented rather than hidden.
 | [2](#2-the-interest-rate-is-not-a-dial) | Reswitching: the interest rate is not a dial that reads off capital scarcity | proved | `Econ/Reswitching.lean` (14) |
 | [3](#3-you-cannot-design-your-way-out-of-prices) | Any procedure that allocates efficiently is already speaking in prices | proved, **both directions** | `Econ/Prices.lean` (12) |
 | [4](#4-barter-contains-no-money) | A barter economy contains no medium of exchange | definitions and the counting part proved | `Econ/Medium.lean` (6) |
-| [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (9) |
+| [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (20) |
 | [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and the exact point where that stops being a theorem | one direction proved from almost nothing; the general claim refuted by an explicit counterexample | `Econ/Demand.lean` (7) |
 | [7](#7-many-sound-plans-that-fail-only-when-added-together) | Plans can be jointly impossible while every one of them is individually sound — the part of the boom story that is arithmetic | proved, with witnesses | `Econ/Aggregate.lean` (6) |
+| [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved, with the counterexample that makes the distinction necessary | `Econ/Shape.lean` (5) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -354,7 +356,7 @@ about that good's price when the project fails. This file captures the
 feasibility shadow of his idea, not the idea.
 
 <details>
-<summary><b>Exact statement and axioms (16 results)</b></summary>
+<summary><b>Exact statement and axioms (20 results)</b></summary>
 
 File: [`Econ/Structure.lean`](Econ/Structure.lean).
 
@@ -401,6 +403,29 @@ is doing real work in the witness, since B is attractive because it pays 3.
 `docs/ledger.md` records that an earlier constant-payoff version of "the boom destroys
 value" was automatically true and therefore worthless, which is the reason the rate channel
 is load-bearing.
+
+Four declarations were added when adversarial reviewers attacked this file, and one of them
+replaces a claim we had been making too strongly:
+
+```lean
+theorem A_goodsFeasible : goodsFeasibleBp .A
+theorem B_not_goodsFeasible : ¬ goodsFeasibleBp .B
+
+theorem unfinishable_wins_iff_below_threshold (R : ℝ) (hR : (0 : ℝ) < R) :
+    (∃ p : Blueprint, ¬ goodsFeasibleBp p ∧
+        ∀ q : Blueprint, q ≠ p → pvBp q R < pvBp p R) ↔ R < 2
+
+theorem no_boom_above_threshold (R : ℝ) (hR : (0 : ℝ) < R) (h : (2 : ℝ) ≤ R) :
+    ¬ ∃ p : Blueprint, ¬ goodsFeasibleBp p ∧
+        ∀ q : Blueprint, q ≠ p → pvBp q R < pvBp p R
+```
+
+The equivalence is the one to read. The plan that cannot be finished is the strict winner over
+the whole menu *exactly* below the threshold: a low rate is enough to produce that choice, and
+nothing at or above the threshold produces it. The earlier version of this claim
+(`feasible_menu_is_safe`) turned out to be a tautology about maxima. It is still in the file,
+labelled as housekeeping, because deleting our own overstatement would hide the lesson.
+
 </details>
 
 ## 6. The demand curve has to slope down, until it is allowed to
@@ -559,6 +584,72 @@ believes anything. `delusion_needs_no_oversized_plan` uses the enlarged perceive
 only as a bound the plans comfortably satisfy.
 
 Axiom set of all six: `propext, Classical.choice, Quot.sound`.
+</details>
+
+## 8. The same amount of money, spent in the wrong order
+
+A builder and a remodeler spend exactly the same amount. One finishes the job. The other ends
+up with a foundation too large for the materials that will ever arrive. Nothing about the
+*amount* separates them, because the amount is the same number.
+
+That is the entire content of the sentence section 5 is built on — Mises's "our master-builder's
+fault was not overinvestment, but an inappropriate employment of the means at his disposal" —
+and we had to concede that our own corpus could not say it. Section 5 tests a plan against one
+pile of savings with one sum: add up the costs, compare to the pile. In that model two plans
+with the same total always share a fate, necessarily. That is precisely the collapse Mises is
+refusing, and it was a reviewer, not us, who said so.
+
+The fix was to give the pile a calendar. Materials arrive in deliveries, and a plan is
+executable only if it never asks for more than has arrived by that point. Once the test is
+dated rather than lumped, the two ideas come apart, and we proved both halves:
+
+- A dated test is a real tightening: a plan that fits the deliveries fits the total, and the
+  converse fails. A plan can fit the total and still be unexecutable.
+- Two plans with **identical totals**, one executable against the dated supply and one not.
+- The negative result we needed in order to be honest about section 5: under *any* test that
+  looks only at totals, equal totals always share a fate. That is not a bug we forgot to patch.
+  It is what a total-only test is.
+
+Two stages is enough for the whole phenomenon; more stages add cases, not content.
+
+What this section still does not claim: nothing here says why anybody chose the unexecutable
+plan. There is no credit, no interest rate, no actor and no belief in the file. It is about the
+difference between a quantity and a shape, and it stops there.
+
+<details>
+<summary><b>Exact statement and axioms (5 results)</b></summary>
+
+File: [`Econ/Shape.lean`](Econ/Shape.lean). A plan is two numbers (`out1`, `out2`); a supply is
+two numbers (`sup1`, `supTotal`).
+
+```lean
+def lumpOK (a : Plan) (S : ℝ) : Prop := a.out1 + a.out2 ≤ S
+def stageOK (a : Plan) (s : Supply) : Prop :=
+  a.out1 ≤ s.sup1 ∧ a.out1 + a.out2 ≤ s.supTotal
+
+theorem prefix_implies_lump {a : Plan} {s : Supply} (h : stageOK a s) : lumpOK a s.supTotal
+
+theorem lump_does_not_imply_prefix :
+    ∃ (a : Plan) (s : Supply), lumpOK a s.supTotal ∧ ¬ stageOK a s
+
+theorem shape_matters :
+    ∃ (a b : Plan) (s : Supply), a.out1 + a.out2 = b.out1 + b.out2 ∧
+      stageOK a s ∧ ¬ stageOK b s
+
+theorem lump_cannot_see_shape {a b : Plan} (hsum : a.out1 + a.out2 = b.out1 + b.out2) (S : ℝ) :
+    lumpOK a S ↔ lumpOK b S
+
+theorem dated_test_can_see_shape :
+    ∃ (a b : Plan) (s : Supply), a.out1 + a.out2 = b.out1 + b.out2 ∧
+      (stageOK a s ↔ ¬ stageOK b s)
+```
+
+The witnesses are `⟨1, 0⟩` (wants everything now) against the supply `⟨0, 1⟩` (nothing now, one
+in total), and the equal-total pair is `⟨0, 1⟩` against `⟨1, 0⟩`, both totalling 1. Outlays and
+supplies are unrestricted reals rather than nonnegative ones because none of the five results
+needs the restriction, and a hypothesis that is never used is its own small dishonesty.
+
+Axiom set of all five: `propext, Classical.choice, Quot.sound`.
 </details>
 
 ## The whole Austrian program, claim by claim
@@ -796,6 +887,7 @@ invisible is not verifying anything.
 | `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space, what a medium is, barter's failure |
 | `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
 | `Econ/Demand.lean` | the law of demand: proved for one unit from almost nothing, false for two units with an explicit table |
+| `Econ/Shape.lean` | malinvestment is not overinvestment: equal total outlays, one completable plan and one not, plus the proof that a total-only feasibility test cannot tell them apart |
 | `Econ/Aggregate.lean` | the arithmetic behind "the impossibility is in the sum": jointly impossible plans, each individually sound, plus the rule that would prevent it and what that rule costs |
 | `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |

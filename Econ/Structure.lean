@@ -334,6 +334,85 @@ of this file, not something the file derives. -/
 theorem no_credit_no_gap (S : ℝ) : ∀ c : ℝ, c ≤ S + 0 ↔ c ≤ S := fun c => by
   rw [add_zero]
 
+/-! ## When the unfinishable blueprint wins, exactly
+
+`feasible_menu_is_safe` above was demoted to housekeeping on adversarial review: it is
+the existence of a maximum of a function on a finite set. The equivalence below is the
+non-vacuous statement the file should have carried in its place.
+
+One derivation is recorded here rather than proved here: the crossing of a one-stage plan
+`(V_A, c_A)` against a two-stage plan `(V, c1, c2)` is at the rate
+`(V - c2) / (V_A - c_A + c1)`, which for this file's numerals `(1, 1)` against `(3, 1, 1)`
+is `2`. The adversarial review probe that derived it is kept at
+`/home/salt/.hermes/cache/scratch/structure-faithfulness/`. It is not restated as a theorem
+because with the file's own numerals it would collapse to `crossing_unique`, and a theorem
+named "general" that only ever runs on one example is a naming lie.
+-/
+
+/- The two blueprints of this file, as a type, so that "the winner over the whole menu" can be
+quantified over rather than asserted pair by pair. -/
+inductive Blueprint : Type where
+  | A
+  | B
+
+/-- The present value of each blueprint. -/
+noncomputable def pvBp : Blueprint → ℝ → ℝ
+  | .A => pvA
+  | .B => pvB
+
+/-- Each blueprint's claim on the single physical input: `A` needs one unit, `B` needs two.
+This is the goods constraint in the file's intended reading; `ranking_flip_needs_no_shortfall`
+records that the ranking does not consult it. -/
+def goodsFeasibleBp : Blueprint → Prop
+  | .A => (1 : ℝ) ≤ 1
+  | .B => (2 : ℝ) ≤ 1
+
+/-- At the file's savings level the one-stage blueprint is goods-feasible. -/
+theorem A_goodsFeasible : goodsFeasibleBp .A := le_refl 1
+
+/-- At the file's savings level the two-stage blueprint is not. -/
+theorem B_not_goodsFeasible : ¬ goodsFeasibleBp .B := by
+  intro h
+  simp only [goodsFeasibleBp] at h
+  linarith
+
+/-- **An unfinishable blueprint is the strict present-value winner over the whole menu exactly
+below the threshold.** An equivalence: a low rate is sufficient for the boom choice, and
+nothing at or above the threshold produces it. The witness is necessarily `B`, the only
+goods-infeasible member of the menu. -/
+theorem unfinishable_wins_iff_below_threshold (R : ℝ) (hR : (0 : ℝ) < R) :
+    (∃ p : Blueprint, ¬ goodsFeasibleBp p ∧
+        ∀ q : Blueprint, q ≠ p → pvBp q R < pvBp p R) ↔ R < 2 := by
+  constructor
+  · rintro ⟨p, hp, hwin⟩
+    cases p with
+    | A => exact absurd A_goodsFeasible hp
+    | B =>
+        have h := hwin .A (by intro hh; cases hh)
+        exact (pv_ranking_iff_below_threshold R hR).mp (by simpa [pvBp] using h)
+  · intro h
+    refine ⟨.B, B_not_goodsFeasible, fun q hq => ?_⟩
+    cases q with
+    | A => simpa [pvBp] using (pv_ranking_iff_below_threshold R hR).mpr h
+    | B => exact (hq rfl).elim
+
+/-- At or above the threshold, no blueprint is both unfinishable and the menu-wide winner. This
+is the half of the equivalence that constrains policy readings of the file: the boom choice is
+excluded on the whole upper range, not merely absent at one rate. -/
+theorem no_boom_above_threshold (R : ℝ) (hR : (0 : ℝ) < R) (h : (2 : ℝ) ≤ R) :
+    ¬ ∃ p : Blueprint, ¬ goodsFeasibleBp p ∧
+        ∀ q : Blueprint, q ≠ p → pvBp q R < pvBp p R := by
+  intro hex
+  obtain ⟨p, hp, hwin⟩ := hex
+  have hB : p = Blueprint.B := by
+    cases p with
+    | A => exact absurd A_goodsFeasible hp
+    | B => rfl
+  subst hB
+  have h2 := (pv_ranking_iff_below_threshold R hR).mp
+    (by simpa [pvBp] using hwin .A (by intro hh; cases hh))
+  linarith
+
 /-! ## Audit -/
 
 #print axioms A_feasible
@@ -344,6 +423,10 @@ theorem no_credit_no_gap (S : ℝ) : ∀ c : ℝ, c ≤ S + 0 ↔ c ≤ S := fun
 #print axioms select_infeasible_below
 #print axioms crossing_unique
 #print axioms feasible_menu_is_safe
+#print axioms A_goodsFeasible
+#print axioms B_not_goodsFeasible
+#print axioms unfinishable_wins_iff_below_threshold
+#print axioms no_boom_above_threshold
 #print axioms pv_ranking_iff_below_threshold
 #print axioms sunk_strict
 #print axioms credit_enlarges_menu_iff_shortfall_exists

@@ -239,6 +239,10 @@ payoff 1; `B` = two stages, cost 1 at each, payoff 3.
 | `ranking_flip_needs_no_shortfall` | none | both blueprints affordable at `S = 2` **and** the ranking still flips at 2. Self-correction, recorded as a theorem |
 | `starting_B_forecloses_A` | none | `residualAfterB 1 < 1` |
 | `residual_after_B_is_exhausted` | none | `residualAfterB 2 = -1` |
+| `A_goodsFeasible` | none | `goodsFeasibleBp .A` — at the file's savings level the one-stage blueprint's claim on the input (one unit) fits |
+| `B_not_goodsFeasible` | none | `¬ goodsFeasibleBp .B` — the two-stage blueprint's claim (two units) does not |
+| `unfinishable_wins_iff_below_threshold` | `0 < R` | `(∃ p, ¬ goodsFeasibleBp p ∧ ∀ q ≠ p, pvBp q R < pvBp p R) ↔ R < 2`. **The menu-wide present-value winner is an unfinishable blueprint exactly below the threshold.** An equivalence, so it also says nothing at or above the threshold produces that winner. This replaces `feasible_menu_is_safe` as the file's claim about choice, because that one was a maximum-existence tautology |
+| `no_boom_above_threshold` | `0 < R`, `2 ≤ R` | no blueprint is both goods-infeasible and the menu-wide winner. The contrapositive half, stated on its own because it is the half that bounds policy readings |
 
 All sixteen: `[propext, Classical.choice, Quot.sound]`.
 
@@ -323,14 +327,7 @@ marginal utility — is not the one that closes the gap.
 
 ---
 
-# Gate probe declarations
-
-`Verified/Check.lean`. Three ordinary true propositions whose only job is to be a
-clean control: the gate must accept them, which is what shows the sorry and axiom
-detectors discriminate instead of always failing. Same axiom set for all three.
-
-| Declaration | What it needs | Reads as |
-|---|---|# The aggregate declarations (`Econ/Aggregate.lean`)
+# The aggregate declarations (`Econ/Aggregate.lean`)
 
 | `individually_undersized_sum_exceeds` | none beyond `0 < F` | three plans, each strictly positive and strictly below the whole fund `F`, summing above `F`. The impossibility is a property of the list |
 | `fair_division_is_feasible` | `0 < n`, `0 ≤ F` | a `1/n` share cap per plan guarantees the sum fits. The only per-plan rule in the file that protects the aggregate, and its cap depends on `n`, which no individual planner observes |
@@ -357,6 +354,43 @@ bidding process in Mises's sentence is not modelled in any form.
 
 ---
 
+---
+
+# The shape declarations (`Econ/Shape.lean`)
+
+Mises, *Human Action* ch. XX §6 (printed p. 557): "our master-builder's fault was not
+overinvestment, but an inappropriate employment of the means at his disposal." An
+adversarial review of `Econ/Structure.lean` (deleg_56062e86, leaf `sa-1-e4e2389a`) proved
+that the file cannot express this: its feasibility predicate is one sum against one lump
+stock, so equal totals are equally feasible by construction. `Econ/Shape.lean` supplies the
+missing object — a dated supply, with feasibility required at every prefix — and then proves
+both halves of the distinction: a lump test cannot see shape, and a dated test can.
+
+Two stages is the whole phenomenon; more stages add cases, not content. No credit, no money,
+no rate, no actor and no belief appears in the file. Reals are unrestricted rather than
+nonnegative because no result needs the restriction, and a hypothesis never used would itself
+be a small dishonesty.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `prefix_implies_lump` | none | `stageOK a s → lumpOK a s.supTotal`. The dated test is a real tightening, not a reformulation |
+| `lump_does_not_imply_prefix` | none | a plan can fit the total and still be unexecutable, because it wants everything at stage 1 while supply arrives later |
+| `shape_matters` | none | two plans with **equal totals**, one executable against a dated supply and one not. The formal content of "not overinvestment, but inappropriate employment" |
+| `lump_cannot_see_shape` | equal totals | `lumpOK a S ↔ lumpOK b S`. Under a total-only predicate equal totals always share a fate: the objection to `Structure.lean` conceded as a theorem |
+| `dated_test_can_see_shape` | none | equal totals with `stageOK a s ↔ ¬ stageOK b s`. The contrast stated as a pair of theorems rather than as a comment |
+
+All five: `[propext, Classical.choice, Quot.sound]`.
+
+---
+
+# Gate probe declarations
+
+`Verified/Check.lean`. Three ordinary true propositions whose only job is to be a
+clean control: the gate must accept them, which is what shows the sorry and axiom
+detectors discriminate instead of always failing. Same axiom set for all three.
+
+| Declaration | What it needs | Reads as |
+|---|---|
 | `sq_add_ge_four_mul` | none | `(a+b)² ≥ 4ab` for all real `a, b`; `nlinarith` off `sq_nonneg (a-b)` |
 | `gauss_sum` | none | `∑ i < n, i = n(n-1)/2`, Gauss 1786, via `finset_sum_Ico_consecutive` |
 | `two_dim_cs` | none | a 2×2 matrix with entries in `[0,1]` lies in `cs`; `Fin 2` is small enough for `decide`, so this is a fact about `Fin 2`'s cardinals, not linear algebra |

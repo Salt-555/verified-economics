@@ -330,7 +330,33 @@ clean control: the gate must accept them, which is what shows the sorry and axio
 detectors discriminate instead of always failing. Same axiom set for all three.
 
 | Declaration | What it needs | Reads as |
-|---|---|---|
+|---|---|# The aggregate declarations (`Econ/Aggregate.lean`)
+
+| `individually_undersized_sum_exceeds` | none beyond `0 < F` | three plans, each strictly positive and strictly below the whole fund `F`, summing above `F`. The impossibility is a property of the list |
+| `fair_division_is_feasible` | `0 < n`, `0 ≤ F` | a `1/n` share cap per plan guarantees the sum fits. The only per-plan rule in the file that protects the aggregate, and its cap depends on `n`, which no individual planner observes |
+| `per_plan_cap_at_the_whole_fund_is_not_enough` | `0 < F` | two halves in one conjunction: capping each of two plans at the whole fund does not protect the fund, capping each at half of it does |
+| `delusion_needs_no_oversized_plan` | `0 < F`, `0 < L` | plans individually affordable under the real fund `F`, admissible under the perceived `F + L`, jointly over the real fund. No plan is too big and no plan violates the perceived bound |
+| `one_more_sound_plan_can_break_the_fund` | `0 < F` | a feasible set of plans, then one more plan (`0 < q < F`) that makes the set infeasible. Nothing about the earlier plans changed |
+| `removing_any_single_plan_repairs_it` | `0 < F` | overflow with all three pairwise sub-sums inside the fund: no single plan is the culprit |
+
+All six: `[propext, Classical.choice, Quot.sound]`.
+
+Mises, *Human Action* ch. XX §6 — the passage cited in the file header ("deluded by the
+cheap money, they act as if `r + p₁ + p₂ + p₃ + p₄` were available... They outbid one
+another in competing for a share of a supply of capital goods which is insufficient for the
+realization of their overambitious plans"). Cited by chapter and section: the `pdftotext`
+page footers jump from 554 to 558, so the printed page cannot be pinned from this extract.
+
+**Scope, stated where a referee will hit it.** These are arithmetic facts about sums. The
+file contains no price, no money stock, no bank, no agent, and no belief attribution: in
+`delusion_needs_no_oversized_plan` the enlarged fund appears only as a bound the plans
+comfortably satisfy, so the theorem does not assert anyone was deceived. What the file does
+not settle is whether a change in the interest rate moves plans from the safe per-plan rule
+to the unsafe one; that needs a demand-for-funds function, and there is none here. The
+bidding process in Mises's sentence is not modelled in any form.
+
+---
+
 | `sq_add_ge_four_mul` | none | `(a+b)² ≥ 4ab` for all real `a, b`; `nlinarith` off `sq_nonneg (a-b)` |
 | `gauss_sum` | none | `∑ i < n, i = n(n-1)/2`, Gauss 1786, via `finset_sum_Ico_consecutive` |
 | `two_dim_cs` | none | a 2×2 matrix with entries in `[0,1]` lies in `cs`; `Fin 2` is small enough for `decide`, so this is a fact about `Fin 2`'s cardinals, not linear algebra |

@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-Sixty-nine theorems about how trade, prices, money and capital work, each one checked by
+Seventy-five theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 69 -->
+<!-- theorem-count: 75 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -23,6 +23,7 @@ axioms each one rests on, for readers who want them.
   - [4. Barter contains no money](#4-barter-contains-no-money)
   - [5. Cheap money buys a house that cannot be finished](#5-cheap-money-buys-a-house-that-cannot-be-finished)
   - [6. The demand curve has to slope down, until it is allowed to](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to)
+  - [7. Many sound plans that fail only when added together](#7-many-sound-plans-that-fail-only-when-added-together)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -61,6 +62,7 @@ part of this repository, documented rather than hidden.
 | [4](#4-barter-contains-no-money) | A barter economy contains no medium of exchange | definitions and the counting part proved | `Econ/Medium.lean` (6) |
 | [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (9) |
 | [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and the exact point where that stops being a theorem | one direction proved from almost nothing; the general claim refuted by an explicit counterexample | `Econ/Demand.lean` (7) |
+| [7](#7-many-sound-plans-that-fail-only-when-added-together) | Plans can be jointly impossible while every one of them is individually sound — the part of the boom story that is arithmetic | proved, with witnesses | `Econ/Aggregate.lean` (6) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -481,6 +483,84 @@ demand curves usually slope up, only that the derivation from the action axiom a
 an unstated premise.
 </details>
 
+## 7. Many sound plans that fail only when added together
+
+Mises's own account of the boom is not really about a single bad project. It is about a
+number of projects, each of which looks fine, that cannot all be finished. In his words, the
+entrepreneurs have a real fund of capital goods, and "deluded by the cheap money, they act
+as if" a bigger fund were available, so "they outbid one another in competing for a share of
+a supply of capital goods which is insufficient for the realization of their overambitious
+plans."
+
+There is a piece of mathematics in that sentence, and it is worth separating from the rest,
+because the rest is not mathematics. It is the claim that **the impossibility can belong to
+the list and to no member of it.** That much is provable, and cheaply, and we have done it
+so that everyone knows exactly how much of the boom story is arithmetic.
+
+Three plans, one fund. Each plan uses strictly less than the whole fund — indeed the fund
+covers any single plan more than over — and yet the three together overflow it. Add a fourth
+condition and the result gets sharper: you can pick the plans so that *removing any one of
+them* leaves the other two comfortably inside the fund. So there is no culprit to find. A
+planner auditing a single plan, even checking it honestly against the whole fund, finds
+nothing wrong with it.
+
+Then the version with credit, which is the minimum this file will let "credit" mean. The
+real fund is `F`; a credit line makes the planners reckon with `F + L`. The plans can be
+chosen so that every one of them is affordable under the *real* fund, every one satisfies
+the inflated figure they are actually acting on, and the plans together still exceed the real
+fund. Notice what that leaves out: nobody's plan is too big, nobody violates the constraint
+they think they face, and the shortfall appears nowhere in any individual plan. Credit, in
+this file, is a fact about sums rather than a fact about prices.
+
+The last theorem is the one with the most human shape. A set of plans can be jointly
+feasible, and then one more plan — individually affordable, strictly smaller than the whole
+fund, sound judged by itself — makes the whole set infeasible. Nothing about the earlier
+plans had to change. That is what an expansion in which each new project looks fine actually
+is.
+
+What this file pointedly does **not** say: that anyone is deceived, that anyone is at fault,
+that the extra plans came from credit, or that the interest rate is what shrinks plans. The
+last question is the important one, and it is answerable here only in a weakened form. A
+per-plan cap protects the aggregate only if it caps each plan at a *share* of the fund, and
+that share depends on how many planners there are — a number no single planner knows. Whether
+a change in the interest rate moves plans from the safe sense to the unsafe sense is a
+question about how much borrowing people want at each rate, and this file contains no such
+function, so it does not answer it. We would rather hand you the boundary than a story.
+
+<details>
+<summary><b>Exact statement and axioms (6 results)</b></summary>
+
+File: [`Econ/Aggregate.lean`](Econ/Aggregate.lean).
+
+```lean
+theorem individually_undersized_sum_exceeds (F : ℝ) (hF : (0 : ℝ) < F) :
+    ∃ p : Fin 3 → ℝ, (∀ i, 0 < p i ∧ p i < F) ∧ F < p 0 + p 1 + p 2
+
+theorem removing_any_single_plan_repairs_it (F : ℝ) (hF : (0 : ℝ) < F) :
+    ∃ p : Fin 3 → ℝ, (∀ i, 0 < p i ∧ p i ≤ F) ∧ F < p 0 + p 1 + p 2 ∧
+      p 0 + p 1 ≤ F ∧ p 0 + p 2 ≤ F ∧ p 1 + p 2 ≤ F
+
+theorem fair_division_is_feasible {n : ℕ} (hn : 0 < n) (F : ℝ) (hF : (0 : ℝ) ≤ F)
+    (p : Fin n → ℝ) (hp : ∀ i, p i ≤ F / n) : Finset.univ.sum p ≤ F
+```
+
+The witnesses are small on purpose: `3F/4` per plan for the overreaching list and for the
+credit case, `2F/5` per plan for the blameless list, and two plans of `F/3` joined by one of
+`F/2` for the marginal case.
+`fair_division_is_feasible` is the one positive result — a `1/n` share cap works — and it is
+stated for a general number of planners because the `n` is the point: the cap that protects
+the aggregate is written in terms of a quantity no individual planner observes.
+`per_plan_cap_at_the_whole_fund_is_not_enough` puts the failed rule and the working rule in
+a single conjunction so the contrast cannot be lost.
+
+These are arithmetic facts about sums, and the file says so in its own header; they are not a
+theory of the boom, and none of them contains a price, a money stock, a bank, or an agent who
+believes anything. `delusion_needs_no_oversized_plan` uses the enlarged perceived fund `F + L`
+only as a bound the plans comfortably satisfy.
+
+Axiom set of all six: `propext, Classical.choice, Quot.sound`.
+</details>
+
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
@@ -716,6 +796,7 @@ invisible is not verifying anything.
 | `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space, what a medium is, barter's failure |
 | `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
 | `Econ/Demand.lean` | the law of demand: proved for one unit from almost nothing, false for two units with an explicit table |
+| `Econ/Aggregate.lean` | the arithmetic behind "the impossibility is in the sum": jointly impossible plans, each individually sound, plus the rule that would prevent it and what that rule costs |
 | `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
 | [`docs/austrian-map.md`](docs/austrian-map.md) | **every Austrian claim we could find, one per row, labelled proved / provable / identity / empirical / refuted / blocked** |

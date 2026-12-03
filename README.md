@@ -7,6 +7,7 @@ a proof assistant rather than by a human reading a proof. The interesting part i
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
+<!-- theorem-count: 55 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -404,9 +405,14 @@ We do not quietly upgrade a guess.
 
 **A citation is a claim about a document, and we log who checked it.**
 [`docs/citations.md`](docs/citations.md) records, for every source, whether we
-opened the primary text or are relying on a secondary account. Three citations in
+opened the primary text or are relying on a secondary account. Four citations in
 this project's history turned out to be things we had assumed rather than read; all
-three are still in that file, marked retracted, with the command that killed them.
+four are still in that file, marked retracted, with the evidence that killed them. A
+fifth was caught before it could do any damage: the bricks analogy is standardly cited
+to Mises's *The Theory of Money and Credit*, so we downloaded that book, extracted its
+text, and counted — the word "brick" appears zero times, and "builder" zero times. The
+simile is real, but it is in *Human Action*, three decades later. Counting words in a
+book is the same instinct as checking a proof by machine, and it is cheap.
 
 **What we are working on next**, and what has changed since this section was first
 written.

@@ -213,6 +213,29 @@ for f in $FILES; do
   audit_file "$f" || fail=1
 done
 
+# R6: the README's headline theorem count is a CITATION whose source is the corpus,
+# so it is checked rather than remembered. On 2026-12-03 I re-derived this number by
+# hand twice and got two different answers, because `grep -c gap_` counts gate output
+# lines as well as planted canaries. A number that costs two minutes to verify should
+# not be typed. The README carries the value in an HTML comment (invisible when
+# rendered) next to the prose that states it, so the prose can stay in words.
+echo "== R6 README theorem count == "
+README_COUNT=$(grep -oE '<!-- theorem-count: [0-9]+ -->' README.md 2>/dev/null | grep -oE '[0-9]+' | head -1)
+ACTUAL_COUNT=0
+for f in $FILES; do
+  n=$(grep -Ec "$DECL_RE" "$f" 2>/dev/null || echo 0)
+  ACTUAL_COUNT=$(( ACTUAL_COUNT + n ))
+done
+if [ -z "$README_COUNT" ]; then
+  echo "  FAIL R6: README.md has no '<!-- theorem-count: N -->' marker, so its headline number is unverified"
+  fail=1
+elif [ "$README_COUNT" -ne "$ACTUAL_COUNT" ]; then
+  echo "  FAIL R6: README claims $README_COUNT theorems, corpus declares $ACTUAL_COUNT"
+  fail=1
+else
+  echo "  OK: README claims $README_COUNT, corpus declares $ACTUAL_COUNT"
+fi
+
 echo "== done =="
 if [ "$fail" -eq 0 ]; then echo "ALL GATES PASS"; else echo "GATES FAILED"; fi
 echo "ledger: $LEDGER (unique axiom sets below)"

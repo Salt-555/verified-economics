@@ -106,6 +106,59 @@ Three things the paper gives us that the naive story does not: non-uniqueness (M
 
 ---
 
+## 4b. Austrian primary texts opened by me, with the extractable claim
+
+| Text | Acquisition | Status | What is actually there |
+|---|---|---|---|
+| Carl Menger, *Principles of Economics* (1871), trans. Dingwall & Hoselitz, Mises Institute 2007 repr., ISBN 978-1-933550-12-1 | `https://cdn.mises.org/Principles%20of%20Economics_3.pdf` (URL-encoded form returns 200, 1,949,733 B; the non-encoded `Principles_Of_Economics_2.pdf` returns **403**; archive.org's `principlesofecon0000meng` djvu text returns **403**) | **PRIMARY OPENED** (own `pdftotext`, 758,794 chars). Cite by **chapter and section**, not page: the printed pagination of this reprint is not the 1871 pagination | Ch. I §3, the four prerequisites of goods-character, quoted verbatim below. Immediately after it Menger adds the loss-of-goods-character paragraph, and then — important for us — the passage on things **treated as goods that are not**, "most cosmetics, all charms, the majority of medicines administered to the sick by peoples of early stages of culture", which is a *false-belief-as-demand* passage |
+| Ludwig von Mises, *Human Action* (1949) ch. XX §6 | `archive.org/download/humanaction_201909/Human Action_djvu.txt`, 2,559,825 chars | **PRIMARY OPENED**. Recorded in §1 with the master-builder quote | The master-builder simile, and the sentence that rules out overinvestment as the diagnosis |
+| Ludwig von Mises, *The Theory of Money and Credit* | `cdn.mises.org/The%20Theory%20of%20Money%20and%20Credit_2.pdf`, `pdftotext` → 1,140,298 chars | **PRIMARY OPENED, negative result**: 0 occurrences of "brick", 0 of "builder". The bricks analogy standardly attributed to this book is **not in it** | The regression theorem of money's value. Not the bricks story |
+
+Verbatim, Menger *Principles* ch. I §3, from our own extraction:
+
+> If a thing is to become a good, or in other words, if it is to acquire
+> goods-character, all four of the following prerequisites must be simultaneously
+> present: 1. A human need. 2. Such properties as render the thing capable of being
+> brought into a causal connection with the satisfaction of this need. 3. Human
+> knowledge of this causal connection. 4. Command of the thing sufficient to direct
+> it to the satisfaction of the need.
+>
+> Only when all four of these prerequisites are present simultaneously can a thing
+> become a good. When even one of them is absent, a thing cannot acquire
+> goods-character, and a thing already possessing goods-character would lose it at
+> once if but one of the four prerequisites ceased to be present.
+
+And Menger's own gloss on what the definition is *not*, footnote 4 to that passage:
+
+> From this it is evident that goods-character is nothing inherent in goods and not a
+> property of goods, but merely a relationship between certain things and men, the
+> things obviously ceasing to be goods with the disappearance of this relationship.
+
+What is extractable, and how strongly:
+
+* The four-prerequisites statement is a conjunction with an explicit
+  necessity-and-sufficiency claim ("all four ... simultaneously"; "when even one of
+  them is absent ... cannot"). That is a legitimate formalization target, but as
+  *definition plus equivalence* it is a bookkeeping exercise, not a theorem. We say so
+  in the ledger so nobody later mistakes the file for a result.
+* The same page distinguishes the **four independent ways a thing stops being a good**,
+  which is where a real question lives: the four conditions are not independent of each
+  other in general (knowledge of a causal connection presupposes the connection), so a
+  formalization can ask whether the conjunction is minimal, or whether some conditions
+  entail others. A non-degeneracy or independence result here would be a genuine
+  sharpening of Menger rather than a transcription of him, and it would be ours.
+* Ch. II onward, the value of **higher-order goods** (productive inputs) is imputed from
+  the value of their products. That is the imputation problem, and it is the same object
+  our bricks file touches: complementary inputs with one joint output, where an input's
+  worth is residual. This is the strongest extractable Austrian item we have found, and
+  it connects to Wieser's imputation and to the Böhm-Bawerk/Wieser dispute.
+* Do **not** formalize Menger's "most cosmetics, all charms" passage as a demand
+  failure without noting that whether a thing *is* a good depends on condition 2 being
+  true, so the passage is about belief tracking reality, not about subjective value
+  being arbitrary.
+
+---
+
 ## 5. mathlib name audit (pinned `v4.36.0` snapshot; SELF greps, paths relative to `.lake/packages/mathlib/Mathlib/`)
 
 | Name | Path | Note |

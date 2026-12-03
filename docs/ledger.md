@@ -127,23 +127,51 @@ and Harcourt (1972, pp. 151-52), neither of which was opened here.
 
 Transcribed 2026-12-03 from `lake env lean Econ/Prices.lean`. The previous
 snapshot of this section (2026-12-02) recorded one proved declaration and a
-stated-not-proved target; that target is now a theorem. Nine proved
+stated-not-proved target; that target is now a theorem. Twelve proved
 declarations, every one on `[propext, Classical.choice, Quot.sound]`, no
 `sorryAx` anywhere. Statements quoted verbatim with page numbers in
-`docs/citations.md` §2.
+`docs/citations.md` §2. Adversarial review wave #2 (`deleg_159aeaec`) verdict:
+math SOUND, no vacuity, no circularity; the divergences it found were in what we
+*claim* rather than what we prove, and are recorded below and in the file.
 
 | Declaration | What it needs | Reads as |
 |---|---|---|
-| `Prices.prop1` | `[Fintype N]`, `[Fintype V]`, `valuation : V → K → ℝ` | **Proposition 1, both directions, finite type spaces.** A protocol realizes the efficient allocation rule **iff** there is an assignment of prices to its messages that makes it a price-equilibrium protocol. The paper's headline characterization |
+| `Prices.prop1` | `[Fintype N]`, `[Fintype V]`, `valuation : V → K → ℝ`, and `hex : hasExistence P` (their standing Existence; the proof does not consume it — it fixes which protocols the statement is about) | **Proposition 1, both directions, finite type spaces.** A protocol realizes the efficient allocation rule **iff** there is an assignment of prices to its messages that makes it a price-equilibrium protocol. The paper's headline characterization |
 | `Prices.prop1_onlyIf` | `hreal`: the announced allocation is efficient at every accepting profile — i.e. the left side, nothing else | the "only if" direction: the paper's own prices `pᵢₖ = sup_{vᵢ ∈ Λᵢ⁻¹(m)} (uᵢk − uᵢk̂)` satisfy their (1) and (2) |
 | `Prices.prop1_if` | the price-equilibrium property alone | the "if" direction: First Welfare applied message by message; says nothing about the message space |
 | `Prices.firstWelfare_of_priceEquilibrium` | `h1` = their eq. (1) for all agents and all allocations; `h2` = their eq. (2); no finiteness on `K` | the state-level lemma behind `prop1_if`. Proof is their own sentence — add the `N` inequalities of (1) and (2), cancel the prices |
 | `Prices.messagePrices_individual_optimal` | only that a supremum bounds its own set, plus the playing type lying in his own fibre. **No efficiency hypothesis** | obligation (1) — their "by construction (1) holds" |
 | `Prices.messagePrices_announced_eq_zero` | one fibre witness | `pᵢₖ̂ = 0`: the quantity being maximized is `uᵢk̂ − uᵢk̂` at the announced allocation, so this is the identity that turns obligation (2) into `Σᵢ pᵢₖ ≤ 0` |
 | `Prices.messagePrices_attained` | `[Fintype V]` | on a finite type space the sup is attained, so each agent individually has a maximizing type |
-| `Prices.sum_messagePrices_le_zero` | efficiency at one assembled profile; `Classical.choice` for the per-agent picks | obligation (2): `Σᵢ pᵢₖ ≤ 0 = Σᵢ pᵢₖ̂`. Mixing the per-agent maximizers into one profile is where Privacy Preservation (their `Λ(u) = ⋂ᵢ Λᵢ(uᵢ)`, i.e. fibres are products) does its only work |
+| `Prices.sum_messagePrices_le_zero` | efficiency at one assembled profile; `Classical.choice` for the per-agent picks | obligation (2): `Σᵢ pᵢₖ ≤ 0 = Σᵢ pᵢₖ̂`. The two steps carrying content are attainment of each fibre supremum and efficiency at the assembled profile; the product structure of a fibre (their Privacy Preservation) is what makes assembling the profile legal, and in this encoding it is definitional, so no line of the proof consumes it |
 | `Prices.fibre_finite` | `[Fintype V]` | bookkeeping: the set being supervised is finite, which is what buys boundedness without any hypothesis on values |
-| defs: `Prices.Efficient`, `PriceEquilibrium`, `Protocol`, `profile`, `accepted`, `hasExistence`, `realizesEfficient`, `fibre`, `netValue`, `netValueAt`, `messagePrices` | definitions, not theorems | §2.1 `F*`, Definition 2 (p. 199), Definition 1 (p. 197 — Privacy Preservation is a field of `Protocol`, not a hypothesis), the fibre `Λᵢ⁻¹(m)` and `Λ⁻¹(m)`, Existence, "realizes", and the §3 price construction |
+| `Prices.directRevelation_hasExistence`, `Prices.directRevelation_realizes` | `[Fintype K]`, `[Nonempty K]`; notably **not** `[Fintype V]` (the linter says so, and it is a fact, not an accident) | **the class is inhabited.** Direct revelation — messages are full declarations `N → V`, agent `i` accepts exactly the declarations reporting his own type, the designer announces a surplus-maximizing declaration — satisfies Existence and satisfies the left side of Proposition 1. A characterization of an empty class would be worth nothing |
+| `Prices.exists_prices_directRevelation` | the above, via `prop1` | Proposition 1 instantiated: supporting prices *exist* for direct revelation, and by the proof they are the extracted `messagePrices` |
+| defs: `Prices.Efficient`, `PriceEquilibrium`, `Protocol`, `profile`, `accepted`, `hasExistence`, `realizesEfficient`, `fibre`, `netValue`, `netValueAt`, `messagePrices`, `efficientOutcome`, `directRevelation` | definitions, not theorems | §2.1 `F*`, Definition 2 (p. 199), Definition 1 (p. 197): `Protocol` carries only `accept` and `outcome`, so **Privacy Preservation holds by construction and is not a field either**; Existence is the separate def `hasExistence`, supplied as `prop1`'s `hex`. Plus the fibre `Λᵢ⁻¹(m)`, `Λ(u)`, "realizes", the §3 price construction, and the direct-revelation witness |
+
+### Divergences from their statement that we disclose rather than fix
+
+1. **One type space for all agents.** They allow `U = U₁ × ⋯ × U_N` with distinct
+   `Uᵢ`; `Protocol` takes one `V` and one `valuation`, forcing `U₁ = ⋯ = U_N`.
+   Proposition 1 is indifferent, but their Corollary 1 ("for each `u₁ ∈ U₁` there
+   is a dual `u₂ ∈ U₂`") cannot be stated in the present structure. Generalizing
+   to `V : N → Type` is task 2.0 of the counting phase.
+2. **`[Fintype V]` is stronger than the proofs need.** Review wave #2 recompiled
+   `messagePrices_announced_eq_zero` with no `[Fintype V]` at all, and the whole
+   revenue obligation with only per-fibre finiteness
+   (`/home/salt/.hermes/cache/scratch/prices-review/Weakened.lean`).
+   `messagePrices_attained` is the single genuinely finitary step. Their §3
+   requires neither, working with suprema over product rectangles; we keep
+   `Fintype V` because Lean's `sSup` of a set unbounded above is `0`, which would
+   silently misprice.
+3. **There are valuation classes where the equivalence is tautological** — e.g.
+   every type indifferent over allocations, where the extracted prices are
+   provably `0` for every protocol and both sides hold for every protocol
+   (`/home/salt/.hermes/cache/scratch/prices-review/Degenerate.lean`). The
+   theorem's content is uniform over classes, not at every instance; say so in
+   the paper rather than let a reader find it.
+4. `p` is curried as `M → N → K → ℝ` where they write `M → ℝ^{NK}` (same object);
+   `N ≥ 2`, which they assume to avoid the trivial case, is not imposed.
 
 Two corrections to the 2026-12-02 row for the old `Prices.prop1OnlyIf`:
 

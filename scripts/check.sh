@@ -53,7 +53,13 @@ allowed_axioms='[propext, Classical.choice, Quot.sound]'
 # up as audits > decls, i.e. gate red, which is the safe direction (loud, not silent).
 # The dangerous direction -- decls > audits because prose looked like a theorem -- is
 # why the pattern requires a binder, a colon, or end-of-line after the name.
-DECL_RE='^(public +)?(theorem|lemma) +[A-Za-z0-9_]+ *([({:]|$)'
+# The follow-set must include `[`: a theorem whose first binder is a typeclass
+# binder (`theorem foo [Fintype K] ...`) was invisible to this count, which is
+# exactly how three new theorems in Econ/Prices.lean nearly slipped past R4 on
+# 2026-12-03. Bracket classes are split into `[[(]` and `[{:}]` so that `[` and
+# `:` never sit adjacent inside one class (`[:` is a collating/class introducer
+# and has already produced one invalid-ERE gate bug in this repo).
+DECL_RE='^(public +)?(theorem|lemma) +[A-Za-z0-9_]+ *([[(]|[{:}]|$)'
 
 # audit_file FILE: compile FILE with the kernel, apply R0-R3, append its output to
 # the ledger. Returns 0 iff the file passes every rule.
@@ -172,7 +178,10 @@ done
 rm -f drafts/Gap[0-9].lean
 
 # Counter-control: a genuinely clean file must pass, or the detectors are always-red.
-printf 'import Mathlib\npublic section\ntheorem gap_ok : (1 : ℕ) + 1 = 2 := by rfl\n#print axioms gap_ok\n' > drafts/GapOk.lean
+# The second theorem carries a typeclass binder on purpose: if DECL_RE ever stops
+# counting `theorem foo [Cls] ...`, audits outnumber decls here and the
+# counter-control goes red instead of the gap going silent.
+printf 'import Mathlib\npublic section\ntheorem gap_ok : (1 : ℕ) + 1 = 2 := by rfl\n#print axioms gap_ok\ntheorem gap_ok_inst [Nonempty ℕ] : (1 : ℕ) + 1 = 2 := by rfl\n#print axioms gap_ok_inst\n' > drafts/GapOk.lean
 if audit_file "drafts/GapOk.lean"; then
   echo "counter-control OK: a clean file is accepted, so the detectors discriminate"
 else

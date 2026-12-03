@@ -21,18 +21,20 @@ section it came from. `docs/citations.md` §2 holds the verbatim statements with
 page numbers, and marks each formula as a reconstruction, because the text
 extraction used to read the paper drops mathematical glyphs.
 
-**Status of this file.** Transcribed and proved: Definition 1 (protocols, with
-Existence and Privacy Preservation), Definition 2 (price equilibrium), and the
-"if" direction of Proposition 1 (`firstWelfare_of_priceEquilibrium`). Stated and
-NOT proved: `messagePrices`, their price construction, and `prop1OnlyIf`, the
-"only if" direction — the substantive half, and the work this file exists to do.
+**Status of this file.** Proposition 1 is proved, both directions, as
+`Prices.prop1`: the First Welfare direction
+(`firstWelfare_of_priceEquilibrium`, `prop1_if`) and the price extraction
+(`prop1_onlyIf`), nine declarations with no `sorry`. Definition 2 (price
+equilibrium) and the protocol machinery are transcribed. What the encoding does
+and does not carry of Definition 1 is in "Scope actually encoded" below.
 
 **What the theorem is for.** Proposition 1 says a protocol realizes the efficient
 allocation rule **iff** its messages can be read as carrying supporting prices.
-Read left to right it is the First Welfare Theorem; read right to left it says
-that any decentralized procedure which reliably reaches efficient allocations is
-internally a price system, whether or not anyone intended it to be one. That
-second direction is the result.
+Read right to left it is the First Welfare Theorem — their words, p. 201: "The
+'if' statement of the proposition is the First Welfare Theorem". Read left to
+right it is the extraction: any decentralized procedure which reliably reaches
+efficient allocations is internally a price system, whether or not anyone
+intended it to be one. That left-to-right direction is the result.
 
 ## Design decisions, recorded before any theorem
 
@@ -50,10 +52,38 @@ second direction is the result.
   Reasons: (i) the counting results this feeds are statements about finite
   message spaces, so finiteness is the intended setting rather than a weakening;
   (ii) their own §5 discretization reduces approximation questions to finite-grid
-  valuations; (iii) Lean's `sSup` of an unbounded set of reals is `0` by
-  convention, so a general-type version of `pᵢₖ = sup` over a fibre would need
-  boundedness hypotheses the paper never states. The First Welfare Theorem
-  direction below uses no finiteness at all and is stated without it.
+  valuations; (iii) Lean's `sSup` of an unbounded-above set of reals is `0` by
+  convention (machine-checked in review: `sSup (Set.range (fun n : ℕ => (n : ℝ))) = 0`),
+  so a definition like `pᵢₖ = sup` over a fibre silently returns wrong prices
+  unless boundedness is assumed somewhere. `Fintype V` is the cheapest place to
+  assume it. Review established this is stronger than the proofs need: per-fibre
+  finiteness, or boundedness plus attainment of the fibre supremum, suffices for
+  every declaration in this file except `messagePrices_attained`, which is the
+  only genuinely finitary step. Their §3 argument needs neither, because it works
+  with suprema over a product rectangle.
+* **One type space for all agents.** They write `U = U₁ × ⋯ × U_N ⊂ ℝ^{NK}` with
+  possibly distinct `Uᵢ`; this file takes a single `V` with a single
+  `valuation : V → K → ℝ`, which forces `U₁ = ⋯ = U_N`. Proposition 1 is
+  indifferent to this. Their Corollary 1 is not — it quantifies "for each
+  `u₁ ∈ U₁` there exists a dual `u₂ ∈ U₂`" and cannot be stated in this
+  structure. Generalizing `V : Type` to `V : N → Type` is therefore the first
+  task of the counting phase, not a refinement to do later if someone asks.
+
+## Scope actually encoded
+
+* **Privacy Preservation is built in.** `accept` is indexed by one agent's own
+  type, so `Λ(u) = ⋂ᵢ Λᵢ(uᵢ)` holds by construction; it is never an assumption,
+  and no lemma here can be said to "use" it. What it buys is the legality of
+  mixing per-agent choices into one profile — see `sum_messagePrices_le_zero`.
+* **Existence is a hypothesis, not a field.** `Protocol` carries only
+  `accept` and `outcome`; `hasExistence P` (a message available at every
+  profile) is their Definition 1's second clause and is assumed explicitly in
+  `prop1`. Without it a protocol that accepts nothing at some profile
+  satisfies both sides of the equivalence vacuously, which is harmless but is
+  not what their theorem speaks about.
+* **Dead messages.** `messagePrices` on a message no type accepts is `0`, by the
+  `sSup ∅ = 0` convention. The paper leaves such prices undefined; nothing here
+  reads them, because every obligation is demanded only at accepted messages.
 * **Prices are personalized and nonlinear** — indexed by agent *and* allocation.
   Collapsing them to one price per good would state a different, weaker theorem,
   and it is exactly the assumption this paper exists to deny.
@@ -177,15 +207,23 @@ structure Protocol (N K M V : Type) where
 def profile (valuation : V → K → ℝ) (u : N → V) : N → K → ℝ :=
   fun i => valuation (u i)
 
-/-- The event `Λ⁻¹(m)`: the type profiles at which every agent accepts `m`.
-Privacy Preservation is already built into `Protocol`, so this is just the
-intersection `⋂ᵢ Λᵢ(uᵢ)` written out. -/
+/-- Their `Λ(u)`: the messages every agent accepts at the type profile `u`, i.e.
+the intersection `⋂ᵢ Λᵢ(uᵢ)` written out. Careful reading this against the paper:
+this is a set of MESSAGES at a profile. The fibre their price construction takes
+its supremum over, `Λᵢ⁻¹(m)` — agent `i`'s TYPES that accept a fixed message — is
+`fibre P i m` below. Privacy Preservation is already built into `Protocol`, so the
+intersection needs no hypothesis. -/
 def accepted {N K M V : Type} (P : Protocol N K M V) (u : N → V) : Set M :=
   { m | ∀ i : N, m ∈ P.accept i (u i) }
 
-/-- Existence (Definition 1). -/
-def hasExistence {N K M V : Type} (P : Protocol N K M V) (u : N → V) : Prop :=
-  (accepted P u).Nonempty
+/-- Existence (Definition 1's first clause): every type profile has an acceptable
+message. Assumed explicitly in `prop1` rather than stored in `Protocol`: without
+it, a protocol that accepts nothing at some profile satisfies both sides of the
+equivalence vacuously, and the paper's Theorem-style claims are only about
+protocols where a message is always available. The proof of `prop1` does not
+consume it. -/
+def hasExistence {N K M V : Type} (P : Protocol N K M V) : Prop :=
+  ∀ u : N → V, (accepted P u).Nonempty
 
 /-- "Protocol realizes the efficient allocation rule" (Definition 1's final
 display): the allocation announced at every acceptable message is efficient. -/
@@ -300,12 +338,20 @@ for every alternative allocation, the prices one message carries sum to at most
 `0`, because the types who maximize them individually can be assembled into a
 profile at which the announced allocation is efficient by hypothesis.
 
-This assembly step is where **Privacy Preservation does its work**. A type chosen
-from agent `i`'s own fibre can be combined with types chosen from everybody
-else's fibres and the assembled profile still accepts the same message; that is
-literally their `Λ(u) = ⋂ᵢ Λᵢ(uᵢ)`, i.e. the fibre being a product. In the finite
-case their supremum-over-a-rectangle argument and this "suprema are attained, so
-mix the maximizers" argument are the same move seen from two sides. -/
+This assembly step is what their Privacy Preservation licenses: `Λ(u) = ⋂ᵢ Λᵢ(uᵢ)`,
+i.e. a message's fibre being a product of per-agent fibres. Honest accounting of
+where the work sits in THIS encoding — Privacy Preservation is definitional here
+(`accept` is indexed by one agent's own type), so no line below consumes it by
+deduction. The two steps carrying content are the attainment of each agent's
+fibre supremum (`messagePrices_attained`, the genuinely finitary step) and
+efficiency at the assembled profile. Had `Λ` been primitive with factorization as
+a hypothesis, this lemma would have needed that hypothesis; in this encoding it
+cannot. Review confirmed the efficiency hypothesis is load-bearing: dropping it
+leaves an unconstrained real inequality, and a one-agent accept-everything
+protocol announcing the worse allocation falsifies the conclusion.
+
+In the finite case their supremum-over-a-rectangle argument and this "suprema are
+attained, so mix the maximizers" argument are the same move seen from two sides. -/
 theorem sum_messagePrices_le_zero {N K M V : Type} [Fintype N] [Fintype V]
     (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M)
     (hreal : ∀ (u : N → V), m ∈ accepted P u →
@@ -343,8 +389,9 @@ The two obligations really do come from two different facts, which is the reason
 this is a theorem and not a definitional unfold. Obligation (1) is one-sided and
 needs nothing but the definition of a supremum plus the message's own type being
 in its fibre. Obligation (2) is the only place efficiency is used, and the only
-place Privacy Preservation is used: the per-agent maximizers have to be mixable
-into a single profile. -/
+place the product structure of a message's fibre is used: the per-agent maximizers
+have to be mixable into a single profile, which is what their Privacy Preservation
+is for. -/
 theorem prop1_onlyIf {N K M V : Type} [Fintype N] [Fintype V]
     (P : Protocol N K M V) (valuation : V → K → ℝ)
     (hreal : ∀ (u : N → V) (m : M), m ∈ accepted P u →
@@ -382,16 +429,21 @@ efficient allocation rule F* **if and only if** there exists an assignment
 p : M → ℝ^{NK} of prices to messages such that protocol ⟨M, 𝓜, (p, h)⟩ realizes the
 price equilibrium correspondence E."
 
-Read left-to-right this is the First Welfare Theorem. Read right-to-left it says
-that any decentralized procedure which reliably reaches efficient allocations is
-internally a price system: the prices are not assumed, they are extracted from the
-messages as suprema over what each message is acceptable at. That reading is the
-result. The hypotheses we add and they do not: `[Fintype N]`, `[Fintype V]`, and
-that the admissible class is presented as a type with `valuation : V → K → ℝ`
-(§2 of `docs/citations.md` records the exact wording of theirs; the finite setting is
-the one their §5 discretization and their counting corollaries live in). -/
+Read right-to-left this is the First Welfare Theorem, verbatim from p. 201: "The
+'if' statement of the proposition is the First Welfare Theorem." Read
+left-to-right it says that any decentralized procedure which reliably reaches
+efficient allocations is internally a price system: the prices are not assumed,
+they are extracted from the messages as suprema over what each message is
+acceptable at. That second direction is the result.
+
+Differences from their statement, each one disclosed: `[Fintype V]` (§3 of theirs
+is finiteness-agnostic — see the design decisions above); one type space shared by
+all agents, where they allow distinct `Uᵢ`; `hex` standing in for their standing
+assumption that a protocol has Existence, which the proof below does not consume
+but which fixes the model class the theorem is about; and `p` curried as
+`M → N → K → ℝ` instead of `M → ℝ^{NK}`, the same object. -/
 theorem prop1 {N K M V : Type} [Fintype N] [Fintype V] (P : Protocol N K M V)
-    (valuation : V → K → ℝ) :
+    (valuation : V → K → ℝ) (hex : hasExistence P) :
     (∀ u : N → V, realizesEfficient P valuation u) ↔
       ∃ (p : M → N → K → ℝ), ∀ (u : N → V) (m : M), m ∈ accepted P u →
         PriceEquilibrium (profile valuation u) (p m) (P.outcome m) :=
@@ -399,6 +451,68 @@ theorem prop1 {N K M V : Type} [Fintype N] [Fintype V] (P : Protocol N K M V)
     (fun h => ⟨messagePrices P valuation,
       fun u m hm => prop1_onlyIf P valuation (fun w k hk => h w k hk) u m hm⟩)
     (fun h => by obtain ⟨p, hp⟩ := h; exact prop1_if P valuation p hp)
+
+/-! ## The class is inhabited: direct revelation
+
+A characterization of an empty class is worth nothing, so here is the standard
+witness that the left side of `prop1` has instances — machine-checked, not
+described. Everybody declares the whole profile; an agent accepts a declaration
+exactly when it reports his own type truthfully; the designer announces an
+efficient allocation for whatever is declared. Truthful declaration is therefore
+always acceptable, which is Existence, and the announced allocation is efficient
+by the way the outcome was chosen, which is the left side. -/
+
+/-- An allocation maximizing reported total surplus at a declared profile: any
+maximizer, chosen classically. -/
+noncomputable def efficientOutcome [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) (u : N → V) : K :=
+  Classical.choose (Finset.exists_max_image (Finset.univ : Finset K)
+    (fun k => ∑ i : N, valuation (u i) k) Finset.univ_nonempty)
+
+/-- **The direct-revelation protocol.** Messages are declarations `N → V`; agent
+`i`'s acceptance set at type `v` is the set of declarations reporting `v`. -/
+noncomputable def directRevelation [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) : Protocol N K (N → V) V where
+  accept := fun i v => { m | m i = v }
+  outcome := fun d => efficientOutcome valuation d
+
+/-- Existence holds: declare the truth. -/
+theorem directRevelation_hasExistence [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) :
+    hasExistence (P := directRevelation (N := N) (K := K) (V := V) valuation) := by
+  intro u
+  refine ⟨u, ?_⟩
+  intro i
+  rfl
+
+/-- The left side of Proposition 1 holds for it. -/
+theorem directRevelation_realizes [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) (u : N → V) :
+    realizesEfficient (directRevelation valuation) valuation u := by
+  intro m hm
+  have hm' : ∀ i : N, m i = u i := fun i => hm i
+  have hmax : ∀ k' : K, ∑ i : N, valuation (m i) k' ≤
+      ∑ i : N, valuation (m i) (efficientOutcome valuation m) :=
+    fun k' => ((Classical.choose_spec (Finset.exists_max_image (Finset.univ : Finset K)
+      (fun k => ∑ i : N, valuation (m i) k) Finset.univ_nonempty))).2 k' (Finset.mem_univ k')
+  show Efficient (profile valuation u) (efficientOutcome valuation m)
+  intro k'
+  simp only [profile]
+  have hsum (x : K) : ∑ i : N, valuation (u i) x = ∑ i : N, valuation (m i) x :=
+    Finset.sum_congr rfl fun i _ => congrArg (fun v => valuation v x) (hm' i).symm
+  rw [hsum k', hsum (efficientOutcome valuation m)]
+  exact hmax k'
+
+/-- Proposition 1 applies: supporting prices exist for direct revelation, and
+they are the extracted `messagePrices`. -/
+theorem exists_prices_directRevelation [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) :
+    ∃ (p : (N → V) → N → K → ℝ), ∀ (u : N → V) (m : N → V),
+        m ∈ accepted (directRevelation valuation) u →
+          PriceEquilibrium (profile valuation u) (p m)
+            ((directRevelation valuation).outcome m) :=
+  (prop1 (directRevelation valuation) valuation
+    (directRevelation_hasExistence valuation)).1 (directRevelation_realizes valuation)
 
 end Prices
 
@@ -411,3 +525,6 @@ end Prices
 #print axioms Prices.prop1_onlyIf
 #print axioms Prices.prop1_if
 #print axioms Prices.prop1
+#print axioms Prices.directRevelation_hasExistence
+#print axioms Prices.directRevelation_realizes
+#print axioms Prices.exists_prices_directRevelation

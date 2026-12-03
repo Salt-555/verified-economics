@@ -415,17 +415,19 @@ maximum exactly at the tight budget and undershoots it once there is slack.
 
 | Declaration | What it needs | Reads as |
 |---|---|---|
-| `falloff_faster_than_need_decay_covers` | none | the need falls at 4, the fund falls at 5, and every live date is still covered. Hayek's "faster than this rate" test flags this case and the pipeline completes anyway |
+| `falloff_faster_than_need_decay_covers` | none | the need falls at 4, the fund falls at 5, and every live date is still covered. This refutes Hayek's *identification* of the maximum safe fall-off with the instantaneous need-decay (4); it does not refute his literal only-when |
 | `buffered_sustainable_exceeds_instantaneous_decay` | none | with a buffer (`S₀ = 12`) the maximum sustainable fall-off is **above** the current decay rate of the need |
 | `tight_sustainable_is_instantaneous_decay` | none | at the tight budget (`S₀ = 10`) the maximum sustainable fall-off **equals** the current decay rate. Hayek's claim, true here and only here |
 | `feasible_at_sustainable` | `10 ≤ S₀` | the maximum is attainable: `covers S₀ (dmax S₀)` |
-| `not_feasible_above_sustainable` | `10 ≤ S₀`, `dmax S₀ < d` | nothing above it is attainable. With the row above this makes `dmax` a maximum in the literal sense instead of a definition with a suggestive name |
+| `not_feasible_above_sustainable` | `dmax S₀ < d` (no budget guard — it holds for every `S₀`; a `10 ≤ S₀` hypothesis was removed as unused) | nothing above the maximum is attainable. With the row above this makes `dmax` a maximum in the literal sense on the `S₀ ≥ 10` domain |
+| `covers_iff` | none | the general fact the file runs on: `covers S₀ d ↔ (10 ≤ S₀ ∧ d ≤ dmax S₀)`. Above `S₀ = 10` the feasible fall-offs are exactly `(-∞, dmax S₀]`; below it the feasible set is empty (date 0 uncoverable), which is why every "maximum" statement is guarded |
+| `downward_closed` | `10 ≤ S₀`, `d ≤ dmax S₀` | any slower fall-off than the maximum also covers; one line off `covers_iff` |
 | `dmax_at_two_budgets` (renamed from `binding_date_switches_at_the_tight_budget`) | none | `dmax 10 = 4` (the two arms tie at `S₀ = 10`) and `dmax 12 = 5` (the later-date arm governs). Two point evaluations of `dmax`, not a proved switch: at the tight budget the arms tie so no date is uniquely binding, and where they cross is a property of the chosen `10,6,2` schedule, not a theorem over `S₀` |
 | `aggregate_need_rises_when_a_process_starts` | none | one process starting at date 1 and aggregate need goes 10 → 11 |
 | `need_decay_can_be_negative` | none | so "the rate at which the need for capital decreases" is negative, and "falling faster than it" is satisfied by every positive fall-off |
-| `nothing_is_due_after_completion` | none | `needA 3 = 0`: a fact about our own definition, labelled as one. The modelling fork in the file header (whether the fund must stay nonnegative after completion) turns on it |
+| `nothing_is_due_after_completion` | none | `needA 3 = 0` by `rfl`: a definitional unfolding, not a finding. Flagged how little it carries — the post-completion value reaches no other theorem (the apparatus is blind to dates past 2), so the "through date 3" fork is a modelling choice, not a dependency of any result |
 
-All nine: `[propext, Classical.choice, Quot.sound]`.
+All eleven: `[propext, Classical.choice, Quot.sound]`.
 
 **What is not in the file, stated so a referee finds it early.** The level comparison "the
 pipeline completes iff the fund covers every live date" is the *definition* of `covers`, not a

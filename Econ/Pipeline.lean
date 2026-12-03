@@ -33,6 +33,13 @@ Take one process winding down, with dated requirements `10, 6, 2` on its three l
 nothing after, and a fund that starts at `S₀` and falls at a constant rate `d`, so `S₀ - d·t` at
 date `t`. Feasibility means the fund covers the requirement at every live date.
 
+The requirements `10, 6, 2` are **our numerals, not Hayek's**: they appear nowhere in the Appendix
+(a word-boundary search over pp. 131–148 finds only paragraph markers and "thesis number 10"), and
+they are deliberately an **arithmetic progression** — a degenerate choice. The "switch at the tight
+budget" reading is special to that coincidence: `dmax`'s binding arm changes where the two arms tie
+(at `S₀ = 10 = a₀` exactly when the bills are an AP), so a decelerating or accelerating schedule
+moves or removes the switch. Treat that reading as an artifact of this schedule, not a theorem.
+
 - **At a tight budget his statistic is right.** With `S₀ = 10` the maximum sustainable fall-off is
   `4`, and that is exactly the rate at which the pipeline's own need is currently falling
   (`10 - 6`). Under tightness the instantaneous reading and the true maximum coincide.
@@ -110,17 +117,23 @@ are the object of study and a binder hides which one binds. -/
 def covers (S₀ d : ℝ) : Prop :=
   needA 0 ≤ S₀ ∧ needA 1 ≤ S₀ - d ∧ needA 2 ≤ S₀ - 2 * d
 
-/-- **The maximum sustainable fall-off** at budget `S₀`: the largest constant rate at which the
-fund can fall and still cover the pipeline. It is the smaller of the two allowances the two
-later dates permit. -/
+/-- **The maximum sustainable fall-off** at budget `S₀`, defined as the smaller of the two
+allowances the two later dates permit. **It is the largest covering rate only when `10 ≤ S₀`**,
+i.e. only when the first date is coverable at all. Below that the feasible set is empty and no
+maximum exists; `dmax 5 = -1` is then a number naming nothing (a *negative* fall-off), which is
+why every "maximum" claim here is guarded by `10 ≤ S₀`. `covers_iff` states the exact domain. -/
 noncomputable def dmax (S₀ : ℝ) : ℝ := min (S₀ - 6) ((S₀ - 2) / 2)
 
 /-! ## The buffer: a faster fall-off that starves nothing -/
 
-/-- **A fall-off faster than the need is falling, with nothing starved.** The need's own decay
-over the coming period is `10 - 6 = 4`; the fund falls at `5`. Hayek's instantaneous test says
-this is "faster than this rate", so it should interfere. It does not: every live date is
-covered. -/
+/-- **A fall-off faster than the *instantaneous* need-decay that starves nothing.** The need's
+own decay over the coming period is `10 - 6 = 4`; the fund falls at `5` and every live date is
+covered. What this refutes is Hayek's **identification** — that the maximum safe fall-off *is*
+the rate at which the completion-need is falling (`4`) — since here the true maximum is `5`. It
+does **not** refute the literal only-when sentence (falling too fast is *necessary* for failure),
+which this file neither states nor denies: a fall-off above the *true* maximum still fails, by
+`not_feasible_above_sustainable`. Hayek's own §II puts a buffer inside his baseline ("part of the
+fund available will be used to start new processes", p. 139), so the case is not exotic to him. -/
 theorem falloff_faster_than_need_decay_covers :
     needA 0 - needA 1 < (5 : ℝ) ∧ covers 12 5 := by
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -164,10 +177,12 @@ theorem feasible_at_sustainable (S₀ : ℝ) (hle : (10 : ℝ) ≤ S₀) : cover
     have h : dmax S₀ ≤ (S₀ - 2) / 2 := min_le_right _ _
     linarith
 
-/-- And nothing above it is attainable: exceeding the maximum uncovers one of the two later
-dates. Together the two results make `dmax` the maximum in the literal sense, so the "maximum
-rate" in Hayek's sentence is a defined object here rather than a promise. -/
-theorem not_feasible_above_sustainable (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀)
+/-- And nothing above the maximum is attainable: exceeding it uncovers one of the two later
+dates. The bound holds for **every** `S₀`, not only on the `10 ≤ S₀` domain where `dmax` is a
+genuine maximum (the earlier version carried a `10 ≤ S₀` hypothesis this proof never used).
+With `feasible_at_sustainable` it makes `dmax` the maximum in the literal sense on that domain,
+so the "maximum rate" in Hayek's sentence is a defined object rather than a promise. -/
+theorem not_feasible_above_sustainable (S₀ d : ℝ)
     (hd : dmax S₀ < d) : ¬ covers S₀ d := by
   rintro ⟨-, h1, h2⟩
   rw [show needA 1 = (6 : ℝ) from rfl] at h1
@@ -176,6 +191,34 @@ theorem not_feasible_above_sustainable (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀
   cases hcase with
   | inl h => linarith
   | inr h => linarith
+
+/-- **The general fact the whole file runs on**, and the one the two half-theorems split apart:
+the fund covers the pipeline **exactly when** the budget reaches the first date and the fall-off
+is at most `dmax S₀`. Below `S₀ = 10` the feasible set is empty (date 0 fails) — the caveat
+`dmax`'s docstring flags; at or above it the feasible set is the half-line `(-∞, dmax S₀]`, whose
+endpoint rises with the budget. This is what turns the `S₀ = 12`, `d = 5` buffer above from a
+checked triple into an instance, and what makes the knife-edge visible: the binding arm of `dmax`
+changes exactly where the two arms tie, at `S₀ = 10`. -/
+theorem covers_iff (S₀ d : ℝ) : covers S₀ d ↔ ((10 : ℝ) ≤ S₀ ∧ d ≤ dmax S₀) := by
+  constructor
+  · intro h
+    rw [covers] at h
+    obtain ⟨h0, h1, h2⟩ := h
+    have h1' : (6 : ℝ) ≤ S₀ - d := h1
+    have h2' : (2 : ℝ) ≤ S₀ - 2 * d := h2
+    exact ⟨h0, le_min (by linarith) (by linarith)⟩
+  · rintro ⟨hle, hd⟩
+    have hA : d ≤ S₀ - 6 := le_trans hd (min_le_left _ _)
+    have hB : d ≤ (S₀ - 2) / 2 := le_trans hd (min_le_right _ _)
+    refine ⟨?_, ?_, ?_⟩
+    · show (10 : ℝ) ≤ S₀; exact hle
+    · show (6 : ℝ) ≤ S₀ - d; linarith
+    · show (2 : ℝ) ≤ S₀ - 2 * d; linarith
+
+/-- Downward closure of the feasible set: any slower fall-off than the maximum also covers,
+given the budget reaches the first date. -/
+theorem downward_closed (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀) (hd : d ≤ dmax S₀) :
+    covers S₀ d := (covers_iff S₀ d).mpr ⟨hle, hd⟩
 
 /-- **`dmax` at two budgets.** Two point evaluations, nothing more: at the tight budget `S₀ = 10`
 the two arms of the minimum are equal (`10-6 = 4 = (10-2)/2`, so there is no unique "binding date"
@@ -192,7 +235,9 @@ theorem dmax_at_two_budgets :
 
 /-! ## And the phrase "the rate at which the need decreases" -/
 
-/-- With a process starting at date 1, aggregate need **rises**: `10 → 11`. -/
+/-- With a process starting at date 1, aggregate need **rises**: `10 → 11`. Note the scope: this
+is about the *need statistic* (`needA + needB`); `needB` never enters `covers`, so the feasibility
+results above run on `needA` alone. The two halves talk about different objects on purpose. -/
 theorem aggregate_need_rises_when_a_process_starts :
     needA 0 + needB 0 = (10 : ℝ) ∧ needA 1 + needB 1 = 11 := by
   refine ⟨?_, ?_⟩
@@ -208,8 +253,12 @@ theorem need_decay_can_be_negative :
     (needA 0 + needB 0) - (needA 1 + needB 1) < (0 : ℝ) := by
   norm_num [needA, needB]
 
-/-- The modelling fact the live window rests on: the winding-down process presents no
-requirement after date 2. -/
+/-- The chosen counterfactual arm, stated: the winding-down process presents no requirement after
+date 2, so `needA 3` unfolds to `0` (this is a definitional unfolding, `rfl`, not a finding).
+Flagging how little it carries: the schedule's post-completion value reaches no other theorem
+here — setting the wildcard to any nonzero constant leaves every substantive result compiling —
+so the apparatus is blind to dates past 2, and the "through date 3" fork is a modelling choice,
+not something the results depend on. -/
 theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ) := rfl
 
 /-! ## Audit -/
@@ -219,6 +268,8 @@ theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ) := rfl
 #print axioms tight_sustainable_is_instantaneous_decay
 #print axioms feasible_at_sustainable
 #print axioms not_feasible_above_sustainable
+#print axioms covers_iff
+#print axioms downward_closed
 #print axioms dmax_at_two_budgets
 #print axioms aggregate_need_rises_when_a_process_starts
 #print axioms need_decay_can_be_negative

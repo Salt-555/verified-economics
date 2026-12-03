@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and ten theorems about how trade, prices, money and capital work, each one checked by
+One hundred and twelve theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 110 -->
+<!-- theorem-count: 112 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -725,16 +725,20 @@ The answer is a split verdict, and it is the most interesting thing in this file
   maximum in general — the very next bullet is the schedule where it does not.
 - **Give the economy slack and the same test misfires.** Start the fund at 12 instead of 10 and
   the maximum sustainable fall-off rises to 5, which is *above* the rate at which the need is
-  falling. So a fall-off of 5 — flagged by his test as "faster than this rate" — finishes the
-  whole structure: 12 covers 10, 7 covers 6, 2 covers 2. The test predicts a collapse that does
-  not happen.
-- **Why it flips (and the limit of that explanation).** The maximum fall-off is
-  `min (S₀-6) ((S₀-2)/2)`, evaluated at two budgets: at `S₀ = 10` the two arms are *equal* (a tie,
-  both 4), and at `S₀ = 12` the later-date arm governs (5). So the constraint that "decides the
-  answer" differs at 12 from 10 — but we have only evaluated it at those two budgets, not proved it
-  switches *at* 10 for every schedule. Where the crossing falls is a property of this bill sequence
-  (10, 6, 2 — an arithmetic progression); a different schedule crosses elsewhere, so read "the
-  switch is at the tight budget" as a feature of this example, not a law.
+  falling. So a fall-off of 5 — faster than the rate at which the need is falling (10 to 6) —
+  finishes the whole structure: 12 covers 10, 7 covers 6, 2 covers 2. What this breaks is Hayek's
+  *identification*, that the largest safe fall-off *is* the rate at which the completion-need
+  falls (4): here the true maximum is 5, so outrunning that rate is safe. It does **not** refute
+  his literal "only when" sentence — that falling too fast is *necessary* for failure — which this
+  file neither asserts nor denies.
+- **Why it flips — now a theorem, with its limit.** `covers_iff` states the general fact the
+  whole example runs on: the fund covers the pipeline **exactly when** the budget reaches the first
+  bill and the fall-off is at most `min (S₀-6) ((S₀-2)/2)`. Above the tight budget that ceiling
+  rises with the budget, so slack genuinely raises the sustainable maximum; that ceiling formula is
+  proved for *every* budget, and below `S₀ = 10` the feasible set is empty (the first bill cannot be
+  paid, so there is no maximum at all). What is **not** general is the claim that the governing
+  constraint "switches" exactly at `S₀ = 10`: the two arms tie there only because 10, 6, 2 is an
+  arithmetic progression, and a different schedule crosses elsewhere — a feature of this example.
 - **And sometimes the phrase has no content.** Add one process *starting* at period 1 and the
   pipeline's total need goes from 10 to 11 — it rises. "The rate at which the need for capital
   decreases" is then negative, so every positive fall-off counts as "faster" than it and the test
@@ -754,7 +758,7 @@ the one-period statistic ever misfires. Whether slack buys time depends on wheth
 with the processes already started" is about those processes, which is what the sentence says.
 
 <details>
-<summary><b>Exact statement and axioms (9 results)</b></summary>
+<summary><b>Exact statement and axioms (11 results)</b></summary>
 
 File: [`Econ/Pipeline.lean`](Econ/Pipeline.lean).
 
@@ -786,8 +790,13 @@ theorem tight_sustainable_is_instantaneous_decay :
 
 theorem feasible_at_sustainable (S₀ : ℝ) (hle : (10 : ℝ) ≤ S₀) : covers S₀ (dmax S₀)
 
-theorem not_feasible_above_sustainable (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀)
+theorem not_feasible_above_sustainable (S₀ d : ℝ)
     (hd : dmax S₀ < d) : ¬ covers S₀ d
+
+theorem covers_iff (S₀ d : ℝ) : covers S₀ d ↔ ((10 : ℝ) ≤ S₀ ∧ d ≤ dmax S₀)
+
+theorem downward_closed (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀) (hd : d ≤ dmax S₀) :
+    covers S₀ d
 
 theorem dmax_at_two_budgets :
     dmax 10 = (10 : ℝ) - 6 ∧ dmax 12 = ((12 : ℝ) - 2) / 2
@@ -801,7 +810,9 @@ theorem need_decay_can_be_negative :
 theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ)
 ```
 
-The middle two results are what make `dmax` a maximum rather than a guess: the sustainable rate
+`covers_iff` is the compact statement of everything the pair below it splits apart: the feasible
+fall-offs at a budget are exactly the numbers at or below `dmax`, once the budget clears the first
+bill. The middle two results are what make `dmax` a maximum rather than a guess: the sustainable rate
 is attainable, and everything above it uncovers a date. `nothing_is_due_after_completion` is a
 fact about our own definition, kept because the modelling fork above turns on it. No interest
 rate, no price, no bank and no agent appears anywhere in the file.

@@ -214,7 +214,36 @@ Defs: `Good`, `prodA`, `prodB`, `Tau`, `trades`, `holdable`, `ReducedProfile`,
 by the model having no produced inputs, which is recorded in the docstring rather
 than slipped past.
 
-Gate note from this file: R3 used to assert the axiom set EQUALS
+# The bricks declarations (`Econ/Structure.lean`)
+
+Mises, *Human Action* ch. XX §6 (see `docs/citations.md` for the primary-source row and
+the finding that the analogy is absent from *The Theory of Money and Credit*). Model:
+one physical input good, savings `S = 1`, two dated processes — `A` = one stage, cost 1,
+payoff 1; `B` = two stages, cost 1 at each, payoff 3.
+
+| Declaration | Needs | Reads as |
+|---|---|---|
+| `A_feasible` | none | `(1 : ℝ) ≤ 1` — process `A` fits the one unit of savings. Stated so the two halves of the example sit in the same file and the reader cannot silently compare an affordable process with an unaffordable one without noticing |
+| `B_infeasible` | none | `¬ (1 + 1 ≤ 1)` — process `B`'s two dated unit costs exceed the stock. The shortfall is one unit of a physical good; no money variable appears anywhere in this file |
+| `pv2_unit_cost` | `R ≠ 0` | `pv2 V 1 1 R = (V - 1 - R) / R²`. The closed form the pre-Lean search (`drafts/bricks_rate.py`) found numerically over 9,797 rational-rate comparisons, proved rather than sampled |
+| `pvA_zero` | none | `pvA R = 0` for **every** `R`: cost and payoff fall in the same stage, so the affordable process is invisible to the interest rate. This is why a rate distortion can re-rank the menu without touching what is affordable |
+| `pvB_closed_form` | `R ≠ 0` | `pvB R = (2 - R) / R²` — the bricks curve: positive below 2, zero at 2, negative above |
+| `select_infeasible_below` | `1 ≤ R < 2` | `pvA R < pvB R`. **Cheap money selects the blueprint the savings cannot finish.** The whole mechanism in one inequality, over the entire interval below the threshold, not at one plotted rate |
+| `crossing_unique` | `0 < R` | `pvB R = pvA R ↔ R = 2`. The threshold exists and is the only crossing, so the interval in the row above is a genuine region and not an artifact of two curves touching |
+| `feasible_menu_is_safe` | `Fintype P`, `DecidablePred feasible`, one feasible process exists | a maximizer of *any* objective over the feasible subset is feasible. **The rate is not the injury.** A low interest rate cannot produce a bust when the chooser is confined to processes the savings can complete; what makes the bust possible is that credit lets him start one |
+| `sunk_monotone` | `0 ≤ costs n`, `d₁ ≤ d₂` | prefix sums of consumed inputs are monotone in the discovery stage. Mises's builder halts the site the moment he learns the count; this is the sense in which that moment is not neutral |
+
+All nine: `[propext, Classical.choice, Quot.sound]`.
+
+Modelling assumptions this file makes, stated where a referee can hit them: one
+homogeneous physical input good (the stuff burned while building); a payoff `V` taken as
+exogenous data, which is doing real work in the witness since `B` is attractive because
+it pays 3; no prices, no equilibrium, no interest-rate *determination* (the rate is an
+input, not an outcome). The pre-Lean notes in `drafts/BRICKS-NOTES.md` record that a
+constant-payoff version of the "boom destroys value" claim is automatically true and
+therefore worthless, which is why the rate channel is load-bearing here.
+
+Gate note from the Kiyotaki–Wright file: R3 used to assert the axiom set EQUALS
 `[propext, Classical.choice, Quot.sound]`, which turned the two most constructive
 results in the corpus (`trades_symmetric`, `barter_is_not_a_medium`: no axioms,
 one of them not even Choice) into failures. R3 is now a SUBSET test, the

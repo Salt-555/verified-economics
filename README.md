@@ -2,7 +2,7 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-Forty-six theorems about how trade, prices and money work, each one checked by
+Fifty-five theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
@@ -20,6 +20,7 @@ axioms each one rests on, for readers who want them.
   - [2. The interest rate is not a dial](#2-the-interest-rate-is-not-a-dial)
   - [3. You cannot design your way out of prices](#3-you-cannot-design-your-way-out-of-prices)
   - [4. Barter contains no money](#4-barter-contains-no-money)
+  - [5. Cheap money buys a house that cannot be finished](#5-cheap-money-buys-a-house-that-cannot-be-finished)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
 - [What we are working on next](#what-we-are-working-on-next)
@@ -55,6 +56,7 @@ part of this repository, documented rather than hidden.
 | [2](#2-the-interest-rate-is-not-a-dial) | Reswitching: the interest rate is not a dial that reads off capital scarcity | proved | `Econ/Reswitching.lean` (14) |
 | [3](#3-you-cannot-design-your-way-out-of-prices) | Any procedure that allocates efficiently is already speaking in prices | proved, **both directions** | `Econ/Prices.lean` (12) |
 | [4](#4-barter-contains-no-money) | A barter economy contains no medium of exchange | definitions and the counting part proved | `Econ/Medium.lean` (6) |
+| [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (9) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -290,6 +292,72 @@ analysis. `trades_symmetric` also uses no axioms; `modelAFundamental_has_a_mediu
 uses only `propext`, and the rest sit inside `propext, Classical.choice, Quot.sound`.
 </details>
 
+## 5. Cheap money buys a house that cannot be finished
+
+The Austrian business-cycle claim, in the form its author actually wrote it, is not a
+claim that printing money raises prices. It is this. An economy has a certain amount of
+physical stuff available to be burned up while things are being built. Push the interest
+rate below the level that matches how much people are willing to wait, and the projects
+that look most attractive become the long ones — and the long ones are the ones the
+economy's savings cannot carry to completion. The damage is unfinished construction, not
+inflation.
+
+We prove the smallest version of that statement, and the model is deliberately tiny: one
+physical input (the stuff you consume while building), one unit of it in the whole
+economy, and two blueprints. Blueprint **A** costs one unit, finishes in one stage, pays
+one. Blueprint **B** costs one unit at each of two stages — so it needs two units that do
+not exist — and pays three.
+
+The result is a threshold. Below an interest factor of 2, B looks better than A; above
+it, A looks better; at exactly 2 they tie, and that is the only rate at which they tie.
+Nothing about the technology moves as the rate changes. The economy's ability to *finish*
+things is identical at every rate — what changes is only how much the future is
+discounted. So cheap money selects the blueprint the savings cannot complete, over an
+entire interval of rates rather than at one plotted point.
+
+The other half of the file matters as much. **If a builder may only choose among projects
+his savings can actually finish, then whatever he chooses is finishable, at any interest
+rate whatsoever.** The low rate is not the injury by itself. What makes a collapse
+possible is that credit lets someone *start* a project the economy cannot pay for in
+kind. A story that leaves that clause out is a remark about discounting, not an
+explanation of a boom, and we would rather say which of the two we proved.
+
+<details>
+<summary><b>Exact statement and axioms (9 results)</b></summary>
+
+File: [`Econ/Structure.lean`](Econ/Structure.lean).
+
+```lean
+theorem select_infeasible_below (R : ℝ) (hR : (1 : ℝ) ≤ R) (hR2 : R < 2) :
+    pvA R < pvB R
+
+theorem crossing_unique (R : ℝ) (hR : (0 : ℝ) < R) : pvB R = pvA R ↔ R = 2
+
+theorem feasible_menu_is_safe {P : Type} [Fintype P] (feasible : P → Prop)
+    [inst : DecidablePred feasible] (obj : P → ℝ) (hnon : ∃ p, feasible p) :
+    ∃ p, feasible p ∧ ∀ q, feasible q → obj p ≥ obj q
+```
+
+`pvA` and `pvB` are present values of the two blueprints under dated costs, in the same
+dated-input style as the reswitching file. The supporting lemma `pvB_closed_form` proves
+`pvB R = (2 - R) / R²` — the curve the pre-Lean search found numerically over thousands
+of rational-rate comparisons, proved once here instead of sampled. `pvA_zero` says
+`pvA R = 0` for *every* rate: cost and payoff land in the same stage, so the affordable
+process is invisible to the interest rate, which is precisely why distorting the rate can
+re-rank the menu without changing what is affordable. `sunk_monotone` says inputs burned
+are monotone in the stage at which the shortfall is discovered — the sense in which
+Mises's "halt the site immediately" is not a neutral choice.
+
+Axiom set of all nine: `propext, Classical.choice, Quot.sound`.
+
+What this file is **not**: not a price model, not an equilibrium model, not a theory of
+how the interest rate gets set (the rate is an input here, not an outcome). One
+homogeneous input good; the payoff `V` is exogenous data, and it is doing real work in
+the witness — B is attractive because it pays 3. `docs/ledger.md` records that an earlier
+constant-payoff version of "the boom destroys value" was automatically true and therefore
+worthless, which is the reason the rate channel is load-bearing.
+</details>
+
 ## What is not proved, said plainly
 
 - **Money's emergence is not proved yet.** Only the rules of the Kiyotaki–Wright
@@ -340,19 +408,26 @@ opened the primary text or are relying on a secondary account. Three citations i
 this project's history turned out to be things we had assumed rather than read; all
 three are still in that file, marked retracted, with the command that killed them.
 
-## What we are working on next
+**What we are working on next**, and what has changed since this section was first
+written.
 
-Two directions, both chosen for reachability rather than ambition.
+**The cost of prices, in bits.** Result 3 says price-carrying messages are necessary.
+The follow-up asks how many bits they need, with the expected answer logarithmic in the
+size of the situation space. This requires generalizing our protocol type first, so
+agents can hold genuinely different kinds of private information — the honest statement
+of the source theorem needs that, and encoding it is the interesting half.
 
-**The cost of prices, in bits.** Result 3 says price-carrying messages are
-necessary. The follow-up asks how many bits they need, with the expected answer
-logarithmic in the size of the situation space. This requires generalizing our
-protocol type first, so agents can hold genuinely different kinds of private
-information — the honest statement of the source theorem needs that, and encoding
-it is the interesting half.
+**The Austrian capital and money program, which is now partly proved.** Result 5 above
+formalizes the feasibility-and-selection core of the master-builder passage: below a
+computed threshold, cheap money picks the blueprint the savings cannot finish, and a
+builder confined to finishable projects cannot go wrong by rate alone. The remaining
+Austrian material is being read from primary texts before any of it is encoded: the
+Böhm-Bawerk refutation of profit-from-unequal-exchange, Menger's conditions for a
+thing to be a good, the praxeological axiom sets and the known validity problems in them,
+and the fractional-reserve and money-multiplier arithmetic. Nothing in that list is
+claimed here until it has a file and a ledger row.
 
-**The Austrian capital and money tradition, read from its own texts rather than from
-its caricatures.** Here is the claim in its author's own words. Mises is answering the
+Here is the claim in its author's own words. Mises is answering the
 charge that his theory is an "overinvestment" theory (*Human Action*, 1949, ch. XX §6):
 
 > The whole entrepreneurial class is, as it were, in the position of a master-builder
@@ -465,6 +540,7 @@ invisible is not verifying anything.
 | `Econ/Reswitching.lean` | reswitching; no aggregate capital quantity permitted |
 | `Econ/Prices.lean` | Nisan–Segal Proposition 1: the message ↔ price characterization, both directions, plus the non-vacuity witness |
 | `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space, what a medium is, barter's failure |
+| `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
 | `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
 | `docs/citations.md` | provenance ledger, corrections and retractions kept |

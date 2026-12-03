@@ -391,11 +391,12 @@ be a small dishonesty.
 |---|---|---|
 | `prefix_implies_lump` | none | `stageOK a s → lumpOK a s.supTotal`. The dated test is a real tightening, not a reformulation |
 | `lump_does_not_imply_prefix` | none | a plan can fit the total and still be unexecutable, because it wants everything at stage 1 while supply arrives later |
-| `shape_matters` | none | two plans with **equal totals**, one executable against a dated supply and one not. The formal content of "not overinvestment, but inappropriate employment" |
-| `lump_cannot_see_shape` | equal totals | `lumpOK a S ↔ lumpOK b S`. Under a total-only predicate equal totals always share a fate: the objection to `Structure.lean` conceded as a theorem |
+| `shape_matters` | none | two plans with **equal totals**, one executable against a dated supply and one not. A fact about dated vs. undated feasibility. **Not** Mises's own mechanism: his builder overestimates the supply (a lump error), our failure is timing at a sufficient total — see the file's "where this model is NOT Mises's mechanism" section |
+| `lump_cannot_see_shape` | equal totals | `lumpOK a S ↔ lumpOK b S`. The lump test, as an instance of the general fact below |
+| `total_only_blind` | equal totals | `∀ feasibility : ℝ → Prop`, `feasibility (a's total) ↔ feasibility (b's total)`. **The general negative, properly stated**: any test that is a function of the total alone is blind to the profile. An earlier draft claimed this only for `lumpOK`; this is the theorem the README's "under any total-only test" sentence asserts |
 | `dated_test_can_see_shape` | none | equal totals with `stageOK a s ↔ ¬ stageOK b s`. The contrast stated as a pair of theorems rather than as a comment |
 
-All five: `[propext, Classical.choice, Quot.sound]`.
+All six: `[propext, Classical.choice, Quot.sound]`.
 
 ---
 

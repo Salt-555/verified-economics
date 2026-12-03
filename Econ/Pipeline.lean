@@ -71,18 +71,20 @@ date `t`. Feasibility means the fund covers the requirement at every live date.
   test can be evaluated and shown to be sensitive to the budget level.
 -/
 
+public section
+
 namespace Econ.Pipeline
 
 /-- The dated capital requirement of one process winding down: due `10` now, `6` next period,
 `2` the period after, and nothing thereafter because it is finished. -/
-def needA : ℕ → ℝ
+@[expose] def needA : ℕ → ℝ
   | 0 => 10
   | 1 => 6
   | 2 => 2
   | _ => 0
 
 /-- A second process, this one **starting** at date 1 with a requirement of `5`. -/
-def needB : ℕ → ℝ
+@[expose] def needB : ℕ → ℝ
   | 1 => 5
   | 2 => 2
   | _ => 0

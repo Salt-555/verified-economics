@@ -242,6 +242,18 @@ else
   echo "  OK: README claims $README_COUNT, corpus declares $ACTUAL_COUNT"
 fi
 
+echo "== R7 citability: every module file with a namespace must have 'public section' =="
+# A `module` file that opens a `namespace` but never says `public section` compiles
+# fine and passes R0-R6 while exporting EVERY theorem under a `_private.*` name that no
+# downstream file or paper can cite. Found on Shape/Pipeline/Aggregate on 2026-12-03; the
+# gate was blind to it. Codified so a new file cannot silently repeat the defect.
+for f in $FILES; do
+  if grep -qE '^module$' "$f" && grep -qE '^namespace ' "$f" && ! grep -qE '^public section' "$f"; then
+    echo "  FAIL R7 ($f): module file with a namespace and no 'public section' -> theorems exported as _private (uncitable)"
+    fail=1
+  fi
+done
+
 echo "== done =="
 if [ "$fail" -eq 0 ]; then echo "ALL GATES PASS"; else echo "GATES FAILED"; fi
 echo "ledger: $LEDGER (unique axiom sets below)"

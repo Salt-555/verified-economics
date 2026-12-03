@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and nine theorems about how trade, prices, money and capital work, each one checked by
+One hundred and ten theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 109 -->
+<!-- theorem-count: 110 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -65,7 +65,7 @@ part of this repository, documented rather than hidden.
 | [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (20) |
 | [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and exactly what it takes to make it slope downward | the one-unit case proved from almost nothing; the many-unit case shown to need a value scale, which closes the gap — a claim we first got backwards and then corrected | `Econ/Demand.lean` (23) |
 | [7](#7-many-sound-plans-that-fail-only-when-added-together) | Plans can be jointly impossible while every one of them is individually sound — the part of the boom story that is arithmetic | proved, with witnesses | `Econ/Aggregate.lean` (6) |
-| [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved, with the counterexample that makes the distinction necessary | `Econ/Shape.lean` (5) |
+| [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved, with the counterexample that makes the distinction necessary | `Econ/Shape.lean` (6) |
 | [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (9) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
@@ -618,16 +618,28 @@ Axiom set of all six: `propext, Classical.choice, Quot.sound`.
 
 ## 8. The same amount of money, spent in the wrong order
 
-A builder and a remodeler spend exactly the same amount. One finishes the job. The other ends
-up with a foundation too large for the materials that will ever arrive. Nothing about the
-*amount* separates them, because the amount is the same number.
+A builder and a remodeler spend exactly the same amount in total. One finishes the job. The
+other wants all of its outlay *before* the materials have arrived, so it stalls — not because
+the total is too big (it is the same number) but because it asked at the wrong time. Nothing
+about the *amount* separates them.
 
-That is the entire content of the sentence section 5 is built on — Mises's "our master-builder's
-fault was not overinvestment, but an inappropriate employment of the means at his disposal" —
-and we had to concede that our own corpus could not say it. Section 5 tests a plan against one
-pile of savings with one sum: add up the costs, compare to the pile. In that model two plans
-with the same total always share a fate, necessarily. That is precisely the collapse Mises is
-refusing, and it was a reviewer, not us, who said so.
+This is what Mises's sentence evokes — "our master-builder's fault was not overinvestment, but
+an inappropriate employment of the means at his disposal" — and section 5's own model could not
+even evoke it. Section 5 tests a plan against one pile of savings with one sum: add up the
+costs, compare to the pile. In that model two plans with the same total always share a fate,
+necessarily. That is the collapse a mere budget constraint imposes, and it was a reviewer, not
+us, who pointed it out.
+
+**But we checked whether this is Mises's actual mechanism, and it is not.** An adversarial
+reading (`deleg_f51b43f8`) found that Mises's builder fails by *overestimating the quantity of
+the available supply* — his plan's total is bigger than the pile, and his materials are a stock
+on hand with no arrival schedule. That is a **lump** failure: too big for the pile. The failure
+in this file is the opposite: the total *fits* and only the timing is wrong. A dated/timing
+violation is **our** mechanism, chosen because the "wrong lines, not too much" sentence invites
+it — it is not the way Mises's own builder goes wrong. The `Econ/Shape.lean` header now says so
+in a "where this model is NOT Mises's mechanism" section, and what this file really establishes
+is a plain mathematical fact that needs no economist: executability against a dated supply is not
+a function of total outlay.
 
 The fix was to give the pile a calendar. Materials arrive in deliveries, and a plan is
 executable only if it never asks for more than has arrived by that point. Once the test is
@@ -636,18 +648,20 @@ dated rather than lumped, the two ideas come apart, and we proved both halves:
 - A dated test is a real tightening: a plan that fits the deliveries fits the total, and the
   converse fails. A plan can fit the total and still be unexecutable.
 - Two plans with **identical totals**, one executable against the dated supply and one not.
-- The negative result we needed in order to be honest about section 5: under *any* test that
-  looks only at totals, equal totals always share a fate. That is not a bug we forgot to patch.
-  It is what a total-only test is.
+- The negative result we needed in order to be honest about section 5: any feasibility test
+  that is a *function of the total alone* cannot tell two equal totals apart — the same input
+  number, the same verdict. An earlier draft said this only for "the total" test; it is now a
+  theorem in its own right (`total_only_blind`), with `lump_cannot_see_shape` as its instance.
 
-Two stages is enough for the whole phenomenon; more stages add cases, not content.
+Two stages is enough to force *quantity* and *shape* apart. We do not claim to have shown
+that more stages could not bring in further effects — that is a modelling choice, not a theorem.
 
 What this section still does not claim: nothing here says why anybody chose the unexecutable
 plan. There is no credit, no interest rate, no actor and no belief in the file. It is about the
 difference between a quantity and a shape, and it stops there.
 
 <details>
-<summary><b>Exact statement and axioms (5 results)</b></summary>
+<summary><b>Exact statement and axioms (6 results)</b></summary>
 
 File: [`Econ/Shape.lean`](Econ/Shape.lean). A plan is two numbers (`out1`, `out2`); a supply is
 two numbers (`sup1`, `supTotal`).
@@ -669,6 +683,10 @@ theorem shape_matters :
 theorem lump_cannot_see_shape {a b : Plan} (hsum : a.out1 + a.out2 = b.out1 + b.out2) (S : ℝ) :
     lumpOK a S ↔ lumpOK b S
 
+theorem total_only_blind (feasibility : ℝ → Prop) {a b : Plan}
+    (hsum : a.out1 + a.out2 = b.out1 + b.out2) :
+    feasibility (a.out1 + a.out2) ↔ feasibility (b.out1 + b.out2)
+
 theorem dated_test_can_see_shape :
     ∃ (a b : Plan) (s : Supply), a.out1 + a.out2 = b.out1 + b.out2 ∧
       (stageOK a s ↔ ¬ stageOK b s)
@@ -676,10 +694,10 @@ theorem dated_test_can_see_shape :
 
 The witnesses are `⟨1, 0⟩` (wants everything now) against the supply `⟨0, 1⟩` (nothing now, one
 in total), and the equal-total pair is `⟨0, 1⟩` against `⟨1, 0⟩`, both totalling 1. Outlays and
-supplies are unrestricted reals rather than nonnegative ones because none of the five results
+supplies are unrestricted reals rather than nonnegative ones because none of the six results
 needs the restriction, and a hypothesis that is never used is its own small dishonesty.
 
-Axiom set of all five: `propext, Classical.choice, Quot.sound`.
+Axiom set of all six: `propext, Classical.choice, Quot.sound`.
 </details>
 
 ## 9. Hayek's fall-off test, and the buffer that breaks it

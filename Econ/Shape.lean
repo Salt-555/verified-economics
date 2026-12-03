@@ -45,9 +45,33 @@ stages adds cases, not content.
   expressing the claim.
 * `dated_test_can_see_shape` — the same contrast, stated as a theorem rather than a remark.
 
-## What is NOT claimed
+## Faithfulness: where this model is NOT Mises's mechanism
 
-No credit, no money, no interest rate, no actor, no belief, no error theory. Nothing here says
+An adversarial reading (`deleg_f51b43f8`, task-1) ruled this file **not a formalization of the
+master-builder passage**, and it is right, so the divergence is stated here rather than left for
+a reader to catch. Read the sentence above the simile in full (`ha.txt` 30733–30735):
+
+> If this man **overestimates the quantity of the available supply**, he drafts a plan for the
+> execution of which the means at his disposal are not sufficient.
+
+Mises's builder fails because the plan's **total exceeds the stock** — a lump error, a plan too
+big for the pile, and the pile is a stock on hand with no arrival schedule. The failure mode this
+file formalizes is the opposite one: the plan's **total fits** the supply (`lump_does_not_imply_prefix`
+witnesses `1 + 0 ≤ 1`) and it is only the **timing** that fails. A prefix/timing violation is our
+mechanism, not his; we took the *surrounding* sentence — "not overinvestment, but an inappropriate
+employment" — as a licence to model mis-timing, but that sentence in context is about a plan
+sized beyond the supply, exactly the lump reading `Structure.lean` gives. So:
+
+* what this file genuinely proves is a fact about **dated vs. undated feasibility** — that
+  executability is not a function of total outlay (`shape_matters`, `lump_cannot_see_shape`,
+  `total_only_blind`), which is true and independent of any economist;
+* what it does **not** prove, and does not claim, is that this is the way Mises's master builder
+  (or an Austrian boom) actually fails. His builder's materials arrive up front and there are
+  too few; ours has enough in total and gets the calendar wrong.
+
+Naming a file after a Mises sentence it illustrates loosely, rather than formalizes, is the kind
+of over-claim this repository exists to catch; the section that made it (README §8) is scoped to
+match. Nothing here says
 why anyone chose the unexecutable plan. It says only that executability is not a function of
 total outlay, which is the minimum content of "wrong lines rather than too much". The dated
 supply is given data, and a plan is executable or not against it; no agent is modelled
@@ -57,6 +81,8 @@ The supplies and outlays are unrestricted reals here. Adding nonnegativity would
 economics and would not change any of the five results; it is omitted because none of them
 needs it, and a hypothesis that is never used would itself be a small dishonesty.
 -/
+
+public section
 
 namespace Econ.Shape
 
@@ -125,6 +151,18 @@ theorem lump_cannot_see_shape {a b : Plan} (hsum : a.out1 + a.out2 = b.out1 + b.
     simp only [lumpOK] at h ⊢
     linarith
 
+/-- **The general negative, properly stated.** A feasibility test that is a *function of the
+total alone* cannot distinguish two plans of equal total, no matter what it computes from that
+total: feed it the same number and it returns the same verdict. `lumpOK` is the instance
+`fun t => t ≤ S`. This is the statement the header's "under any total-only test" sentence
+actually makes, and it is what makes `stageOK`'s two-clause form necessary rather than optional:
+`stageOK` is not a function of the total (it also reads `out1`), which is exactly why
+`shape_matters` can separate the pair. -/
+theorem total_only_blind (feasibility : ℝ → Prop) {a b : Plan}
+    (hsum : a.out1 + a.out2 = b.out1 + b.out2) :
+    feasibility (a.out1 + a.out2) ↔ feasibility (b.out1 + b.out2) := by
+  rw [hsum]
+
 /-- **The dated test does see shape.** The same statement with `stageOK` in place of `lumpOK`
 is `shape_matters`, packaged as an equivalence so that the contrast above is a contrast between
 two theorems rather than between a theorem and a comment. -/
@@ -140,6 +178,7 @@ theorem dated_test_can_see_shape :
 #print axioms lump_does_not_imply_prefix
 #print axioms shape_matters
 #print axioms lump_cannot_see_shape
+#print axioms total_only_blind
 #print axioms dated_test_can_see_shape
 
 end Econ.Shape

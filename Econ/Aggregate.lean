@@ -58,6 +58,8 @@ it. Saying which question is unanswered is the useful output.
   process is not modelled here in any form.
 -/
 
+public section
+
 namespace Econ.Aggregate
 
 /-- **The core arithmetic.** With a fund of `F` and three planners, it is possible for each

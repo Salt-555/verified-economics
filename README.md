@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-Sixty-two theorems about how trade, prices, money and capital work, each one checked by
+Sixty-nine theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 62 -->
+<!-- theorem-count: 69 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -298,48 +298,71 @@ uses only `propext`, and the rest sit inside `propext, Classical.choice, Quot.so
 
 ## 5. Cheap money buys a house that cannot be finished
 
-The Austrian business-cycle claim, in the form its author actually wrote it, is not a
-claim that printing money raises prices. It is this. An economy has a certain amount of
-physical stuff available to be burned up while things are being built. Push the interest
-rate below the level that matches how much people are willing to wait, and the projects
-that look most attractive become the long ones — and the long ones are the ones the
-economy's savings cannot carry to completion. The damage is unfinished construction, not
-inflation.
+Here is how Mises put it, in his own words: the whole entrepreneurial class is like "a
+master-builder whose task it is to erect a building out of a limited supply of building
+materials", who "overestimates the quantity of the available supply", "oversizes the
+groundwork and the foundations", and "only discovers later in the progress of the
+construction that he lacks the material needed for the completion of the structure". His
+conclusion: "our master-builder's fault was not overinvestment, but an inappropriate
+employment of the means at his disposal."
 
-We prove the smallest version of that statement, and the model is deliberately tiny: one
-physical input (the stuff you consume while building), one unit of it in the whole
-economy, and two blueprints. Blueprint **A** costs one unit, finishes in one stage, pays
-one. Blueprint **B** costs one unit at each of two stages — so it needs two units that do
-not exist — and pays three.
+That is a simile, and a simile is not a proof. What we did with it was to build the
+smallest model in which the simile's *mechanism* could literally happen, and check what
+falls out. The model is deliberately tiny: one physical input (the stuff you consume while
+building), one unit of it in the whole economy, and two blueprints. Blueprint **A** costs
+one unit, finishes in one stage, pays one. Blueprint **B** costs one unit at each of two
+stages — so it needs two units that do not exist — and pays three.
 
-The result is a threshold. Below an interest factor of 2, B looks better than A; above
-it, A looks better; at exactly 2 they tie, and that is the only rate at which they tie.
-Nothing about the technology moves as the rate changes. The economy's ability to *finish*
-things is identical at every rate — what changes is only how much the future is
-discounted. So cheap money selects the blueprint the savings cannot complete, over an
-entire interval of rates rather than at one plotted point.
+The result is a threshold. Below an interest factor of 2, B looks better than A; above it,
+A looks better; at exactly 2 they tie, and that is the only rate at which they tie. Nothing
+about the technology moves as the rate changes, and the economy's ability to *finish*
+things is identical at every rate — what changes is only how much the future is discounted.
+Over an entire interval of rates, not at one plotted point, the ranking picks the blueprint
+the savings cannot complete.
 
-The other half of the file matters as much. **If a builder may only choose among projects
-his savings can actually finish, then whatever he chooses is finishable, at any interest
-rate whatsoever.** The low rate is not the injury by itself. What makes a collapse
-possible is that credit lets someone *start* a project the economy cannot pay for in
-kind. A story that leaves that clause out is a remark about discounting, not an
-explanation of a boom, and we would rather say which of the two we proved.
+**And then we tested our own result, and it cost us a claim.** An adversarial reviewer was
+asked whether the threshold is doing economic work or just arithmetic, and the answer was
+arithmetic: with *two* units of savings, where both blueprints are perfectly affordable,
+the ranking still flips at exactly 2. So the flip by itself is a lemma about discounting
+dated costs, and it is not a feasibility fact at all. We have made that a theorem of its
+own rather than quietly keeping the stronger story: the step from "cheap money re-ranks the
+menu" to "cheap money causes a boom" needs one more premise, that a builder is free to
+*start* what the goods cannot pay for. The file now says what credit has to mean for that
+premise to say anything, and admits that credit is a parameter we plug in, not something we
+derive.
+
+**A second honest finding, this one about Mises rather than about us.** In the paragraph
+immediately after the simile he insists that at the turning point the relevant goods are
+not scarce at all: "raw materials, primary commodities, half-finished manufactures and
+foodstuffs are not lacking at the turning point... On the contrary, the crisis is precisely
+characterized by the fact that these goods are offered in such quantities as to make their
+prices drop sharply." Our bust consists of a physical shortage of the input good. As a
+model of *the moment the boom breaks*, ours therefore predicts the opposite of what he says
+happens. What survives is the *before-the-fact* claim — the plan called for more of a good
+than the plan's resources allowed — which is a statement about a plan's arithmetic, not
+about that good's price when the project fails. His simile is also about the entrepreneurial
+class *as a whole*, and the thing that makes his malinvestment an aggregate phenomenon is
+complementarity: a half-finished plant is worthless because the complementary halves were
+never built. One builder and two blueprints cannot express that. This file captures the
+feasibility shadow of his idea, not the idea.
 
 <details>
-<summary><b>Exact statement and axioms (9 results)</b></summary>
+<summary><b>Exact statement and axioms (16 results)</b></summary>
 
 File: [`Econ/Structure.lean`](Econ/Structure.lean).
 
 ```lean
-theorem select_infeasible_below (R : ℝ) (hR : (1 : ℝ) ≤ R) (hR2 : R < 2) :
-    pvA R < pvB R
+theorem pv_ranking_iff_below_threshold (R : ℝ) (hR : (0 : ℝ) < R) :
+    pvA R < pvB R ↔ R < 2
 
 theorem crossing_unique (R : ℝ) (hR : (0 : ℝ) < R) : pvB R = pvA R ↔ R = 2
 
-theorem feasible_menu_is_safe {P : Type} [Fintype P] (feasible : P → Prop)
-    [inst : DecidablePred feasible] (obj : P → ℝ) (hnon : ∃ p, feasible p) :
-    ∃ p, feasible p ∧ ∀ q, feasible q → obj p ≥ obj q
+theorem ranking_flip_needs_no_shortfall :
+    ((1 : ℝ) + 1 ≤ 2) ∧ ((1 : ℝ) ≤ 2) ∧ (∀ R : ℝ, (1 : ℝ) ≤ R → R < 2 → pvA R < pvB R)
+
+theorem starting_B_forecloses_A : residualAfterB 1 < 1
+
+theorem no_credit_no_gap (S : ℝ) : ∀ c : ℝ, c ≤ S + 0 ↔ c ≤ S
 ```
 
 `pvA` and `pvB` are present values of the two blueprints under dated costs, in the same
@@ -348,18 +371,29 @@ dated-input style as the reswitching file. The supporting lemma `pvB_closed_form
 of rational-rate comparisons, proved once here instead of sampled. `pvA_zero` says
 `pvA R = 0` for *every* rate: cost and payoff land in the same stage, so the affordable
 process is invisible to the interest rate, which is precisely why distorting the rate can
-re-rank the menu without changing what is affordable. `sunk_monotone` says inputs burned
-are monotone in the stage at which the shortfall is discovered — the sense in which
-Mises's "halt the site immediately" is not a neutral choice.
+re-rank the menu without changing what is affordable.
 
-Axiom set of all nine: `propext, Classical.choice, Quot.sound`.
+`ranking_flip_needs_no_shortfall` is the self-correction, stated as a theorem: the first two
+conjuncts say that at two units of savings both blueprints are affordable, and the third
+says the ranking still flips. `starting_B_forecloses_A` is where the cost of continuing
+actually lives — after two stages of the long blueprint there is not zero of the input
+left, there is *negative* one, which is not a physical quantity but a record of how far the
+plan outran the goods. `sunk_monotone` is kept as a foil: monotonicity of a sum of
+nonnegative terms is true of the identically zero sequence, so it is not about anybody's
+decision, and `sunk_strict` adds the one hypothesis that makes it say something.
+
+Every declaration in this file rests on the same three axioms: `propext, Classical.choice,
+Quot.sound`. That is mathlib's usual fare and contains no economic assumption; the audit
+rows are in `docs/ledger.md`.
 
 What this file is **not**: not a price model, not an equilibrium model, not a theory of
-how the interest rate gets set (the rate is an input here, not an outcome). One
-homogeneous input good; the payoff `V` is exogenous data, and it is doing real work in
-the witness — B is attractive because it pays 3. `docs/ledger.md` records that an earlier
-constant-payoff version of "the boom destroys value" was automatically true and therefore
-worthless, which is the reason the rate channel is load-bearing.
+how the interest rate gets set (the rate is an input here, not an outcome), and — for the
+reasons given above, quoted from the primary text — not a formalization of Mises's own
+business-cycle claim. One homogeneous input good; the payoff `V` is exogenous data, and it
+is doing real work in the witness, since B is attractive because it pays 3.
+`docs/ledger.md` records that an earlier constant-payoff version of "the boom destroys
+value" was automatically true and therefore worthless, which is the reason the rate channel
+is load-bearing.
 </details>
 
 ## 6. The demand curve has to slope down, until it is allowed to

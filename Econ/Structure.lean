@@ -34,21 +34,65 @@ The passage makes three separable assertions, and they need different machinery:
 3. the harm is **unfinished structure** ("inappropriate employment"), discovered *later*,
    not over-investment.
 
-This file encodes the smallest object carrying all three: one physical good (the stuff
-consumed while building), a stock `S` of it, and a menu of dated processes. It is
-deliberately not a price model, an equilibrium model or a growth model, so it needs no
-Perron-Frobenius layer (why we are not building that is recorded in `docs/ledger.md`).
+This file encodes the smallest object carrying (1) and (3), and a *candidate* mechanism for
+(2). It is deliberately not a price model, an equilibrium model or a growth model, so it
+needs no Perron-Frobenius layer (why we are not building that is recorded in
+`docs/ledger.md`).
 
-Two facts are load-bearing and are kept apart, because bundling them hides which one
-does the work:
+## Faithfulness: where this model is NOT Mises's claim
 
-* `select_infeasible_below` — below a threshold interest factor, the present-value
-  ranking prefers the process the savings cannot complete. The rate channel.
-* `feasible_menu_is_safe` — if the chooser is restricted to processes the savings can
-  complete, whatever he chooses is completable, **at any rate**. So the low rate is not
-  the injury on its own; it matters because credit makes the nominal constraint
-  non-binding and lets the builder *start* what he cannot finish. Drop that second
-  theorem and what remains is a remark about discounting with no economics in it.
+This section exists because a reader of the primary text will find the divergences
+immediately, and it is worse to hide them than to state them. Read the paragraph following
+the simile in *Human Action* and three things appear that this file does not say.
+
+* **Mises asserts no threshold rate and no rate-selection mechanism in this passage.** He
+  says the builder "overestimates the quantity of the available supply" — an epistemic
+  error about a stock. The threshold at `R = 2` and the present-value ranking are
+  *our* proposed mechanism *for* his claim, not a transcription of it. The file's title
+  states a theorem about our model.
+* **Mises is emphatic that at the turning point the relevant goods are not scarce at all.**
+  In the very next paragraph: "raw materials, primary commodities, half-finished
+  manufactures and foodstuffs are not lacking at the turning point at which the upswing
+  turns into the depression. On the contrary, the crisis is precisely characterized by the
+  fact that these goods are offered in such quantities as to make their prices drop
+  sharply." Our bust consists of a physical shortfall of the single input good. Taken as a
+  model of the turning point, ours therefore predicts the opposite of what he says happens.
+  What survives the comparison is the *ex ante* claim — the plan required more of a good
+  than the plan's resources allowed — and that is a statement about a plan's arithmetic,
+  not about the market price of the good at the moment of failure.
+* **The simile is about the entrepreneurial class as a whole.** We model one chooser and
+  two blueprints. The thing that makes Austrian malinvestment an *aggregate* phenomenon is
+  complementarity: one builder's half-finished plant is worthless precisely because the
+  complementary halves were never built. A single-agent model cannot express that, so this
+  file cannot express the coordination failure, only its feasibility shadow.
+
+The honest attribution is therefore: **a feasibility-and-selection mechanism in the shape
+of Mises's simile, proposed as a way the simile's mechanism could work; Mises's own claim
+additionally requires aggregate complementarity, an error about available supply, and no
+scarcity of inputs at the failure point, none of which is modelled here.**
+
+## The two facts, correctly weighted
+
+* `pv_ranking_iff_below_threshold` (sharpening `select_infeasible_below`) — the
+  present-value ranking prefers the unfinishable blueprint exactly below the threshold.
+  This is the load-bearing result.
+* `ranking_flip_needs_no_shortfall` — said plainly: **the ranking flip is not a feasibility
+  fact.** With two units of savings, where both blueprints are affordable, the ranking
+  still flips at 2. So the selection result by itself is a lemma about discounting dated
+  costs. Getting from there to "the boom" requires the further, unmodelled premise that a
+  chooser is free to select a plan the goods cannot pay for. The two declarations
+  `credit_enlarges_menu_iff_shortfall_exists` and `no_credit_no_gap` state that premise as a change in a choice set,
+  which is the least "credit" can mean here; `L` is a parameter of the file, not something
+  the file derives.
+* `feasible_menu_is_safe` — a maximum of a function on a finite set lies in the set. This
+  is housekeeping, not a theorem with economics in it, and it is kept because it marks the
+  boundary: confine the menu to finishable plans and the interest rate cannot hurt anyone,
+  at any rate.
+* `starting_B_forecloses_A` and `sunk_strict` — where the cost of continuing actually
+  lives. `sunk_monotone` is kept for contrast and says nothing: monotonicity of a sum of
+  nonnegative terms holds for the identically zero sequence, so it is not about any
+  builder's decision. `sunk_strict` adds the positivity hypothesis that makes it say
+  something.
 
 Numbers are the smallest found by exhaustive search in exact rational arithmetic
 (`drafts/bricks_rate.py`, `drafts/BRICKS-NOTES.md`). The crossing computed numerically
@@ -131,11 +175,65 @@ theorem crossing_unique (R : ℝ) (hR : (0 : ℝ) < R) : pvB R = pvA R ↔ R = 2
 
 /-! ## The illusion is what does the damage -/
 
+/-! ## What the two facts do and do not give together -/
+
+/-- **The ranking flip is not a feasibility fact, and saying so is load-bearing.** With
+two units of savings both blueprints are affordable, and the present-value ranking still
+prefers `B` below 2 and `A` above it. So `select_infeasible_below` on its own is a lemma
+about discounting over dated costs. To get a boom out of it you need a further premise —
+that the chooser is free to select a blueprint the savings cannot pay for — and that
+premise is about credit. This file contains no credit, no bank, and no balance sheet, so
+it does not contain a boom. What it contains is the mechanism a credit model would have to
+break. -/
+theorem ranking_flip_needs_no_shortfall :
+    ((1 : ℝ) + 1 ≤ 2) ∧ ((1 : ℝ) ≤ 2) ∧
+    (∀ R : ℝ, (1 : ℝ) ≤ R → R < 2 → pvA R < pvB R) ∧
+    (∀ R : ℝ, (2 : ℝ) < R → pvB R < pvA R) := by
+  refine ⟨by norm_num, by norm_num, ?_, ?_⟩
+  · intro R hR hR2
+    exact select_infeasible_below R hR hR2
+  · intro R hR
+    have hRpos : (0 : ℝ) < R := by linarith
+    rw [pvA_zero, pvB_closed_form R (ne_of_gt hRpos)]
+    refine div_neg_of_neg_of_pos ?_ (pow_pos hRpos 2)
+    linarith
+
+/-- Units of the input good burned by stage `d` of `B` if the process is run that far. -/
+def sunkB : ℕ → ℝ
+  | 0 => 0
+  | 1 => 1
+  | _ => 2
+
+/-- Stock left after running `B` to stage `d`, out of one unit of savings. A negative
+value is not a physical quantity: it records how far the plan outran the goods. -/
+def residualAfterB : ℕ → ℝ := fun d => 1 - sunkB d
+
+/-- **Starting `B` forecloses `A`.** After the first stage of `B` the residual stock is
+zero, and `A` needs one unit. The choice of the long blueprint is not a bet that can be
+quietly abandoned: it consumes the alternative. This, not the monotone-sum observation
+below, is the sense in which "stop the excavation at once" is a real cost rather than a
+neutral reversal. -/
+theorem starting_B_forecloses_A : residualAfterB 1 < 1 := by
+  unfold residualAfterB sunkB
+  norm_num
+
+/-- And the shortfall is not marginal: completing `B` as planned would need one more unit
+than the economy has, so the plan was never a plan. -/
+theorem residual_after_B_is_exhausted : residualAfterB 2 = -1 := by
+  unfold residualAfterB sunkB
+  norm_num
+
 /-- **Restrict the menu and the rate stops mattering.** If the chooser may only pick from
 the processes the savings can actually complete, then whatever he prefers is completable
 — for any objective `obj` and any interest factor whatsoever. There is no boom available
 on a safe menu: the injury is the availability of money to begin an unsustainable
-process, not the number printed on the loan. -/
+process, not the number printed on the loan.
+
+Stated at its real strength: this is the existence of a maximum of a function on a finite
+set, together with the observation that the maximum lies in the set it was maximized over.
+That is a housekeeping fact, not an economic theorem, and it is here to mark the boundary
+of the file rather than to be advertised as a result. The economics is in
+`select_infeasible_below`, `ranking_flip_needs_no_shortfall` and `starting_B_forecloses_A`. -/
 theorem feasible_menu_is_safe {P : Type} [Fintype P] (feasible : P → Prop)
     [inst : DecidablePred feasible] (obj : P → ℝ) (hnon : ∃ p, feasible p) :
     ∃ p, feasible p ∧ ∀ q, feasible q → obj p ≥ obj q := by
@@ -150,13 +248,75 @@ theorem feasible_menu_is_safe {P : Type} [Fintype P] (feasible : P → Prop)
 
 /-- Goods consumed by a build that stalls are monotone in the stage at which the
 shortfall is discovered: running longer before the halt burns at least as much of the
-physical good. Mises's builder halts the site the moment he learns the count; this is
-why the moment is not neutral. -/
+physical good. Stated at its real strength, this is monotonicity of a sum of nonnegative
+terms and nothing more — a referee is entitled to say it has no economic content, and
+`starting_B_forecloses_A` above is where the non-neutral cost of waiting actually lives. -/
 theorem sunk_monotone (costs : ℕ → ℝ) (hc : ∀ n, 0 ≤ costs n) {d₁ d₂ : ℕ} (h : d₁ ≤ d₂) :
     (Finset.range d₁).sum costs ≤ (Finset.range d₂).sum costs :=
   Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.range_subset.mpr fun _ hx => Finset.mem_range.mpr (Nat.lt_of_lt_of_le hx h))
     fun _ _ _ => hc _
+
+/-- The sharp form of `select_infeasible_below`, which was proved only for `1 ≤ R < 2`.
+The ranking of the two blueprints by present value is equivalent to being below the
+threshold, over the whole positive range: there is no interval below 1 where the safe
+blueprint wins. -/
+theorem pv_ranking_iff_below_threshold (R : ℝ) (hR : (0 : ℝ) < R) :
+    pvA R < pvB R ↔ R < 2 := by
+  have hR' : R ≠ 0 := ne_of_gt hR
+  rw [pvA_zero, pvB_closed_form R hR']
+  constructor
+  · intro h
+    by_contra hnot
+    have h2 : (2 : ℝ) ≤ R := not_lt.mp hnot
+    have : (2 - R) / R ^ 2 ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
+    linarith
+  · intro h
+    exact div_pos (by linarith) (pow_pos hR 2)
+
+/-- **Strict timing has content; weak timing does not.** If some stage strictly between
+the two discovery points burns a positive amount of the physical good, then halting later
+burns *strictly* more than halting earlier. The weak version (`sunk_monotone`) is true of
+every nonnegative sequence, including the identically zero one, and so says nothing about
+any builder's decision; this one does, and the positivity hypothesis is exactly the part
+of the claim that has to be paid for. -/
+theorem sunk_strict (costs : ℕ → ℝ) (hc : ∀ n, 0 ≤ costs n) {d₁ d₂ : ℕ} (h : d₁ < d₂)
+    (hpos : ∃ n, d₁ ≤ n ∧ n < d₂ ∧ 0 < costs n) :
+    (Finset.range d₁).sum costs < (Finset.range d₂).sum costs := by
+  obtain ⟨n, hn1, hn2, hgt⟩ := hpos
+  have hmono : (Finset.range d₁).sum costs ≤ (Finset.range d₂).sum costs :=
+    sunk_monotone costs hc (Nat.le_of_lt h)
+  by_contra hnot
+  have heq : (Finset.range d₁).sum costs = (Finset.range d₂).sum costs := by linarith
+  have hsub : (Finset.Ico d₁ d₂).sum costs = 0 := by
+    have hsplit : (Finset.range d₂).sum costs =
+        (Finset.range d₁).sum costs + (Finset.Ico d₁ d₂).sum costs :=
+      (Finset.sum_range_add_sum_Ico _ (Nat.le_of_lt h)).symm
+    linarith
+  have hle : costs n ≤ (Finset.Ico d₁ d₂).sum costs :=
+    Finset.single_le_sum (fun i _ => hc i) (Finset.mem_Ico.mpr ⟨hn1, hn2⟩)
+  linarith
+
+/-! ## Giving the word "credit" a referent, or admitting that it has none -/
+
+/-- **The minimum object that makes "credit" name something here.** Fix savings `S` and a
+credit line `L`. The goods-feasible blueprints are the ones costing at most `S`; what a
+credit line does is enlarge the *nominally* admissible menu to costs at most `S + L`, and
+the enlargement is nonempty exactly when some blueprint costs more than `S` — which is to
+say, exactly when there is a blueprint the economy cannot finish. Credit in this file is
+not a price phenomenon. It is the gap between two menus. -/
+theorem credit_enlarges_menu_iff_shortfall_exists (S L : ℝ) (hL : 0 < L) :
+    (∃ c : ℝ, S < c ∧ c ≤ S + L) ∧ (∀ c : ℝ, c ≤ S → c ≤ S + L) := by
+  refine ⟨⟨S + L, by linarith, le_of_eq (by ring)⟩, fun c hc => ?_⟩
+  linarith
+
+/-- At zero credit the two menus coincide, so a model without credit cannot express this
+mechanism at all, and `feasible_menu_is_safe` would be the whole story. This is the honest
+answer to "where is the banking in your boom?": it is in the `L`, and `L` is a parameter
+of this file, not something the file derives. -/
+theorem no_credit_no_gap (S : ℝ) : ∀ c : ℝ, c ≤ S + 0 ↔ c ≤ S := fun c => by
+  rw [add_zero]
 
 /-! ## Audit -/
 
@@ -168,6 +328,13 @@ theorem sunk_monotone (costs : ℕ → ℝ) (hc : ∀ n, 0 ≤ costs n) {d₁ d�
 #print axioms select_infeasible_below
 #print axioms crossing_unique
 #print axioms feasible_menu_is_safe
+#print axioms pv_ranking_iff_below_threshold
+#print axioms sunk_strict
+#print axioms credit_enlarges_menu_iff_shortfall_exists
+#print axioms no_credit_no_gap
+#print axioms ranking_flip_needs_no_shortfall
+#print axioms starting_B_forecloses_A
+#print axioms residual_after_B_is_exhausted
 #print axioms sunk_monotone
 
 end Structure

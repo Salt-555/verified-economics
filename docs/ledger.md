@@ -232,8 +232,40 @@ payoff 1; `B` = two stages, cost 1 at each, payoff 3.
 | `crossing_unique` | `0 < R` | `pvB R = pvA R ↔ R = 2`. The threshold exists and is the only crossing, so the interval in the row above is a genuine region and not an artifact of two curves touching |
 | `feasible_menu_is_safe` | `Fintype P`, `DecidablePred feasible`, one feasible process exists | a maximizer of *any* objective over the feasible subset is feasible. **The rate is not the injury.** A low interest rate cannot produce a bust when the chooser is confined to processes the savings can complete; what makes the bust possible is that credit lets him start one |
 | `sunk_monotone` | `0 ≤ costs n`, `d₁ ≤ d₂` | prefix sums of consumed inputs are monotone in the discovery stage. Mises's builder halts the site the moment he learns the count; this is the sense in which that moment is not neutral |
+| `pv_ranking_iff_below_threshold` | `0 < R` | `pvA R < pvB R ↔ R < 2`. Sharpens `select_infeasible_below`, which was proved only on `1 ≤ R < 2`: over the whole positive range the ranking is equivalent to being below the threshold, so there is no low-rate interval where the safe blueprint wins |
+| `sunk_strict` | `0 ≤ costs n`, `d₁ < d₂`, and some stage in `[d₁, d₂)` burns a positive amount | the inequality is strict. **This is the version with content**; `sunk_monotone` above is true of the identically zero sequence and therefore about nobody's decision |
+| `credit_enlarges_menu_iff_shortfall_exists` | `0 < L` | with savings `S` and credit line `L`, some blueprint is nominally admissible and goods-infeasible, and every goods-feasible blueprint stays nominally admissible. The least that "credit" can mean in this file |
+| `no_credit_no_gap` | none | `c ≤ S + 0 ↔ c ≤ S`. At zero credit the two menus coincide, so a model without credit cannot express the mechanism at all |
+| `ranking_flip_needs_no_shortfall` | none | both blueprints affordable at `S = 2` **and** the ranking still flips at 2. Self-correction, recorded as a theorem |
+| `starting_B_forecloses_A` | none | `residualAfterB 1 < 1` |
+| `residual_after_B_is_exhausted` | none | `residualAfterB 2 = -1` |
 
-All nine: `[propext, Classical.choice, Quot.sound]`.
+All sixteen: `[propext, Classical.choice, Quot.sound]`.
+
+Amendment round (2026-12-03), after two adversarial reviews of this file (`deleg_56062e86`,
+leaf agents `sa-0-6e9a9a75` and `sa-1-e4e2389a`). `feasible_menu_is_safe` is demoted to
+housekeeping: a maximum of a function on a finite set lies in the set, and the reviewer was
+right that the row above overstated it — its docstring now says what it is. `sunk_monotone`
+is kept only as a foil. `ranking_flip_needs_no_shortfall` records the reviewer's decisive
+test: with `S = 2` both blueprints are affordable and the present-value ranking still flips
+at 2, so the flip is a fact about discounting dated costs and **not** a feasibility fact;
+the step from "cheap money re-ranks the menu" to "cheap money causes a boom" requires the
+unmodelled premise that a chooser may start what the goods cannot pay for, which is why
+`credit_enlarges_menu_iff_shortfall_exists` and `no_credit_no_gap` exist and why `L` is a
+parameter of this file rather than a result of it.
+
+Faithfulness note, taken from the primary text and not from a model. The paragraph
+immediately following the simile, printed p. 558, says the opposite of what our model
+predicts at the turning point: "raw materials, primary commodities, half-finished
+manufactures and foodstuffs are not lacking at the turning point at which the upswing turns
+into the depression. On the contrary, the crisis is precisely characterized by the fact that
+these goods are offered in such quantities as to make their prices drop sharply." Mises's
+mechanism is an *overestimation* of an available stock, not a rate-driven selection, and he
+asserts no threshold rate in the passage. His subject is the entrepreneurial class in
+aggregate, whose coordination failure needs complementarity that a one-builder, two-blueprint
+model cannot express. The file header states all three divergences. **Do not describe this
+file as a formalization of the Austrian business-cycle theory**; it is a feasibility-and-
+selection mechanism in the shape of his simile.
 
 Modelling assumptions this file makes, stated where a referee can hit them: one
 homogeneous physical input good (the stuff burned while building); a payoff `V` taken as

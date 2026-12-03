@@ -22,7 +22,7 @@ axioms each one rests on, for readers who want them.
   - [3. You cannot design your way out of prices](#3-you-cannot-design-your-way-out-of-prices)
   - [4. Barter contains no money](#4-barter-contains-no-money)
   - [5. Cheap money buys a house that cannot be finished](#5-cheap-money-buys-a-house-that-cannot-be-finished)
-  - [6. The demand curve has to slope down — until it is allowed to](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to)
+  - [6. The demand curve has to slope down, until it is allowed to](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -362,7 +362,7 @@ constant-payoff version of "the boom destroys value" was automatically true and 
 worthless, which is the reason the rate channel is load-bearing.
 </details>
 
-## 6. The demand curve has to slope down — until it is allowed to
+## 6. The demand curve has to slope down, until it is allowed to
 
 Here is a claim one of the twentieth century's most combative economists made about his
 own method. Rothbard wrote that as the price falls, "the quantity demanded must always

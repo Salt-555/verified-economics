@@ -420,7 +420,7 @@ maximum exactly at the tight budget and undershoots it once there is slack.
 | `tight_sustainable_is_instantaneous_decay` | none | at the tight budget (`S₀ = 10`) the maximum sustainable fall-off **equals** the current decay rate. Hayek's claim, true here and only here |
 | `feasible_at_sustainable` | `10 ≤ S₀` | the maximum is attainable: `covers S₀ (dmax S₀)` |
 | `not_feasible_above_sustainable` | `10 ≤ S₀`, `dmax S₀ < d` | nothing above it is attainable. With the row above this makes `dmax` a maximum in the literal sense instead of a definition with a suggestive name |
-| `binding_date_switches_at_the_tight_budget` | none | the tight budget is decided by the next date's bill, the buffered one by a later date's. The mechanism behind the two rows above |
+| `dmax_at_two_budgets` (renamed from `binding_date_switches_at_the_tight_budget`) | none | `dmax 10 = 4` (the two arms tie at `S₀ = 10`) and `dmax 12 = 5` (the later-date arm governs). Two point evaluations of `dmax`, not a proved switch: at the tight budget the arms tie so no date is uniquely binding, and where they cross is a property of the chosen `10,6,2` schedule, not a theorem over `S₀` |
 | `aggregate_need_rises_when_a_process_starts` | none | one process starting at date 1 and aggregate need goes 10 → 11 |
 | `need_decay_can_be_negative` | none | so "the rate at which the need for capital decreases" is negative, and "falling faster than it" is satisfied by every positive fall-off |
 | `nothing_is_due_after_completion` | none | `needA 3 = 0`: a fact about our own definition, labelled as one. The modelling fork in the file header (whether the fund must stay nonnegative after completion) turns on it |

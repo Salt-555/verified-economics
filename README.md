@@ -711,25 +711,30 @@ trouble arriving "only when the decrease in saving is faster than this rate".
 We went to read that sentence rather than argue about it. It is there, and it is careful:
 "only when" makes a fast fall-off a **necessary** condition for failure, not a formula. Our own
 notes had promised more than Hayek wrote — we had pencilled in "crisp iff-threshold over a
-finite completion schedule", which was our inflation, not his claim. So we built the smallest
-pipeline that can run his test at all: one process winding down, with bills of 10, 6 and 2 falling
+finite completion schedule", which was our inflation, not his claim. So we built a deliberately
+small pipeline that can run his test: one process winding down, with bills of 10, 6 and 2 falling
 due over three periods, and a fund that starts at some level and falls by the same amount each
 period.
 
 The answer is a split verdict, and it is the most interesting thing in this file.
 
-- **With no buffer, Hayek's statistic is exactly right.** If the fund just barely covers the
-  first bill, the maximum sustainable fall-off is 4 per period — precisely the rate at which the
-  pipeline's own need is falling right now, from 10 to 6. His one-period test reads the true
-  maximum off the current moment.
+- **At a tight budget, the one-period statistic happens to be right.** If the fund just barely
+  covers the first bill (`S₀ = 10`), the maximum sustainable fall-off is 4 per period — exactly the
+  rate at which the pipeline's need is falling, 10 to 6 (`tight_sustainable_is_instantaneous_decay`).
+  That is one budget, on this schedule; we are not claiming the one-period test reads the true
+  maximum in general — the very next bullet is the schedule where it does not.
 - **Give the economy slack and the same test misfires.** Start the fund at 12 instead of 10 and
   the maximum sustainable fall-off rises to 5, which is *above* the rate at which the need is
   falling. So a fall-off of 5 — flagged by his test as "faster than this rate" — finishes the
   whole structure: 12 covers 10, 7 covers 6, 2 covers 2. The test predicts a collapse that does
   not happen.
-- **Why it flips.** The bill that decides the answer moves. At a tight budget it is next
-  period's; once there is slack it is a later one. A statistic read off the current moment cannot
-  see the change, and the switch happens exactly at the tight budget.
+- **Why it flips (and the limit of that explanation).** The maximum fall-off is
+  `min (S₀-6) ((S₀-2)/2)`, evaluated at two budgets: at `S₀ = 10` the two arms are *equal* (a tie,
+  both 4), and at `S₀ = 12` the later-date arm governs (5). So the constraint that "decides the
+  answer" differs at 12 from 10 — but we have only evaluated it at those two budgets, not proved it
+  switches *at* 10 for every schedule. Where the crossing falls is a property of this bill sequence
+  (10, 6, 2 — an arithmetic progression); a different schedule crosses elsewhere, so read "the
+  switch is at the tight budget" as a feature of this example, not a law.
 - **And sometimes the phrase has no content.** Add one process *starting* at period 1 and the
   pipeline's total need goes from 10 to 11 — it rises. "The rate at which the need for capital
   decreases" is then negative, so every positive fall-off counts as "faster" than it and the test
@@ -740,10 +745,13 @@ when it falls due" is *how feasibility is defined here*, not a result — the st
 is covered" to "the process is completed" is a modelling assumption, and dressing a definition in
 an iff is the move we keep having to cut out of our own work. And the buffer result depends on a
 choice we are naming rather than hiding: after the structure is finished there is nothing left to
-fund. If instead the fund were required to stay nonnegative forever, the buffer example would
-fail and Hayek's test would come out unambiguously right. Whether slack buys you time depends on
-whether "interfering with the processes already started" is about those processes, which is what
-the sentence says.
+fund. If instead the fund had to stay nonnegative after completion, the buffer example would
+change — and we are *not* claiming that fixes Hayek up. We did not formalize that counterfactual,
+and an off-file check by a reviewer found it is no clean rescue: forcing nonnegativity through the
+next period makes the test too strict at the tight budget, and forcing it forever drives the
+sustainable maximum to zero at every budget. The fork changes *which* budgets misfire, not whether
+the one-period statistic ever misfires. Whether slack buys time depends on whether "interfering
+with the processes already started" is about those processes, which is what the sentence says.
 
 <details>
 <summary><b>Exact statement and axioms (9 results)</b></summary>
@@ -781,7 +789,7 @@ theorem feasible_at_sustainable (S₀ : ℝ) (hle : (10 : ℝ) ≤ S₀) : cover
 theorem not_feasible_above_sustainable (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀)
     (hd : dmax S₀ < d) : ¬ covers S₀ d
 
-theorem binding_date_switches_at_the_tight_budget :
+theorem dmax_at_two_budgets :
     dmax 10 = (10 : ℝ) - 6 ∧ dmax 12 = ((12 : ℝ) - 2) / 2
 
 theorem aggregate_need_rises_when_a_process_starts :

@@ -41,10 +41,14 @@ date `t`. Feasibility means the fund covers the requirement at every live date.
   falling, which on Hayek's instantaneous test should mean trouble — leaves every live date
   covered: `12 ≥ 10`, `7 ≥ 6`, `2 ≥ 2`. His test would forecast failure where the pipeline
   completes.
-- **Why.** The binding date is not the current one. With `S₀ ≤ 10` the next date binds and the
-  maximum is `S₀ - 6`; once `S₀ > 10` a *later* date binds and the maximum is `(S₀ - 2)/2`. The
-  switch happens exactly at the tight budget, which is why a one-period statistic happens to be
-  correct there and nowhere else.
+- **Why (stated as what is actually proved).** `dmax S₀ = min (S₀-6) ((S₀-2)/2)` is evaluated at
+  two budgets: `dmax 10 = 4` (where the two arms `S₀-6` and `(S₀-2)/2` are **equal** — the budget
+  that ties them) and `dmax 12 = 5` (where the later-date arm `(S₀-2)/2` governs). The file does
+  **not** prove a general "which arm binds, and where they cross" theorem over all `S₀`, and where
+  the crossing sits depends on the chosen schedule `10,6,2`; it is an arithmetic progression, so the
+  "crossing at the tight budget" is a feature of this schedule, not a Hayekian law. What is proved
+  is the *consequence* at the two sampled budgets: the one-period decay statistic reads 4, which
+  equals the true maximum at `S₀ = 10` and **understates** it at `S₀ = 12`.
 - **And the phrase itself is treacherous.** Add one process that *starts* at date 1 and the
   aggregate need goes `10 → 11`: it rises. "The rate at which the need for capital decreases" is
   then negative, so "saving falls faster than the need decreases" is satisfied by every positive
@@ -59,16 +63,22 @@ date `t`. Feasibility means the fund covers the requirement at every live date.
   elsewhere.
 - **No post-completion dates are required to be funded.** This is a real modelling fork, so it
   is named rather than buried: the process ends after date 2, and date 3 presents no requirement.
-  If instead the fund were required to stay nonnegative through date 3, the buffer example would
-  fail (`12 - 15 < 0`) and Hayek's test would be unambiguously right. The buffer's force depends
-  entirely on reading "interfering with the new processes already started" as being about the
-  pipeline's own live dates, which is what the sentence says.
+  If instead the fund were required to stay nonnegative after completion, the buffer example
+  changes: at `S₀ = 12` the tail requirement would itself be unfunded. We did **not** formalize
+  that counterfactual, and an off-file check (reviewer `deleg_0587b9b9`, `Avail.lean`) found it is
+  **not** a clean rescue of Hayek — requiring nonnegativity through date 3 makes the sustainable
+  maximum `10/3 < 4`, which is *wrong at the tight budget* (too strict there), and requiring it
+  forever makes the sustainable maximum `0` at every budget. So the fork changes *which* budgets
+  misfire, not whether the one-period statistic misfires anywhere. The buffer's force depends on
+  reading "interfering with the new processes already started" as being about the pipeline's own
+  live dates, which is what the sentence says.
 - **`S₀ - d·t` is a linear extrapolation of a fall-off, not a saving path**, and nothing here is
   an agent, a price, a bank, or a belief. No interest rate appears. The claims are about a
   schedule of dated requirements and a schedule of dated funds.
 - One winding-down process plus one starting process is the whole apparatus. Hayek's "structure"
-  of many overlapping stages is not modelled; this is the smallest object on which his stated
-  test can be evaluated and shown to be sensitive to the budget level.
+  of many overlapping stages is not modelled; this is a deliberately small object on which his
+  stated test can be evaluated and shown to be sensitive to the budget level. We do not claim it is
+  the *smallest* such object — with two dated bills the sensitivity already appears.
 -/
 
 public section
@@ -131,14 +141,16 @@ theorem buffered_sustainable_exceeds_instantaneous_decay :
   norm_num
 
 /-- **At a tight budget the two coincide.** With `S₀ = 10` the maximum sustainable fall-off is
-exactly the rate at which the need is currently falling. This is Hayek's claim, and it is true
-in this model — at the tight budget, and only there. -/
+exactly the rate at which the need is currently falling (`min 4 4 = 4`; the two arms tie). This is
+Hayek's claim holding at one budget in this schedule. The companion below shows it *understating*
+the true maximum at `S₀ = 12`; we do not prove it holds at `S₀ = 10` and fails at every other
+budget — that uniqueness would need a general theorem over `S₀` this file does not state. -/
 theorem tight_sustainable_is_instantaneous_decay :
     dmax 10 = needA 0 - needA 1 := by
   show min (10 - 6) ((10 - 2) / 2) = (10 : ℝ) - 6
   norm_num
 
-/-! ## Which date binds, and when the answer changes -/
+/-! ## The maximum is attainable and maximal; `dmax` at two budgets -/
 
 /-- The sustainable rate is attainable: at `dmax S₀` every live date is covered, provided the
 budget was enough for the first date at all. -/
@@ -165,10 +177,12 @@ theorem not_feasible_above_sustainable (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀
   | inl h => linarith
   | inr h => linarith
 
-/-- **The switch.** At the tight budget the *next* date binds; one unit of buffer and a *later*
-date binds. This is why a one-period statistic is correct at `S₀ = 10` and wrong at `S₀ = 12`:
-the constraint that decides the answer moves. -/
-theorem binding_date_switches_at_the_tight_budget :
+/-- **`dmax` at two budgets.** Two point evaluations, nothing more: at the tight budget `S₀ = 10`
+the two arms of the minimum are equal (`10-6 = 4 = (10-2)/2`, so there is no unique "binding date"
+there — it is a tie), and at `S₀ = 12` the later-date arm `(S₀-2)/2 = 5` is the smaller of
+`min 6 5`. This is *not* a proof that the binding date "switches" at 10 for all schedules; it is
+the value of `dmax` at the two budgets the surrounding results use. -/
+theorem dmax_at_two_budgets :
     dmax 10 = (10 : ℝ) - 6 ∧ dmax 12 = ((12 : ℝ) - 2) / 2 := by
   refine ⟨?_, ?_⟩
   · show min (10 - 6) ((10 - 2) / 2) = 10 - 6
@@ -205,7 +219,7 @@ theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ) := rfl
 #print axioms tight_sustainable_is_instantaneous_decay
 #print axioms feasible_at_sustainable
 #print axioms not_feasible_above_sustainable
-#print axioms binding_date_switches_at_the_tight_budget
+#print axioms dmax_at_two_budgets
 #print axioms aggregate_need_rises_when_a_process_starts
 #print axioms need_decay_can_be_negative
 #print axioms nothing_is_due_after_completion

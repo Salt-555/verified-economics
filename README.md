@@ -79,8 +79,10 @@ terms of trade `t` strictly between the two autarky cost ratios
 holding at home with the labour it contributed. Both strictly gain, and no price
 level, exchange rate, or labour theory of value appears in the statement.
 
-`ricardo_reallocation` runs Ricardo's own Chapter VII table on his own numbers
-(England 100 cloth / 120 wine, Portugal 90 / 80): England moves 10 man-years out of
+`ricardo_reallocation` runs the example Ricardo gives in his own words in Chapter VII
+(England: cloth 100 men-year, wine 120; Portugal: cloth 90, wine 80 — the sentences
+are quoted verbatim in `docs/citations.md`, which records that we read the 1817 text
+through a mirror rather than a scan): England moves 10 man-years out of
 wine into cloth, Portugal moves 9 man-years out of cloth into wine, world cloth is
 unchanged, world wine strictly rises. `reversed_tech_trade_attainable` and
 `reversed_tech_ratio_fails` are negative controls: reverse the technology and the
@@ -123,18 +125,26 @@ theorem reswitching :
     pA (3 / 2) < pB (3 / 2) ∧ pB (5 / 2) < pA (5 / 2) ∧ pA 4 < pB 4
 ```
 
-Technique A is cheaper at rate `3/2`, loses at `5/2`, and wins again at `4`.
+Technique A is cheaper at rate `3/2`, loses at `5/2`, and wins again at `4`. The
+cost function is a dated-labour model with compound interest and the wage normalized
+to one, `unitCost a₁ a₂ a₃ R = a₁R + a₂R² + a₃R³`; the coefficient pairs `(2,7,1)`
+and `(8,2,2)` are Fratini's footnote 6 (MPRA Paper 87306, June 2018), which we opened
+— and he attributes similar examples to Samuelson (1966) and Harcourt (1972), neither
+of which we opened, so we cite him and not them.
+
 `costDiff_factorises` explains why by factoring the cost gap,
 `pA R - pB R = -(R · (R - 2) · (R - 3))`, and `switch_iff` pins the switch points to
-exactly `2` and `3`. `at_most_two_switch_points` and `quad_not_three_roots` are the
-general ceiling: two techniques with three dated inputs can cross at most twice, so
-the phenomenon is as bounded as it is real.
+exactly `2` and `3`. `at_most_two_switch_points` and `quad_not_three_roots` are a
+housekeeping result, labelled as such in our ledger: the "at most two crossings"
+bound is inside Fratini's own sentence, and what we added was to state its
+hypotheses explicitly for arbitrary coefficients.
 
-The refinement worth knowing: `affine_one_crossing_only` and
+The refinement we added ourselves, with no counterpart in any source we read:
+`affine_one_crossing_only` and
 `no_reswitching_under_simple_interest` prove that under **simple** interest the cost
 difference is affine, so two techniques cross at most once and reswitching cannot
-occur. Reswitching is therefore a property of compounding, not of capital — which is
-a sharper thing to have proved than the textbook example itself.
+occur. Reswitching is therefore a property of compounding, not of capital: read the
+two results together and the coefficients are not what does the work.
 
 Axiom set: `propext, Classical.choice, Quot.sound`.
 </details>
@@ -435,7 +445,7 @@ invisible is not verifying anything.
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
 | `docs/citations.md` | provenance ledger, corrections and retractions kept |
 | `scripts/check.sh` | the self-testing gate |
-| `scripts/` | the numeric kernel and its 20 self-checks, plus the abandoned Perron-Frobenius analysis |
+| `scripts/` | the exact-rational root-count kernel and its 20 self-checks (`test_sturm.py`), plus `precheck_b.py`, an earlier circulating-capital search for a reswitching pair, kept with its notes on why that route needs Perron-Frobenius machinery we do not have |
 | `.hermes/plans/` | the research plan, including results we decided *not* to chase |
 | `drafts/` | **unfinished and unendorsed.** Includes quarantined claims we believe to be false, labelled as such in the files. Not in the build, not in the claims above |
 

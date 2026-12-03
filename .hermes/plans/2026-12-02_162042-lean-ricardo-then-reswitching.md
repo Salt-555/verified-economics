@@ -387,6 +387,15 @@ Re-run every Quality bar row, tick the tracker, write the verdicts. Fix whatever
 - Task A5 deviation: controls live in `Econ/Ricardo.lean` next to what they control, not in `Econ/NegativeControl.lean`.
 - Dead ends worth not repeating: `lake new <path> math` takes a package name, not a path; the `econlib.org` Ricardo chapter URL 404s, `marxists.org/reference/subject/economics/ricardo/tax/ch07.htm` is the working text.
 
+### Phase B corrections (2026-12-02, after B1-B3)
+
+- **My "sparsest reswitching pair" claim was broken by adversarial review, and the reviewer's counterexample checked out under independent exact arithmetic.** Root cause was structural, not numerical: the sampler drew produced inputs with `k = rng.randint(1, max_in)`, forcing at least one produced input per process, so it could never emit total sparsity below 6. Reswitching exists at total sparsity 3. Fixed to `randint(0, max_in)`.
+- Second real defect in `scripts/precheck_b.py`: `Sturm.roots_in` used the V-drop, which has `(lo, hi]` semantics, while its docstring claimed an open interval. A root pinned exactly at the Perron bound `1/ρ` was therefore counted. Endpoint roots are now removed explicitly. Harmless for the accepted pair, fatal in principle.
+- Attributions pinned (and two of mine corrected). The one-capital-good impossibility result is Bruno–Burmeister–Sheshinski, QJE 80(4) 1966, p. 536, and the switch-point bound is the same paper p. 542: at most `n` switch points between two techniques in an `n`-sector model. My earlier "Mirrlees 1969, bound 2n−1" could not be verified to exist in any index and is dropped; "Samuelson, A Censure of the Neo-Ricardians" likewise, the real companion piece being "A Summing Up", QJE 80(4) 568-583. Both BBS quotes are reached through Milana's open arXiv PDF (1907.01189), i.e. secondary, primary paywalled.
+- Sraffa's own reswitching chapter (XII, pp. 96-104) prints **no** coefficient table: it is verbal plus Fig. 8. The printed classics with explicit numbers are two-sector machine-plus-corn (`δ = 1`) reproductions, or dated-labour.
+- **B3 pivot, for elegance.** Dropped my invented 3-good circulating pair from the Lean file and formalized a published dated-labour example instead: A = (2,7,1), B = (8,2,2), Fratini MPRA 87306 footnote 6, attributed there to Samuelson 1966 p. 569 and Harcourt 1972 pp. 151-52. Six integers, switch points exactly `R = 2` and `R = 3`, and because there are no inter-industry inputs the entire Perron-Frobenius/admissibility layer disappears. The circulating pair stays in `scripts/` as a candidate for a later file where that layer is load-bearing.
+- Lean API, new: `public import` is only legal in a file with a `module` header. Sign analysis of a product of three compound factors defeats `nlinarith` reliably; restating each factorization so that **every factor is positive** on the branch and closing with `mul_pos` + `linarith` removed all tactic guessing, and it reads better. A division-free negative control (`affine_one_crossing_only`) beats the interpolation identity I first wrote, which needed `field_simp` on a denominator and then could not close.
+
 ## Progress tracker
 
 | Phase | Status |
@@ -397,13 +406,20 @@ Re-run every Quality bar row, tick the tracker, write the verdicts. Fix whatever
 | A4 docs/ledger.md | ☑ |
 | A5 negative controls (in-file) | ☑ |
 | A6 Phase A audit | ☑ |
-| B1–B5 reswitching | ☐ |
+| B1 pin a published example + derive cost functions | ☑ (dated-labour, Fratini fn. 6) |
+| B2 exact-arithmetic precheck + adversarial review | ☑ (its "sparsest" claim broken, both defects fixed) |
+| B3 Lean exhibit: reswitching + exact switch set | ☑ 11 declarations, gate green |
+| B4 switch count for this example | ☑ `switch_iff`; the general BBS bound stays ☐ |
+| B5 negative control + ledger | ☑ simple-interest non-reswitching |
+| B6 adversarial review of the *interpretation* | ◐ dispatched `deleg_bcefdbcb` |
 | C game-theory dependency decision | ☐ |
 | D praxeology audit | ☐ |
 | E mechanism-design scope note | ☐ |
 
 **Phase A verdict:** 11 public declarations, all reporting `[propext, Classical.choice, Quot.sound]`, zero `sorryAx`, `scripts/check.sh` → `ALL GATES PASS`, build clean with no warnings. Four commits on `master`.
 
-**Last updated:** 2026-12-02 17:05 — Phase A complete and green. Next action: Phase B1, pin a published reswitching example with explicit coefficients and derive each technique's price function before any Lean is written.
+**Phase B verdict (so far):** `Econ/Reswitching.lean` adds 11 public declarations, same axiom set, zero `sorryAx`, whole-corpus gate green (22 declarations across two files). The exhibit is published, the switch points are exact integers, and the negative control shows the same coefficients cannot reswitch under simple interest. Two things still open: the interpretation review in flight, and whether the dated-labour setting is *too* easy — one commodity, no produced means of production. If the review calls that degenerate, the 3-good circulating pair in `scripts/precheck_b.py` becomes the next file, with Perron-Frobenius as the real formalization cost.
+
+**Last updated:** 2026-12-02 19:40 — Phase B3 committed; interpretation review and sparsity-minimality check in flight as `deleg_bcefdbcb`. Next action on their return: accept or amend the model choice, then decide Phase C.
 
 **Session resume pointer:** read `docs/ledger.md`, the tracker above, then run `scripts/check.sh`. Project root `~/.local/share/lean-math/mathlib-lab`; every command needs `export PATH="$HOME/.elan/bin:$PATH"`.

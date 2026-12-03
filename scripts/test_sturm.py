@@ -53,6 +53,23 @@ CASES = [
     ("constant nonzero", Poly([F(5)]), F(1), F(3), 0),
     ("triple root", roots([F(2), F(2), F(2)]), F(1), F(3), 1),
     ("root at hi plus one interior", roots([F(4, 3), F(2)]), F(1), F(2), 1),
+    # the case the search actually produces: a MULTIPLE root on the endpoint.
+    # Counting these without first taking the square-free part inflates the
+    # result, which is how a candidate with no interior root at all got accepted.
+    ("simple root at hi (control for the cases below)",
+     roots([F(3, 2), F(3)]), F(1), F(3), 1),
+    ("double root exactly at hi, interior root",
+     roots([F(3, 2), F(3), F(3)]), F(1), F(3), 1),
+    ("double root exactly at lo endpoint",
+     roots([F(1), F(1), F(5, 2)]), F(1), F(3), 1),
+    ("triple root exactly at hi endpoint",
+     roots([F(3), F(3), F(3), F(3, 2)]), F(1), F(3), 1),
+    ("double at hi + double at lo, nothing inside",
+     roots([F(1), F(1), F(3), F(3)]), F(1), F(3), 0),
+    # the real candidate that tripped the flag, scaled to this interval's shape:
+    # roots 2 (double), 5/2, 10, searched on (1, 2): nothing inside.
+    ("real flagged candidate, double root at bound",
+     Poly([F(3), F(-9, 2), F(237, 100), F(-99, 200), F(3, 100)]), F(1), F(2), 0),
 ]
 
 

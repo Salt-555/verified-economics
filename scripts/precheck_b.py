@@ -105,13 +105,33 @@ class Poly:
             chain.append(-r)
         return [p for p in chain if not p.is_zero()] or [self]
 
+    def squarefree(self):
+        """p / gcd(p, p'): same DISTINCT roots as p, every one simple.
+
+        Root counting has to happen on this, not on p. The theorem needs interval
+        endpoints that are not roots at all, and my endpoint correction below is
+        only valid for simple roots. Multiple roots sitting exactly on an endpoint
+        are the normal case in this search, not a corner: the upper endpoint is the
+        Perron bound 1/rho(A), and a technique's price function reaches it with a
+        double root whenever a self-substituting sector saturates there.
+        """
+        g = poly_gcd(self, self.derivative())
+        if g.is_zero() or (len(g.c) == 1 and g.c[0] == 1):
+            return self
+        return poly_divmod(self, g)[0]
+
     def roots_in(self, lo, hi):
         """Exact count of distinct real roots in the OPEN interval (lo, hi),
         lo/hi Fractions. The Sturm V-drop gives (lo, hi] semantics, so roots
         sitting exactly on an endpoint are removed afterwards; without that
         removal a root at hi is counted, which silently accepted bogus
-        'reswitching' driven by a root pinned at the Perron bound."""
-        chain = self.sturm()
+        'reswitching' driven by a root pinned at the Perron bound. Counting runs on
+        the square-free part so that every root is simple, which is what makes the
+        single endpoint correction legal: see squarefree()."""
+        q = self.squarefree()
+        if len(q.c) == 1:
+            return 0
+        chain = q.sturm()
         if len(chain) < 2:
             return 0
 
@@ -133,12 +153,39 @@ class Poly:
         # against planted cases (root at lo, at hi, at both) - see
         # scripts/test_sturm.py; an earlier version subtracted at BOTH ends and
         # returned -1 for a polynomial whose only roots are the two endpoints.
-        if self.eval(hi) == 0:
+        if q.eval(hi) == 0:
             n -= 1
         return n
 
     def __repr__(self):
         return "(" + " + ".join(f"{a}*phi^{i}" for i, a in enumerate(self.c) if a) + ")"
+
+
+def poly_divmod(a, b):
+    """Exact polynomial long division over Fraction -> (quotient, remainder)."""
+    if b.is_zero():
+        raise ZeroDivisionError("polynomial division by zero")
+    ra = list(a.c)
+    q = [Fraction(0)] * max(len(ra) - len(b.c) + 1, 1)
+    lb, lead = len(b.c), b.c[-1]
+    for i in range(len(ra) - lb, -1, -1):
+        if ra[i + lb - 1] == 0:
+            continue
+        c = ra[i + lb - 1] / lead
+        q[i] = c
+        for j in range(lb):
+            ra[i + j] -= c * b.c[j]
+    return Poly(q), Poly(ra)
+
+
+def poly_gcd(a, b):
+    """Monic gcd over Fraction, Euclidean algorithm."""
+    while not b.is_zero():
+        a, b = b, poly_mod(a, b)
+    if a.is_zero():
+        return a
+    lead = a.c[-1]
+    return Poly([x / lead for x in a.c])
 
 
 def poly_mod(a, b):

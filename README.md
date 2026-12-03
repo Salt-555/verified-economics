@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and twenty-two theorems about how trade, prices, money and capital work, each one checked by
+One hundred and thirty-two theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 122 -->
+<!-- theorem-count: 132 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -27,6 +27,7 @@ axioms each one rests on, for readers who want them.
   - [8. The same amount of money, spent in the wrong order](#8-the-same-amount-of-money-spent-in-the-wrong-order)
   - [9. Hayek's fall-off test, and the buffer that breaks it](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it)
   - [10. One fund, several processes: what a structure is, and what the sum hides](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides)
+  - [11. One ruler, two scarce things: why a labour-time ledger cannot work](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -69,6 +70,7 @@ part of this repository, documented rather than hidden.
 | [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved; the general negative (any total-only test is blind) is a theorem | `Econ/Shape.lean` (6) |
 | [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack — and wrong in the other direction too | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (12) |
 | [10](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides) | What several processes demand together, and the one thing that can make a total need rise | proved; both of section 9's counterexamples shown to be sums of ordinary processes | `Econ/Processes.lean` (9) |
+| [11](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work) | A score built on one factor cannot decide executability when another factor is scarce — and can when it is absent | proved, with Mises's own P/Q numbers and the exact condition stated as an if and only if | `Econ/Calculation.lean` (10) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -939,6 +941,123 @@ Axiom set of all nine: `propext, Classical.choice, Quot.sound`.
 
 </details>
 
+## 11. One ruler, two scarce things: why a labour-time ledger cannot work
+
+Mises's 1920 essay on socialist calculation is usually remembered for a political conclusion.
+Its actual argument is a measuring argument, and it is the most exact thing in the whole
+calculation literature — so we wrote it down using his own numbers.
+
+He asks you to imagine two goods, P and Q. Each takes **ten hours of socially necessary
+labour**. But P is made from 2 units of a raw material and 8 hours of work; Q from 1 unit of
+the same material and 9 hours, and a unit of that material itself costs an hour to produce.
+The labour ledger therefore enters them identically. Mises: "In terms of labor P and Q are
+equivalent, but in value terms P is more valuable than Q. **The former is false**."
+
+Why false? Because the material is scarce. Give the economy 9 hours of labour and exactly 1
+unit of the material, and Q can be made while P cannot. Two lines the ledger writes the same
+way have different consequences in the world.
+
+**The theorem is the general shape of that accident.** If a score — any score, on anything —
+gives two possibilities the same number while feasibility separates them, then *no test
+written on the number* decides feasibility. Not "no good test": no test at all, because a test
+that reads only the score must answer the two cases the same way. Mises's P and Q are one
+instance of that with his numbers, and his own named second defect (counting hours without
+distinguishing skilled from unskilled) is another instance of the same theorem. One derivation
+covers both.
+
+The other half is proved too, in the direction that is actually true. If the second factor is
+**absent from every candidate**, then the labour number decides perfectly well — the ruler's
+resolution is exactly the resolution of the problem. And the exact condition under which any
+score suffices is proved as an if-and-only-if: the score works precisely when feasibility never
+varies inside a tie. That is the honest version of the slogan "a one-factor metric works when
+one factor binds" — a slogan this repository used to carry, and retired: our own
+[`docs/citations.md`](docs/citations.md) §4d shows that in Mises's own accounting the material
+factor is binding *and* pays no rent at once, so "which factor binds" cannot be the condition
+his example needs. What his example really needs is a scarce thing that earns a rent, and this
+file does not model rents at all.
+
+Two things this file does **not** say. It does not prove P is *worth more* than Q: nothing here
+defines value, and we compare only fit against a supply, never worth. And **no statement in it
+mentions ownership** — not private, not public. Mises's next move historically was from
+"calculation fails" to "so the means of production must be privately owned." That step is not
+in this theorem and is not defended anywhere in this repository; the map's §4 keeps the two
+apart on purpose.
+
+<details>
+<summary><b>Exact statement and axioms (10 results)</b></summary>
+
+File: [`Econ/Calculation.lean`](Econ/Calculation.lean). `Bundle`, `fits`, `embodied`, `P`, `Q`,
+`S₀`, `Mix`, `hours`, `fitsMix` and the two task mixes are definitions; the 10 theorems below
+are the counted results. `metric_decides_iff_constant_on_fibres` is the load-bearing one and
+`no_metric_only_criterion` is derived from it rather than proved a second time.
+
+**Axioms:** nine of the ten use **no axioms at all** — the whole calculation is decidable
+arithmetic on naturals plus one Leibniz step. `one_factor_world_metric_decides` alone needs
+`propext`.
+
+```lean
+structure Bundle where
+  labour : ℕ
+  mat : ℕ
+
+@[expose] def fits (S : Bundle) (x : Bundle) : Prop :=
+  x.labour ≤ S.labour ∧ x.mat ≤ S.mat
+
+@[expose] def embodied (mu : ℕ) (x : Bundle) : ℕ := x.labour + mu * x.mat
+
+theorem metric_decides_iff_constant_on_fibres {α : Type} (feas : α → Prop) (metric : α → ℕ) :
+    (∃ c : ℕ → Prop, ∀ x, feas x ↔ c (metric x)) ↔
+      (∀ x y, metric x = metric y → (feas x ↔ feas y))
+
+theorem no_metric_only_criterion {α : Type} (feas : α → Prop) (metric : α → ℕ)
+    (x y : α) (hmetric : metric x = metric y) (hx : feas x) (hy : ¬ feas y) :
+    ¬ ∃ c : ℕ → Prop, ∀ z, feas z ↔ c (metric z)
+
+theorem one_factor_world_metric_decides (S : Bundle) :
+    ∃ c : ℕ → Prop, ∀ x, x.mat = 0 → (fits S x ↔ c (embodied 1 x))
+
+def P : Bundle := ⟨8, 2⟩
+
+def Q : Bundle := ⟨9, 1⟩
+
+theorem unit_of_a_costs_one_hour : embodied 1 ⟨0, 1⟩ = 1
+
+theorem mises_PQ_equivalent_in_labour_terms :
+    embodied 1 P = 10 ∧ embodied 1 Q = 10
+
+theorem mises_PQ_differ_in_material : Q.mat < P.mat
+
+def S₀ : Bundle := ⟨9, 1⟩
+
+theorem mises_PQ_feasibility_differs : fits S₀ Q ∧ ¬ fits S₀ P
+
+theorem labour_metric_cannot_decide_material_scarcity :
+    ¬ ∃ c : ℕ → Prop, ∀ z, fits S₀ z ↔ c (embodied 1 z)
+
+structure Mix where
+  skilled : ℕ
+  plain : ℕ
+
+@[expose] def hours (m : Mix) : ℕ := m.skilled + m.plain
+
+@[expose] def fitsMix (S : Mix) (m : Mix) : Prop :=
+  m.skilled ≤ S.skilled ∧ m.plain ≤ S.plain
+
+def lightOnSkill : Mix := ⟨0, 10⟩
+
+def heavyOnSkill : Mix := ⟨10, 0⟩
+
+def S₁ : Mix := ⟨5, 10⟩
+
+theorem equal_hours_unequal_executability :
+    hours lightOnSkill = hours heavyOnSkill ∧
+      fitsMix S₁ lightOnSkill ∧ ¬ fitsMix S₁ heavyOnSkill
+
+theorem hours_metric_cannot_decide_quality_scarcity :
+    ¬ ∃ c : ℕ → Prop, ∀ m, fitsMix S₁ m ↔ c (hours m)
+```
+</details>
+
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
@@ -1059,7 +1178,7 @@ rather than counting it as a result. Result 6 pins the law of demand: proved for
 unit from one behavioural axiom, and false as soon as a buyer may buy two, with the
 counterexample checked exhaustively. The rest of the program is
 inventoried claim by claim in [`docs/austrian-map.md`](docs/austrian-map.md) — Böhm-Bawerk's
-no-arbitrage term structure, Mises's one-factor calculation metric, Wieser's imputation
+no-arbitrage term structure, Wieser's imputation
 system and its double-counting defect, the fractional-reserve pigeonhole argument with its
 contract premise made a named hypothesis — and each is read from a primary text before any
 of it is encoded. Nothing in that list is claimed here until it has a file and a ledger row.

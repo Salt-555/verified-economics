@@ -402,6 +402,96 @@ Re-run every Quality bar row, tick the tracker, write the verdicts. Fix whatever
 - Practice gap, named: I committed a fix to `precheck_b.py` and did not re-run it. The reviewer's run of the committed code is what surfaced it. Re-run after editing, always, before calling an artifact done.
 - **Correction to the correction: the endpoint sign was a symptom, the real bug was counting on a polynomial with multiple roots.** My second fix (subtract only at `hi`) passed the 14-case planted suite and *still* returned 2 for the real candidate. Root cause: Sturm's theorem assumes endpoints that are not roots, and an endpoint-adjacent correction is only legal for simple roots — so a **double** root sitting exactly at the Perron bound inflated the count regardless of endpoint bookkeeping. Fix: count on the square-free part `p / gcd(p, p')`, which has the same distinct roots all simple (needs exact `poly_divmod`/`poly_gcd` over `Fraction`). The planted suite went to 20 cases, adding multiple roots at `lo`, at `hi`, both, and the real polynomial itself; 20/20 pass and the flagged candidate now correctly reports 0. Lesson: **a test suite written before you understand the failure mode is not a gate.** 14 passing cases coexisted with the bug that mattered, because I planted only simple roots at endpoints — and multiple roots at the bound are the *normal* case in this search, since that bound is where a self-substituting sector saturates.
 
+## Phase C: game theory — dependency decision, taken 2026-12-02
+
+**Decision: do not depend on the external Scarf/Brouwer/Nash library for von Neumann.**
+Grep of *our own pinned* mathlib source (`.lake/packages/mathlib/Mathlib`,
+`leanprover-community/mathlib4` @ `fc4f59e5`, Lean `v4.36.0`) turned up machinery the
+Phase C survey had missed, and it is decisive.
+
+- FACT: `Mathlib/Topology/Sion.lean` exists, by Antoine Chambert-Loir and Anatole
+  Dedecker (2025), following Komiya (1988). Its module docstring says outright: *"As a
+  particular case, one get the von Neumann theorem where `f` is bilinear and `E`, `F` are
+  finite dimensional."*
+- FACT, the statement we would instantiate (`Sion.exists_isSaddlePointOn`, :544): for
+  `[TopologicalSpace E] [AddCommGroup E] [Module ℝ E] [IsTopologicalAddGroup E]
+  [ContinuousSMul ℝ E]` (same for `F`), sets `X : Set E`, `Y : Set F`, `f : E → F → ℝ`,
+  given `X.Nonempty`, `Convex ℝ X`, `IsCompact X`,
+  `∀ y ∈ Y, LowerSemicontinuousOn (f · y) X`, `∀ y ∈ Y, QuasiconvexOn ℝ X (f · y)`,
+  `Convex ℝ Y`, `Y.Nonempty`, `IsCompact Y`,
+  `∀ x ∈ X, UpperSemicontinuousOn (f x ·) Y`, `∀ x ∈ X, QuasiconcaveOn ℝ Y (f x ·)`, it
+  yields `∃ a ∈ X, ∃ b ∈ Y, IsSaddlePointOn X Y f a b`. Also present: `Sion.minimax`
+  (:341) and `Sion.minimax'` (:450) in `⨅ ⨆`-equality form,
+  `Sion.DMCompletion.exists_isSaddlePointOn` (:505), `Sion.exists_isSaddlePointOn'` (:407).
+- FACT: `Mathlib/Order/SaddlePoint.lean:47` —
+  `def IsSaddlePointOn (a : E) (b : F) : Prop := ∀ x ∈ X, ∀ y ∈ Y, f a y ≤ f x b`, with
+  `swap_left`, `swap_right`, `isSaddlePointOn_value`. The definition deliberately does
+  *not* require `a ∈ X` or `b ∈ Y`; Sion returns membership separately, which is what we want.
+- FACT: simplex machinery exists. `Mathlib/Analysis/Convex/StdSimplex.lean:39`
+  `def stdSimplex : Set (ι → 𝕜) := { f | (∀ x, 0 ≤ f x) ∧ ∑ x, f x = 1 }` — the point-set
+  mixed-strategy set — with `convex_stdSimplex` (:48), `isCompact_stdSimplex` (:217),
+  `isClosed_stdSimplex` (:208), `single_mem_stdSimplex` (:93, pure strategies as vertices),
+  `mem_Icc_of_mem_stdSimplex`, `stdSimplex_fin_two`,
+  `stdSimplexHomeomorphUnitInterval`, `isPathConnected_stdSimplex`,
+  `convexHull_basis_eq_stdSimplex`. CAUTION: these carry
+  `@[deprecated StdSimplex +typeChanged (since := "2026-08-29")]`, pointing at
+  `structure StdSimplex (R) [LE R] [AddCommMonoid R] [One R] (X)` in
+  `Geometry/Convex/ConvexSpace/Defs.lean:60` — the *formal* convex-combination simplex,
+  arguably the more honest model of a mixed strategy. Which representation to build on is
+  the one open design choice, and it is a spike, not an argument (C0 below).
+- FACT: no `Brouwer`, no `Kakutani`, no `Nash`, no simplex fixed point in this pin
+  (`grep -rlE "theorem [A-Za-z_.]*Brouwer"` → 0 files). Nash equilibrium existence is
+  therefore still *not* available on-pin.
+
+The two halves of Phase C separate cleanly: **von Neumann minimax, strict determinacy and
+Yao are standalone and on-pin via Sion; Nash needs Brouwer, which we do not have.**
+
+The external library, for the record: `github.com/math-xmum/Brouwer` — Lyu & Li's code,
+whose README cites arXiv:2607.05987 and vice versa. Pins `lean-toolchain` =
+`leanprover/lean4:v4.35.0` and mathlib `v4.35.0`, one toolchain version *behind* our
+`v4.36.0`. `lakefile.lean`: `package «Gametheory»`, `lean_lib «Gametheory»` with
+`allowNonModules := true`, roots `#[GameTheory]`. Headline declarations:
+`IndexedLOrder.Scarf` (`Scarf.lean:2164`), `Brouwer` (`Brouwer.lean:737`),
+`Brouwer_Product` (`Brouwer_product.lean:664`), `ExistsNashEq` (`Nash.lean:488`); API
+`FinGame`, `mixedS`, `mixedNashEquilibrium`, `Gametheory.finiteSimplex`, with
+`example (G : FinGame) : ∃ σ : G.mixedS, G.mixedNashEquilibrium σ := ExistsNashEq G`.
+Combining libraries across a mathlib version gap is a coin flip in Lean: it would mean
+pinning this workspace *down* to `v4.35.0` (another ~7 GB mathlib fetch) and re-verifying
+Ricardo and Reswitching against it, or porting ~3,000 lines of their code forward. Neither
+is justified while the minimax half is free.
+
+### Revised Phase C steps
+
+- **C0 (spike, throwaway, `drafts/`)**: ~20 lines answering one question — which simplex
+  representation typechecks cleanly against Sion's `Set E` / `Convex ℝ X` / `IsCompact X`
+  shape: the deprecated `stdSimplex` set of functions, or `StdSimplex ℝ (Fin n)` plus a
+  `Set.range` compact-image argument. Records the deprecation-warning cost of each.
+- **C1**: `Econ/Minimax.lean` — payoff `A : Fin m → Fin n → ℝ`,
+  `μ p q = ∑ i j, p i * A i j * q j`; prove it continuous and affine in each argument
+  (hence quasiconcave/convex), feed `Sion.exists_isSaddlePointOn`, read off
+  `⨅ p, ⨆ q, μ p q = ⨆ q, ⨅ p, μ p q`.
+- **C2**: strict determinacy — the value is *attained* on both sides, not an ε-gap.
+- **C3**: Yao as a corollary: minimax over distributions equals max-min over pure
+  strategies, since every distribution is a convex combination of point masses
+  (`single_mem_stdSimplex`, `convexHull_basis_eq_stdSimplex`).
+- **C4**: Myerson scoring rules — **still gated** on the primary text; the mechanism-design
+  content is the expensive part, not the fixed point.
+- **C5 (deferred, not abandoned)**: Nash existence. Options ranked: (1) watch whether
+  theirs or mathlib closes the gap; (2) a *separate* workspace pinned to `v4.35.0`
+  depending on their library, accepting the ~7 GB and a re-verification run; (3) port their
+  `Brouwer.lean` forward. Deferring with the reason recorded is what this plan asked for.
+
+### Phase C correction
+
+This plan's survey concluded "mathlib has essentially no economics/game theory", and the
+half of that about fixed points stands (Brouwer, Kakutani, Nash: zero files). The other
+half was wrong in a way that would have cost the phase: `Mathlib/Topology/Sion.lean` *is*
+the von Neumann minimax theorem, in our pin, with the mixed-strategy simplex already proven
+convex and compact three files over. The error came from grepping for applied vocabulary
+("Nash", "game", "equilibrium") instead of structural vocabulary ("saddle", "minimax",
+"quasiconvex"). Rule: **search mathlib by the mathematical structure you need, never by
+the applied name you would give it.**
+
 ## Progress tracker
 
 | Phase | Status |
@@ -417,15 +507,18 @@ Re-run every Quality bar row, tick the tracker, write the verdicts. Fix whatever
 | B3 Lean exhibit: reswitching + exact switch set | ☑ 11 declarations, gate green |
 | B4 switch count for this example | ☑ `switch_iff`; the general BBS bound stays ☐ |
 | B5 negative control + ledger | ☑ simple-interest non-reswitching |
-| B6 adversarial review of the *interpretation* | ◐ dispatched `deleg_bcefdbcb` |
-| C game-theory dependency decision | ☐ |
+| B6 adversarial review of the *interpretation* | ☑ STANDS; six annotation defects fixed |
+| C0 simplex representation spike (`drafts/`) | ☐ |
+| C game-theory dependency decision | ☑ decided: von Neumann on-pin via `Sion`; Nash (needs Brouwer) deferred |
 | D praxeology audit | ☐ |
 | E mechanism-design scope note | ☐ |
 
 **Phase A verdict:** 11 public declarations, all reporting `[propext, Classical.choice, Quot.sound]`, zero `sorryAx`, `scripts/check.sh` → `ALL GATES PASS`, build clean with no warnings. Four commits on `master`.
 
-**Phase B verdict (so far):** `Econ/Reswitching.lean` adds 11 public declarations, same axiom set, zero `sorryAx`, whole-corpus gate green (22 declarations across two files). The exhibit is published, the switch points are exact integers, and the negative control shows the same coefficients cannot reswitch under simple interest. Two things still open: the interpretation review in flight, and whether the dated-labour setting is *too* easy — one commodity, no produced means of production. If the review calls that degenerate, the 3-good circulating pair in `scripts/precheck_b.py` becomes the next file, with Perron-Frobenius as the real formalization cost.
+**Phase B verdict:** `Econ/Reswitching.lean` now carries 14 public declarations (11 from the first pass, plus `switch_points_independent_of_wage` and `at_most_two_switch_points` with its helper `quad_not_three_roots` from the review round), same axiom set, zero `sorryAx`, whole-corpus gate green at 25 declarations across two files. The interpretation review returned INTERPRETATION STANDS with six prose defects, all fixed; the independent check confirmed the pair reswitches and broke my minimality claim twice. The dated-labour setting is deliberately minimal and the file header says what it does not reach: no produced means of production, hence no wage-profit frontier and no aggregate capital reversing. The exhibit is published, the switch points are exact integers, and the negative control shows the same coefficients cannot reswitch under simple interest. Two things still open: the interpretation review in flight, and whether the dated-labour setting is *too* easy — one commodity, no produced means of production. If the review calls that degenerate, the 3-good circulating pair in `scripts/precheck_b.py` becomes the next file, with Perron-Frobenius as the real formalization cost.
 
-**Last updated:** 2026-12-02 19:40 — Phase B3 committed; interpretation review and sparsity-minimality check in flight as `deleg_bcefdbcb`. Next action on their return: accept or amend the model choice, then decide Phase C.
+**Phase C verdict (decision, 2026-12-02):** von Neumann minimax becomes `Econ/Minimax.lean` on our existing pin by instantiating `Sion.exists_isSaddlePointOn` on `stdSimplex ℝ (Fin n)` with a bilinear payoff — no external dependency, no toolchain fork. Yao follows as a corollary. Nash stays blocked on Brouwer, which neither this pin nor anything we control supplies; the `v4.35.0` library that has it is parked at C5.
+
+**Last updated:** 2026-12-02 20:15 — Phase B closed (14 declarations, review-clean, `75f4da2`). Sturm root counter fixed twice and now gated by 20 planted cases (`36660a3`). Phase C decision taken: `Mathlib/Topology/Sion.lean` is in our pin, so von Neumann minimax is standalone; the Lyu&Li `math-xmum/Brouwer` library is `v4.35.0`, one version behind, and is only needed for Nash — deferred with reasons. Next action: C0 simplex spike in `drafts/`, then `Econ/Minimax.lean`.
 
 **Session resume pointer:** read `docs/ledger.md`, the tracker above, then run `scripts/check.sh`. Project root `~/.local/share/lean-math/mathlib-lab`; every command needs `export PATH="$HOME/.elan/bin:$PATH"`.

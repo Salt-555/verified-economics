@@ -508,7 +508,7 @@ the applied name you would give it.**
 | B4 switch count for this example | ☑ `switch_iff`; the general BBS bound stays ☐ |
 | B5 negative control + ledger | ☑ simple-interest non-reswitching |
 | B6 adversarial review of the *interpretation* | ☑ STANDS; six annotation defects fixed |
-| C0 simplex representation spike (`drafts/`) | ☐ |
+| C0 simplex representation spike (`drafts/SimplexSpike.lean`) | ☑ decided: our own `mixed n`; Sion accepts it, zero deprecation noise. `compact_mixed` left unfinished on purpose, see the file's VERDICT block |
 | C game-theory dependency decision | ☑ decided: von Neumann on-pin via `Sion`; Nash (needs Brouwer) deferred |
 | D praxeology audit | ☐ |
 | E mechanism-design scope note | ☐ |

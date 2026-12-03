@@ -65,7 +65,7 @@ part of this repository, documented rather than hidden.
 | [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (20) |
 | [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and exactly what it takes to make it slope downward | the one-unit case proved from almost nothing; the many-unit case shown to need a value scale, which closes the gap — a claim we first got backwards and then corrected | `Econ/Demand.lean` (23) |
 | [7](#7-many-sound-plans-that-fail-only-when-added-together) | Plans can be jointly impossible while every one of them is individually sound — the part of the boom story that is arithmetic | proved, with witnesses | `Econ/Aggregate.lean` (6) |
-| [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved, with the counterexample that makes the distinction necessary | `Econ/Shape.lean` (6) |
+| [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved; the general negative (any total-only test is blind) is a theorem | `Econ/Shape.lean` (6) |
 | [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (9) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
@@ -618,8 +618,8 @@ Axiom set of all six: `propext, Classical.choice, Quot.sound`.
 
 ## 8. The same amount of money, spent in the wrong order
 
-A builder and a remodeler spend exactly the same amount in total. One finishes the job. The
-other wants all of its outlay *before* the materials have arrived, so it stalls — not because
+A builder and a remodeler spend exactly the same amount in total. One is executable against the
+dated deliveries; the other wants all of its outlay *before* they arrive, so it stalls — not because
 the total is too big (it is the same number) but because it asked at the wrong time. Nothing
 about the *amount* separates them.
 
@@ -643,7 +643,7 @@ a function of total outlay.
 
 The fix was to give the pile a calendar. Materials arrive in deliveries, and a plan is
 executable only if it never asks for more than has arrived by that point. Once the test is
-dated rather than lumped, the two ideas come apart, and we proved both halves:
+checking each stage rather than only the total, the two ideas come apart, and we proved both halves:
 
 - A dated test is a real tightening: a plan that fits the deliveries fits the total, and the
   converse fails. A plan can fit the total and still be unexecutable.

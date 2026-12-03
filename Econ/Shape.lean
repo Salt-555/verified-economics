@@ -32,18 +32,25 @@ quantity, the reduction Mises rejects."
 
 This file supplies the missing structure: a dated supply, and feasibility defined by a
 **prefix constraint** — cumulative outlay may not exceed cumulative supply at any stage, so
-nothing is quietly borrowed from a later stage. Two stages is the whole phenomenon; adding
-stages adds cases, not content.
+nothing is quietly borrowed from a later stage. Two stages is the smallest setting where the two
+ideas separate. It is also a deliberate limit, not a proved economy: the `Supply` record has only
+a first-stage and a total field, so an intermediate deadline (the interesting failure at three or
+more stages) cannot even be stated here. "Adding stages adds only cases" is a design assumption
+of this file, not one of its theorems.
 
-* `prefix_implies_lump` — the dated test is at least as strong as the lump test.
-* `lump_does_not_imply_prefix` — and strictly stronger: a plan can fit the total and still be
-  unexecutable.
-* `shape_matters` — two plans with **equal totals**, one executable and one not. This is the
-  formal content of "not overinvestment, but inappropriate employment".
-* `lump_cannot_see_shape` — the general negative: under a total-only test, equal totals get
-  equal fates. The lump test is not merely unpatched in `Structure.lean`, it is incapable of
-  expressing the claim.
-* `dated_test_can_see_shape` — the same contrast, stated as a theorem rather than a remark.
+* `prefix_implies_lump` — holds by construction: the dated test's own second clause *is* the lump
+  condition, so the proof is that projection. Listed for completeness, not as a result.
+* `lump_does_not_imply_prefix` — a plan can fit the total and still be unexecutable.
+* `shape_matters` — two plans with **equal totals**, one executable and one not. A fact about dated
+  versus undated feasibility. It is **not** the formal content of Mises's "not overinvestment, but
+  inappropriate employment" — see the faithfulness section below, which explains why (his builder
+  overspends in total; ours does not).
+* `lump_cannot_see_shape` — the `lumpOK` instance of the general fact: equal sums, equal verdicts.
+  Definitional (Leibniz on `lumpOK`); kept because it names exactly Structure.lean's predicate.
+* `total_only_blind` — the general negative proper: *any* test that is a function of the total
+  alone cannot separate equal totals.
+* `dated_test_can_see_shape` — `shape_matters` repackaged as an equivalence; not an independent
+  result, and counted as a declaration only because it is one.
 
 ## Faithfulness: where this model is NOT Mises's mechanism
 
@@ -73,12 +80,15 @@ Naming a file after a Mises sentence it illustrates loosely, rather than formali
 of over-claim this repository exists to catch; the section that made it (README §8) is scoped to
 match. Nothing here says
 why anyone chose the unexecutable plan. It says only that executability is not a function of
-total outlay, which is the minimum content of "wrong lines rather than too much". The dated
+total outlay. That is a "not too much" result. It is **not** a "wrong lines" result in Mises's own
+sense: for him "investment in wrong lines, i.e., malinvestment" (ha.txt 30690–30691) means goods
+that do not complement one another, which this file models neither — it models a delivery that
+arrives too late, not goods that fail to fit together. The dated
 supply is given data, and a plan is executable or not against it; no agent is modelled
 computing, erring, or being fooled.
 
 The supplies and outlays are unrestricted reals here. Adding nonnegativity would be honest
-economics and would not change any of the five results; it is omitted because none of them
+economics and would not change any of the six results; it is omitted because none of them
 needs it, and a hypothesis that is never used would itself be a small dishonesty.
 -/
 
@@ -102,14 +112,15 @@ def lumpOK (a : Plan) (S : ℝ) : Prop := a.out1 + a.out2 ≤ S
 
 /-- **The dated test.** A plan is executable against a dated supply when the first stage's
 outlay does not exceed the first stage's supply, and cumulative outlay does not exceed
-cumulative supply overall. The first clause is the one that has no counterpart in a lump test,
-and it is where "wrong lines" lives. -/
+cumulative supply overall. The first clause is the one with no counterpart in a lump test, and it
+is the timing constraint — what this file can say about mis-timing (not about Mises's "wrong lines",
+which is non-complementarity; see the faithfulness section). -/
 def stageOK (a : Plan) (s : Supply) : Prop :=
   a.out1 ≤ s.sup1 ∧ a.out1 + a.out2 ≤ s.supTotal
 
-/-- Prefix feasibility is at least as strong as the lump test: a plan executable against a
-dated schedule cannot exceed total supply. The dated test is a real tightening, not a
-reformulation. -/
+/-- Projection, not a theorem with content. `stageOK`'s second clause *is* `lumpOK`, so an
+executable plan trivially fits the total; the proof is `h.2`. Kept to show the dated test extends
+the lump test rather than replacing it, but it holds by construction. -/
 theorem prefix_implies_lump {a : Plan} {s : Supply} (h : stageOK a s) : lumpOK a s.supTotal :=
   h.2
 
@@ -124,11 +135,12 @@ theorem lump_does_not_imply_prefix :
   · intro h
     exact absurd h.1 (by norm_num)
 
-/-- **The distinction Mises needs.** Two plans with the same total outlay, one executable
-against the dated supply and one not. Nothing about quantity separates them; only the timing
-profile does. This is "our master-builder's fault was not overinvestment, but an inappropriate
-employment of the means at his disposal" rendered as a theorem: the builder who oversizes the
-groundwork and foundations has spent no more in total than the one who did not. -/
+/-- **Equal totals, opposite fates.** Two plans with the same total outlay, one executable against
+the dated supply and one not; only the timing profile separates them. This is the whole content of
+the file, and it is a statement about *our* dated/undated distinction — deliberately **not** mapped
+onto Mises's builder, who (unlike either plan here) oversizes his total beyond the stock. See the
+faithfulness section above; the earlier version of this docstring claimed the builder "spent no more
+in total than the one who did not", which inverts Mises's own diagnosis and is removed. -/
 theorem shape_matters :
     ∃ (a b : Plan) (s : Supply), a.out1 + a.out2 = b.out1 + b.out2 ∧
       stageOK a s ∧ ¬ stageOK b s := by
@@ -136,11 +148,10 @@ theorem shape_matters :
   intro h
   exact absurd h.1 (by norm_num)
 
-/-- **Why the lump test cannot be patched into expressing this.** Under a total-only predicate,
-two plans with equal totals always have the same fate: the predicate is a function of the sum,
-so it is blind to the profile by construction. This is the negative result that makes `stageOK`
-necessary rather than decorative, and it concedes the objection to `Structure.lean` in the same
-breath that it answers it. -/
+/-- **The `lumpOK` instance of `total_only_blind`.** Equal totals, equal `lumpOK` verdicts — this
+is Leibniz on the definition of `lumpOK` (`sum ≤ S`), not a deep negative. It is the concrete form
+of the general `total_only_blind` below, and it is what Structure.lean's feasibility predicate
+literally is, so the two files' contrast is visible in one line. -/
 theorem lump_cannot_see_shape {a b : Plan} (hsum : a.out1 + a.out2 = b.out1 + b.out2) (S : ℝ) :
     lumpOK a S ↔ lumpOK b S := by
   constructor
@@ -155,9 +166,10 @@ theorem lump_cannot_see_shape {a b : Plan} (hsum : a.out1 + a.out2 = b.out1 + b.
 total alone* cannot distinguish two plans of equal total, no matter what it computes from that
 total: feed it the same number and it returns the same verdict. `lumpOK` is the instance
 `fun t => t ≤ S`. This is the statement the header's "under any total-only test" sentence
-actually makes, and it is what makes `stageOK`'s two-clause form necessary rather than optional:
-`stageOK` is not a function of the total (it also reads `out1`), which is exactly why
-`shape_matters` can separate the pair. -/
+actually makes, and the reason `stageOK` can do what no total-only test can: it is *not* a function
+of the total (it also reads `out1`), which is why `shape_matters` separates the pair. We do not
+claim this makes the second `stageOK` clause "necessary" in any proved sense — only that dropping it
+would turn `stageOK` into a total-only test, blind by `total_only_blind`. -/
 theorem total_only_blind (feasibility : ℝ → Prop) {a b : Plan}
     (hsum : a.out1 + a.out2 = b.out1 + b.out2) :
     feasibility (a.out1 + a.out2) ↔ feasibility (b.out1 + b.out2) := by

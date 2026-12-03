@@ -38,9 +38,11 @@ This is a deliberately minimal environment: one consumption good, dated primary
 labour only, no produced means of production. The consequences are worth stating
 plainly. With no inter-industry input, the admissibility apparatus a
 circulating-capital model needs (Perron roots, positivity of a price vector over a
-range) is absent, and `R ≥ 1` is the only side condition. Because `unitCost` is
-linear in the labour coefficients, the wage normalisation discards no switching
-information (`switch_points_independent_of_wage`). And for the same reason this
+range) is absent, and `R ≥ 1` is the only side condition. `unitCost` is linear in the
+labour coefficients, so scaling it by a positive wage preserves every cost ordering
+(`switch_points_independent_of_wage`); that is a fact about the ordering on ℝ and
+does not by itself establish anything about wage normalisation, since this model
+contains no wage variable to normalise. For the same reason this
 model cannot exhibit a wage-profit frontier, aggregate capital reversing, or any
 refutation of an aggregate production function. It is a reswitching exhibit, not
 the whole controversy. A three-good circulating-capital example, where that
@@ -123,12 +125,17 @@ theorem costDiff_factorises (R : ℝ) :
   unfold unitCost
   ring
 
-/-- **The wage normalisation costs nothing.** Restoring a wage rate `w` multiplies
-both unit costs by `w`, so which method is cheaper — and hence every switch point —
-is unchanged for every `w > 0`. This is why setting the wage to 1 (Fratini's
-assumption A.2, "value is measured in terms of labour commanded") cannot hide a
-switch point in this model. It could only matter once produced means of production
-enter, since then `w` enters the two cost functions non-proportionally. -/
+/-- **Scaling by a positive wage preserves every cost ordering.** Restoring a wage
+rate `w` multiplies both unit costs by `w`, so which method is cheaper — and hence
+every switch point — is unchanged for every `w > 0`.
+
+**Demoted 2026-12-02; read the scope.** The content is `mul_lt_mul_of_pos_left`: for
+`0 < w`, `w * a < w * b ↔ a < b`. This model has no wage variable — wages are
+normalised to 1 in the definition of `unitCost` — so this theorem cannot be evidence
+about whether the *normalisation* discards anything. It says only that the ordering
+this file reasons about is invariant under a positive scale factor, and it would
+become a substantive claim only once produced means of production enter, since then
+`w` enters the two cost functions non-proportionally. -/
 theorem switch_points_independent_of_wage (w : ℝ) (hw : 0 < w) (R : ℝ) :
     w * pA R < w * pB R ↔ pA R < pB R := by
   constructor

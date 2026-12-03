@@ -10,9 +10,17 @@ public import Mathlib
 public section
 
 /-!
-Verification probe: three real proofs, no placeholders, plus the axiom audit.
-Exists so the verification gate has something it is *known* to reject if it stops
-working — see the self-test in `scripts/check.sh`.
+Clean control: three real proofs, no placeholders, plus the axiom audit.
+
+This file exists so the gate has something it must *accept*. A gate that rejects
+everything passes the "did the detector fire?" test and is worthless, so
+`scripts/check.sh` checks both directions: six planted failure shapes must each be
+rejected (they are generated inside the script, since a failing file in the tree
+would break `lake build` forever), and this file of true propositions must pass.
+
+It is also the file that was compiled by nothing until 2026-12-02: not in
+`defaultTargets`, not in the gate's file list, while a header claimed the gate
+scanned it. Registered now, and gate rule R4 keeps the declaration count honest.
 -/
 
 /-- Squares of sums dominate four times the product. -/

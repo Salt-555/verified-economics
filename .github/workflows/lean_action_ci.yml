@@ -18,4 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
+        # lean-action only runs `lake build`, which SUCCEEDS on a `sorry` (Lean treats
+        # it as a warning). Without the step below, a fake proof would go green here.
+        # The gate is the same one run locally; see the failure history at its top.
+      - name: Verification gate (sorry/axiom detectors, with self-tests)
+        # Safe by construction: no ${{ }} interpolation in the run command, so there
+        # is no workflow-injection surface here -- it just runs the repo's own script.
+        run: bash scripts/check.sh
       - uses: leanprover-community/docgen-action@v1

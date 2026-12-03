@@ -2,7 +2,8 @@
 
 Axiom data below was transcribed by hand on 2026-12-02 from the `#print axioms`
 output of `bash scripts/check.sh` over `Econ/Ricardo.lean`, `Econ/Reswitching.lean`
-and `Verified/Check.lean` (Lean 4.36.0, mathlib v4.36.0). The script prints the raw
+and `Verified/Check.lean`, plus one direct `lake env lean Econ/Prices.lean` run for
+the Nisan–Segal section (Lean 4.36.0, mathlib v4.36.0). The script prints the raw
 lines; it does not write this file, and this table is not regenerated automatically,
 so if the two ever disagree, trust the script. Declaration counts per file are
 checked against the audit lines by gate rule R4, so a theorem with no audit row
@@ -119,6 +120,23 @@ period of production*, MPRA Paper 87306 (June 2018), eqs. (3), (5), (11), §4,
 footnote 6. Open access, opened 2026-12-02. The coefficients (2,7,1) and (8,2,2)
 are his footnote 6; he attributes similar examples to Samuelson (1966, p. 569)
 and Harcourt (1972, pp. 151-52), neither of which was opened here.
+
+---
+
+# Nisan–Segal declarations (`Econ/Prices.lean`)
+
+Transcribed 2026-12-02 from `lake env lean Econ/Prices.lean`. One proved
+declaration so far; the substantive half of Proposition 1 is stated and **not**
+proved, which is why it is a `Prop`-valued `def` and not a `theorem` — a `sorry`
+in a corpus is how a corpus starts lying, so the target waits in plain sight
+until there is a proof for it. Statements quoted verbatim with page numbers in
+`docs/citations.md` §2.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `Prices.firstWelfare_of_priceEquilibrium` | `h1` = their eq. (1) for all agents and all allocations; `h2` = their eq. (2); no finiteness on `K` | the "if" direction of Proposition 1 (the First Welfare Theorem): if personalized nonlinear prices support `k` in state `u`, then `k` maximizes total surplus. Proof is their own sentence — add the `N` inequalities of (1) and (2), cancel the prices |
+| `Prices.Efficient`, `Prices.PriceEquilibrium`, `Prices.Protocol`, `Prices.accepted`, `Prices.hasExistence`, `Prices.realizesEfficient`, `Prices.messagePrices` | definitions, not theorems | §2.1 `F*`, Definition 2 (p. 199), Definition 1 (p. 197, Privacy Preservation built in rather than assumed), the fibre `Λ⁻¹(m)`, Existence, "realizes", and the §3 price construction `pᵢₖ = sup` over the fibre |
+| `Prices.prop1OnlyIf` | **stated, not proved** (a `Prop`-valued `def`, deliberately outside the axiom ledger) | the "only if" direction of Proposition 1: the prices a message carries support its announced allocation at every state in that message's fibre. Two known obligations: the rectangle step (`Σᵢ sSup = sSup Σᵢ` over a product, which is where Privacy Preservation is used), and a hypothesis their prose omits — `u` must factor through `valuation` or the construction must range over all of `N → K → ℝ` |
 
 ---
 

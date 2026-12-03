@@ -118,7 +118,16 @@ Expected: the first three greps return real declarations with paths; the fourth 
 
 Paste outputs into the commit message. Commit: `chore: pin the mathlib names Phase 1 will rely on; re-confirm communication-complexity absence`
 
-### Task 1.2: Move the spike into the corpus
+### Task 1.2: Move the spike into the corpus — DONE 2026-12-02 (`Prices.firstWelfare_of_priceEquilibrium`)
+
+**Two things the kernel taught us doing it, both now rules:** a `module` file
+without `public section` makes **every declaration private**, and `#print axioms`
+then reports `_private.Econ.Prices.0.Prices.firstWelfare_of_priceEquilibrium` — mathlib's
+`linter.privateModule` says so in the build log, and a private name is uncitable in a
+paper. And a docstring cannot sit directly before `namespace` ("unexpected token
+'namespace'; expected 'lemma'"), because a docstring must attach to a declaration.
+Header order that works, copied from `Econ/Ricardo.lean`: copyright, `module`,
+`public import Mathlib`, module docstring, `public section`, `open`, `namespace`.
 
 **Files:** Create `Econ/Prices.lean`; Modify `Econ.lean`.
 
@@ -247,7 +256,8 @@ Verify blocking findings yourself at the prompt before rewriting anything; when 
 - **The neighbourhood is not empty and it is well funded.** `atlas-lean` (Meta) holds a proved First Welfare Theorem, the taxation principle, and a 630-line supporting-price file, all 0-sorry, pushed the week we started; `matheconlib` holds Rochet's theorem and Walrasian existence. Our differentiator is single and specific: **Proposition 1's characterization of a decentralized procedure's messages as prices, plus its discrete counting corollary.** Before writing related work we must read their statements, not just their file lists, and say precisely what differs. If a reviewer can say "this is the taxation principle with extra steps", the paper dies — the taxation principle is about *payments implementing truthful mechanisms*; Prop 1 is about *what any verification protocol must carry*, which is why it survives with no incentive assumption at all. Say that in the introduction, not in the rebuttal.
 - **The numéraire problem is ours too.** Phase 3b is an attempt to *not* inherit the assumption. If it fails, Paper A's scope note must say plainly that money is assumed, and the money-emergence claim must not appear in the abstract.
 - **Proposition 1 might read to a referee as a tautology** ("of course the price is the sup of the fibre"). Defence: the equivalence is not the surprise, the *absence of restriction on the language* is, and Parkes proved the same thing only for outcome-independent languages. That citation must be opened before we write that sentence.
-- **Novelty decay.** EconCSLib is active. Phase 4 runs immediately before writing, not now.
+- **A hypothesis our statement needs and their prose does not have.** `prop1OnlyIf` as transcribed says: for every state `u` and message `m`, if every agent accepts `m` at `u`, then `messagePrices` supports `h(m)` at `u`. But `messagePrices` takes its supremum over the admissible class `V`, while obligation (1) must hold for `u i`, which need not be in the image of `valuation`. So either states are required to factor through `valuation` (add `(i, v)` with `u i = valuation v`, which is exactly their `u ∈ Λ⁻¹(m)` reading), or the construction must range over all of `N → K → ℝ` (then `sSup` needs boundedness they never assume). This is a reading question about their model, not a Lean annoyance: the finite-class version is the one their §5 discretization and the counting corollary actually use, so we take that branch and say so in the scope note.
+- **Novelty decay.** `atlas-lean` was pushed the day we ran the novelty check, and EconCSLib merges weekly. Phase 4 re-runs immediately before writing, not now.
 - **Two-authorship of ideas.** The framing in this plan (Proposition 1 as the discrete Hurwicz thermometer; the compression-ratio reading) is our presentation, not a result. Say so in the related-work section rather than letting it read as a priority claim over economists.
 - **Open:** does the Mises regression argument have a formalizable content (an expectations recursion with no terminal condition having no fundamentals-determined solution)? Two-day probe, not in any phase until a probe report exists.
 
@@ -265,8 +275,8 @@ Verify blocking findings yourself at the prompt before rewriting anything; when 
 | 0.2 Nisan–Segal statement inventory | ☑ 2026-12-02 — ledger §2, with ⚠ formula-reconstruction caveats |
 | 0.3 Kiyotaki–Wright acquisition gate | ☑ PASSED — ledger §4; read from a third-party copy of the JSTOR pages, so re-check formulas against the publisher PDF before transcription |
 | 1.1 pin mathlib names / re-confirm absence | ☑ 2026-12-02 — ledger §5; two traps found (`mem_setOf_eq` deprecated, `iSup_pi` absent) |
-| 1.2 move spike into `Econ/Prices.lean` | ☐ ← **next action** |
-| 1.3 two-agent scaffold | ☐ |
+| 1.2 move spike into `Econ/Prices.lean` | ☑ 2026-12-02 — `Prices.firstWelfare_of_priceEquilibrium` clean, `lake build` green, ledger section added |
+| 1.3 two-agent scaffold | ☐ ← **next action** (cheap; then 1.4) |
 | 1.4 obligation (1) | ☐ |
 | 1.5 rectangle lemma | ☐ |
 | 1.6 obligation (2) + Proposition 1 | ☐ |

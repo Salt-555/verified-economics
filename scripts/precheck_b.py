@@ -128,8 +128,11 @@ class Poly:
             return v
 
         n = v_at(Fraction(lo)) - v_at(Fraction(hi))
-        if self.eval(lo) == 0:
-            n -= 1
+        # The V-drop has (lo, hi] semantics: a root at lo is already excluded,
+        # a root at hi is already included. So only hi needs removing. Verified
+        # against planted cases (root at lo, at hi, at both) - see
+        # scripts/test_sturm.py; an earlier version subtracted at BOTH ends and
+        # returned -1 for a polynomial whose only roots are the two endpoints.
         if self.eval(hi) == 0:
             n -= 1
         return n

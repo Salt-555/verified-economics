@@ -6,3 +6,4 @@ import Econ.Structure
 import Econ.Demand
 import Econ.Aggregate
 import Econ.Shape
+import Econ.Pipeline

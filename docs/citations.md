@@ -81,6 +81,16 @@ Locators are printed page numbers of *JET* 129. ⚠ = formula reconstructed from
 
 **C7 — over-claim retired (WAVE + SELF): "mathlib has nothing on irreducible nonnegative matrices."** False as phrased. `LinearAlgebra/Matrix/Irreducible/Defs.lean:83` defines `Matrix.IsIrreducible` (nonnegativity + strong connectivity) and `IsPrimitive`, with `isIrreducible_iff_exists_pow_pos` at `:160`; `Analysis/Normed/Algebra/Spectrum.lean:81` defines `spectralRadius`. What is true, and what we may say: **no Perron–Frobenius theorem** (positive spectral radius realized as an eigenvalue with a positive eigenvector) exists in this tree; the only "Perron" hit in the whole tree is a keyword tag in that def file's docstring.
 
+**C8 — retracted 2026-12-03 (WAVE `deleg_804034e6` task-2 vs SELF-authored header): "Rothbard's named premise does not close the gap" and "nothing ordinal closes it."** Both were in the header of `Econ/Demand.lean` and both are false as written. Our Giffen agent is excluded by the premise he actually states: at printed p. 131 the purchase is "determined by the position of the sale good and the purchase good on his value scale", yielding "lower maximum buying prices for each successive horse bought" (p. 124). Formalized, a ladder of maximum buying prices gives non-rising demand with **no** monotonicity assumed on the ladder (`ladder_never_rises`), and no ladder represents our agent at all (`this_buyer_has_no_ladder`: the second unit's maximum buying price is forced below 2 and above 3 by two `decide`-checked optimality facts). A reservation ladder is itself an ordinal condition, so "nothing ordinal closes it" was wrong twice over. What survives, and is the honest finding: his premise is **load-bearing** — drop it and the reversal is realizable. Retracted from the file header, not softened.
+
+**C9 — corrected 2026-12-03 (WAVE `deleg_804034e6` task-2): "hidden premise".** I wrote that the one-unit restriction was a hidden premise of a proposition Rothbard derived from the action axiom alone. It is announced, at printed p. 122: "Up to this point we have assumed, for the sake of simplicity and clarity, that each demander, as well as each supplier, was limited to one unit of the good." Nothing is hidden. What he leaves unstated is the *weight* he is putting on it, and his own word for that weight is "reinforce" (p. 124).
+
+**C10 — deleted 2026-12-03 (WAVE `deleg_804034e6` task-1): "strongly inferior in the numeraire".** Inferiority is an income-effect claim and no declaration in `Econ/Demand.lean` examines behaviour across incomes; at price 3 in our own table demand *rises* with income. The file's own limits section already conceded that income and substitution effects are not separable here, so the sentence contradicted its neighbour. "Giffen" is now used in this repository only in the weak sense of an upward-sloping quantity-price pair, and says so.
+
+**C11 — self-correction of a formal claim 2026-12-03 (WAVE `deleg_804034e6` task-1): the two-unit refutation was not proved in our own framework.** `giffenRank` lives on `Fin 3 × Fin 7`, while `Pref.rank` is `ℕ → ℕ → ℕ` and `optimum` quantifies over all of `ℕ × ℕ`. So the file contained **no `Pref` instance and no optimality fact** for its counterexample, and `Fin 3` silently deleted the three-unit bundle, which is affordable at price 2 and income 6 in the file's own model (`affordable 2 6 3 0`). The README sentence "the general claim refuted by an explicit counterexample" was therefore licensed by nothing compiled. Repaired in place: `grank` extends the table to all of `ℕ × ℕ` with **no value changed on the original 21 grid points** (`extends_giffenRank`), and `giffen_optimum_price2`, `giffen_optimum_price3`, `two_unit_law_is_false` prove the two optima over the full budget sets. The older `Fin`-bounded declarations remain, because they are true and their ledger rows say what they check.
+
+**C12 — attribution precision 2026-12-03 (WAVE `deleg_804034e6` task-2): the p. 120 sentence is about market demand, not an individual's.** Its subject is demanders with low maximum buying prices who "begin to drop out" as price rises, under the one-unit restriction; each buyer holds one unit ("five horses will be sold to five buyers", p. 116). `one_unit_law_of_demand` is a per-buyer theorem and is therefore **stronger** than the sentence it was written to test: his market curve is the sum of individual schedules, an operation he prescribes at p. 124 ("they can be added to form a resultant demand curve"). Say "we prove more than he did, from less than he assumed" rather than "we formalized his claim".
+
 ---
 
 ## 4. Kiyotaki–Wright: what the model actually is (from the read copy; formulas OCR-suspect)
@@ -210,6 +220,95 @@ plus the 1871 German); Wieser *Natural Value* (two scans cross-checked); Hayek *
 
 ---
 
+## 4d. Three more Austrian primaries opened by me, 2026-12-03 (wave `deleg_e7bb823a` task-1 located them; I re-opened each passage myself)
+
+The wave's job was to check whether the sources support mathematical content our map had
+listed as "provable". In all three cases the passage is real and in the right place, and in all
+three cases **the biconditional we had pencilled in is not in the text**. The quotes below are
+mine, taken from the extracts, with the extract's line number and the printed page.
+
+### Hayek, *Prices and Production* (2nd ed. 1935), "A Reply to a Criticism" §II — printed p. 139
+
+`~/.hermes/cache/scratch/hayek/pp.txt` lines 4788–4796 (status: **PRIMARY OPENED**):
+
+> There is, therefore, at any moment, a maximum rate at which the rate of saving may fall off,
+> without interfering with the new processes already started. It is only when the decrease in
+> saving is faster than this rate, at which the need for capital for the purpose of completing
+> processes under way decreases, that the incomplete structure cannot be completed and some of
+> the investments made in the earlier stages have to be abandoned.
+
+What the sentence says, read carefully: "only when P that Q" makes P **necessary** for Q. So
+Hayek commits to *failure ⟹ the fall-off was faster than this rate*. He does not state the
+converse, and he does not state an iff. Our map row said "crisp iff-threshold over a finite
+completion schedule" — that was our inflation, not his sentence.
+
+The wave's exact-arithmetic finding (`verify_claim_a_buffer.py`, fractions throughout) is the
+interesting part: read "this rate" as the *instantaneous* rate at which the unfinished
+structure's own capital need is falling, and the converse fails with a buffer. Savings `S(0)=12`
+against a need `K = (10, 6, 2, 0)`; a fall-off of 5 per period is faster than every local decay
+rate of `K`, and yet `S(t) ≥ K(t)` at every live date, so nothing is interfered with. It also
+notes that `K` need not be falling at all — new starts raise it (`K(0)=10 → K(1)=15`) — so "the
+rate at which the need for capital decreases" is a per-instant quantity that can be negative,
+which is exactly why the instantaneous reading is the wrong one and why "at any moment" is
+doing more work in the sentence than a theorem can carry.
+
+**Status of the arithmetic: WAVE-derived, not yet re-run by me.** The quote is verified; the
+counterexample will be re-derived in Lean or in exact Python by me before anything is claimed
+about it.
+
+### Böhm-Bawerk, *Positive Theory of Capital* (Smart 1891; Stechert 1930 reprint), Book V ch. v — printed pp. 280–281
+
+`~/.hermes/cache/scratch/bohm/ptc.txt`; the page-280 running head is line 15356, and the
+sentences are at 15374–15376 and 15396–15397 (status: **PRIMARY OPENED**):
+
+> But such disproportionate prices for goods of different periods of remoteness could not long
+> hold. By a kind of time arbitrage they would very soon be brought into an equal ratio.
+
+and, after the numerical example (agio 5 against next year, 20 against two years, 40 against
+three; the speculator chain 1000 → 1050 of 1889 → 1102½ of 1890 against 1200 received, "a
+utility of about 100 units"):
+
+> till such time as the agio is brought directly into proportion with the length of the time.
+
+That last clause is the finding worth recording. Read literally it says **agio proportional to
+t**, which is simple interest — and simple interest is exactly what his own chained-vs-direct
+arbitrage argument rules out. Böhm-Bawerk states the mechanism that forces compounding and, in
+the same paragraph, words the answer as the structure the mechanism destroys. Our intended
+theorem (`no_chain_arb_iff_exponential`) is ours; the mechanism is his, and the citation should
+say "the mechanism is Böhm-Bawerk p. 280; the theorem is ours" and nothing stronger.
+
+### Mises, *Economic Calculation in the Socialist Commonwealth*, printed p. 28
+
+`~/.hermes/cache/scratch/mises-tmc/ECSC.txt` lines 1384–1396, between the page-27 and page-28
+footers at 1378 and 1415 (status: **PRIMARY OPENED**):
+
+> 2 units of a and 8 hours' labor are used in the production of P, and one unit of a and 9
+> hours' labor in the production of Q. In terms of labor P and Q are equivalent, but in value
+> terms P is more valuable than Q. The former is false, and only the latter corresponds to the
+> nature and purpose of calculation.
+
+Mises gives an **example**, not a theorem: a scarce non-labour factor plus a factor-mix
+difference ⟹ the labour metric misranks. The converse (if only labour binds, the metric ranks
+correctly) and any iff are ours.
+
+Two corrections to our own inventory, both found by exact arithmetic (`verify_claim_c.py`,
+`verify_claim_c2.py`, `verify_claim_c3.py`; **WAVE-derived, not yet re-run by me**):
+
+1. Our locator "pp. 28–29" over-counts by one in this printing; the example sits on p. 28.
+2. The phrasing we had pencilled in — the labour theory goes wrong when a non-labour factor is
+   the **binding constraint** — is wrong as stated. In Mises's own accounting, where a unit of
+   `a` costs one labour-hour plus a free gift from a scarce stratum, the labour-minimizing
+   program pins that stratum's multiplier at **zero**: binding, and rentless, precisely because
+   `v(P) = v(Q)` is his premise. What his example needs is **positive scarcity rent**, not
+   bindingness. Whether the words "binding constraint" ever appear near this passage is
+   unverified; what is verified is that the concept does the work only if it means rent.
+
+Locator note on the earlier rows: our map cited Böhm-Bawerk at "p. 283" for the summary of this
+passage. In the printing on this machine the passage is at pp. 280–281. The correction stands in
+this ledger rather than silently editing the earlier row.
+
+---
+
 ## 5. mathlib name audit (pinned `v4.36.0` snapshot; SELF greps, paths relative to `.lake/packages/mathlib/Mathlib/`)
 
 | Name | Path | Note |
@@ -241,3 +340,48 @@ Communication complexity in mathlib, greps run on the pinned tree with counts: `
 * **Nisan–Segal Proposition 1: no formalization found in Lean, Rocq/Coq, or Isabelle.** GitHub code searches for `"Nisan" "Segal" language:Lean`, `"Communication Requirements of Efficient Prices"`, `"efficient prices" language:Lean` returned zero; arXiv API searches returned nothing relevant; mathlib4 has zero hits for `auction`, `mechanism design`, `communication complexity`, `Walrasian`, `competitive equilibrium`.
 * **But the neighbourhood is crowded and moving fast.** `atlas-lean` (Meta) has the taxation principle, FWT, and a 630-line second-welfare-theorem file with supporting prices, 0 sorries, pushed the day this was checked; `matheconlib` has Rochet's theorem via cyclic monotonicity and Walrasian existence; Isabelle's AFP has had a formal First Welfare Theorem since 2017. Our claim must be exactly: **the message↔price characterization of a decentralized procedure (Prop 1), and its discrete counting corollary** — not "prices were formalized".
 * **Money: "first formalization of Kiyotaki–Wright" is false.** `geometrikz/econlib` has a 0-sorry Lean formalization of the KW-**1993** fiat search equilibrium (verified by reading its header and token-counting for 1989/τ/fundamental/speculative: all zero). What remains unowned is the **1989 emergence-and-selection model**: the eight acceptance profiles, fundamental vs speculative equilibria, the non-existence gap, and belief-driven multiplicity. Phrase it that way or not at all.
+
+---
+
+## 6b. Novelty position update, 2026-12-03 (wave `deleg_e7bb823a` task-1)
+
+Six libraries on disk (`libsurvey/`: `praxeology-lean` 61 files / 54,395 lines,
+`rafkom72-praxeology-lean` 1,749, `econlib-gh` 1,316 / 225,925, `EconCSLib` 220 / 62,705,
+`matheconlib` 394 / 70,264, plus `atlas-lean` reached through the GitHub API because the clone
+is ~3.4 GB), the AFP entry list, GitHub code search, and the arXiv API. Verdicts below are the
+wave's, read against theorem statements it quoted from source; the ones marked **(me)** I have
+since re-checked in the files myself.
+
+* **Bricks / ABCT threshold: UNCLAIMED.** `praxeology-lean` is the only library with
+  business-cycle-shaped content and it has **no interest-rate object over `ℝ` at all** — its
+  cycles are `ℕ`/`decide` scenarios **(me: `grep -rlE 'theorem.*[Rr]ate.*ℝ'` over all 61 files
+  returns zero)**. Its `abct_grounded_frame_cannot_host_two_borrowers` is a
+  `Fintype.card (Fin 2)` cardinality fact; `fiveProject_fiduciary_causal_cycle_master` is one
+  enumerated run with `malinvestment_proved` as a field. Nothing states a present-value ranking
+  over dated processes with a computed unique crossing. The delta to defend is the
+  *parametrised threshold*, not the phenomenon.
+* **Law of demand from an ordinal value scale: UNCLAIMED, both halves.** The only public Lean
+  object called `LawOfDemand` is `econlib-gh`'s **predicate on an arbitrary excess-demand
+  function** (`LawOfDemand z D := ∀ p p′ ∈ D, z p ≠ z p′ → cost (p′ − p) (z p′ − z p) < 0`),
+  with aggregation algebra on top and its own audit file showing the library's Marshallian
+  demand violates it on positive prices. `rafkom72-praxeology-lean`'s `DMU` is Mises's
+  rank-of-ends diminishing marginal utility — **(me: `grep -ciE 'price|demand'` on that
+  1,749-line file returns 0; `theorem DMU` is at line 930)**. DMU is upstream of our claim, not
+  the claim. The Giffen-shaped ordinal counterexample has no counterpart in any prover library
+  checked.
+* **Wieser imputation: PARTIALLY CLAIMED, and the labels are taken.** `atlas-lean` owns the
+  name "ProductExhaustion" for the **Euler/Wicksteed identity** under constant returns
+  (`dotProduct_eq_mul_of_competitive_payments`, differentiable `f`, `HasFDerivAt`), and its
+  `InputOutput/` modules own the Leontief quantity system (`isGrossOutput_iff`, Neumann-series
+  inverse, monotonicity). `praxeology-lean` owns the name
+  `ordinal_backward_value_imputation` for a single-agent ordinal marginal-unit fact. "Wieser"
+  and "imputation" searched across all six: the only hits are the programmer Eric Wieser in
+  `EconCSLib` headers and `IsImputation` (a cooperative-game payoff vector). **What is still
+  open is our object**: the literal 3×3 valuation system, exhaustion *given solvability* as
+  algebra on that system rather than analysis of a CRS function, and the
+  complementary-inputs overcounting witness. When we write it, the file must name those three
+  neighbours and say what it does not restate.
+* **Unverified corner: the Rocq side.** `coqecon.org` was unreachable from this host and the
+  GitHub org 404s, so CoqEcon is covered only indirectly (GitHub search, arXiv). Treat "no Rocq
+  formalization exists" as unestablished rather than as a finding.
+

@@ -1,0 +1,211 @@
+/-
+Copyright (c) 2026 Salt. All rights reserved.
+Released under Apache 2.0 as described in the file LICENSE.
+-/
+module
+
+public import Mathlib
+
+/-!
+# Hayek's fall-off test: when it works, and the buffer that breaks it
+
+Source statement, verbatim (Hayek, *Prices and Production*, 2nd ed. 1935, "A Reply to a
+Criticism" §II, printed p. 139; opened by me in
+`~/.hermes/cache/scratch/hayek/pp.txt` lines 4788–4796, acquisition in `docs/citations.md` §4d):
+
+> There is, therefore, at any moment, a maximum rate at which the rate of saving may fall off,
+> without interfering with the new processes already started. It is only when the decrease in
+> saving is faster than this rate, at which the need for capital for the purpose of completing
+> processes under way decreases, that the incomplete structure cannot be completed and some of
+> the investments made in the earlier stages have to be abandoned.
+
+## What our own documentation got wrong first
+
+Our `docs/austrian-map.md` promised this row was "a crisp iff-threshold over a finite completion
+schedule". It is not. "It is **only when** the decrease ... is faster than this rate ... that the
+incomplete structure cannot be completed" is an *only-when*: falling too fast is **necessary**
+for failure. Hayek states no converse and no threshold formula. The iff was our inflation, and
+this file records what actually holds instead.
+
+## What the arithmetic says
+
+Take one process winding down, with dated requirements `10, 6, 2` on its three live dates and
+nothing after, and a fund that starts at `S₀` and falls at a constant rate `d`, so `S₀ - d·t` at
+date `t`. Feasibility means the fund covers the requirement at every live date.
+
+- **At a tight budget his statistic is right.** With `S₀ = 10` the maximum sustainable fall-off is
+  `4`, and that is exactly the rate at which the pipeline's own need is currently falling
+  (`10 - 6`). Under tightness the instantaneous reading and the true maximum coincide.
+- **With a buffer it is wrong.** With `S₀ = 12` the maximum sustainable fall-off is `5`, which
+  *exceeds* the current decay rate of the need. So a fall-off of `5` — faster than the need is
+  falling, which on Hayek's instantaneous test should mean trouble — leaves every live date
+  covered: `12 ≥ 10`, `7 ≥ 6`, `2 ≥ 2`. His test would forecast failure where the pipeline
+  completes.
+- **Why.** The binding date is not the current one. With `S₀ ≤ 10` the next date binds and the
+  maximum is `S₀ - 6`; once `S₀ > 10` a *later* date binds and the maximum is `(S₀ - 2)/2`. The
+  switch happens exactly at the tight budget, which is why a one-period statistic happens to be
+  correct there and nowhere else.
+- **And the phrase itself is treacherous.** Add one process that *starts* at date 1 and the
+  aggregate need goes `10 → 11`: it rises. "The rate at which the need for capital decreases" is
+  then negative, so "saving falls faster than the need decreases" is satisfied by every positive
+  fall-off and discriminates nothing.
+
+## What is NOT claimed
+
+- **The level comparison is a definition here, not a theorem.** "The pipeline completes iff the
+  fund covers the requirement at every live date" is how `covers` is defined; the modelling
+  bridge from "the fund covers the requirement" to "the process is completed" is an assumption
+  of this file, and calling a definition an iff-result is exactly the move we have been removing
+  elsewhere.
+- **No post-completion dates are required to be funded.** This is a real modelling fork, so it
+  is named rather than buried: the process ends after date 2, and date 3 presents no requirement.
+  If instead the fund were required to stay nonnegative through date 3, the buffer example would
+  fail (`12 - 15 < 0`) and Hayek's test would be unambiguously right. The buffer's force depends
+  entirely on reading "interfering with the new processes already started" as being about the
+  pipeline's own live dates, which is what the sentence says.
+- **`S₀ - d·t` is a linear extrapolation of a fall-off, not a saving path**, and nothing here is
+  an agent, a price, a bank, or a belief. No interest rate appears. The claims are about a
+  schedule of dated requirements and a schedule of dated funds.
+- One winding-down process plus one starting process is the whole apparatus. Hayek's "structure"
+  of many overlapping stages is not modelled; this is the smallest object on which his stated
+  test can be evaluated and shown to be sensitive to the budget level.
+-/
+
+namespace Econ.Pipeline
+
+/-- The dated capital requirement of one process winding down: due `10` now, `6` next period,
+`2` the period after, and nothing thereafter because it is finished. -/
+def needA : ℕ → ℝ
+  | 0 => 10
+  | 1 => 6
+  | 2 => 2
+  | _ => 0
+
+/-- A second process, this one **starting** at date 1 with a requirement of `5`. -/
+def needB : ℕ → ℝ
+  | 1 => 5
+  | 2 => 2
+  | _ => 0
+
+/-- A fund that begins at `S₀` and falls off at a constant rate `d` per period. Used only to
+state what `covers` expands to; the feasibility predicate below spells the dates out, because a
+`fund` call with a numeral date buries which date binds and costs extra defeq fights. -/
+def fund (S₀ d : ℝ) (t : ℕ) : ℝ := S₀ - d * t
+
+/-- **Feasibility.** The fund covers the requirement at each of the three live dates: date `t`
+has `S₀ - d·t` available. Written as three named clauses rather than a binder because the dates
+are the object of study and a binder hides which one binds. -/
+def covers (S₀ d : ℝ) : Prop :=
+  needA 0 ≤ S₀ ∧ needA 1 ≤ S₀ - d ∧ needA 2 ≤ S₀ - 2 * d
+
+/-- **The maximum sustainable fall-off** at budget `S₀`: the largest constant rate at which the
+fund can fall and still cover the pipeline. It is the smaller of the two allowances the two
+later dates permit. -/
+noncomputable def dmax (S₀ : ℝ) : ℝ := min (S₀ - 6) ((S₀ - 2) / 2)
+
+/-! ## The buffer: a faster fall-off that starves nothing -/
+
+/-- **A fall-off faster than the need is falling, with nothing starved.** The need's own decay
+over the coming period is `10 - 6 = 4`; the fund falls at `5`. Hayek's instantaneous test says
+this is "faster than this rate", so it should interfere. It does not: every live date is
+covered. -/
+theorem falloff_faster_than_need_decay_covers :
+    needA 0 - needA 1 < (5 : ℝ) ∧ covers 12 5 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · show (10 : ℝ) - 6 < 5
+    norm_num
+  · show (10 : ℝ) ≤ 12
+    norm_num
+  · show (6 : ℝ) ≤ 12 - 5
+    norm_num
+  · show (2 : ℝ) ≤ 12 - 2 * 5
+    norm_num
+
+/-- The same fact read the other way: the sustainable rate with a buffer is **above** the
+instantaneous decay rate of the need, so exceeding that decay rate is not the injury. -/
+theorem buffered_sustainable_exceeds_instantaneous_decay :
+    needA 0 - needA 1 < dmax 12 := by
+  show (10 : ℝ) - 6 < min (12 - 6) ((12 - 2) / 2)
+  norm_num
+
+/-- **At a tight budget the two coincide.** With `S₀ = 10` the maximum sustainable fall-off is
+exactly the rate at which the need is currently falling. This is Hayek's claim, and it is true
+in this model — at the tight budget, and only there. -/
+theorem tight_sustainable_is_instantaneous_decay :
+    dmax 10 = needA 0 - needA 1 := by
+  show min (10 - 6) ((10 - 2) / 2) = (10 : ℝ) - 6
+  norm_num
+
+/-! ## Which date binds, and when the answer changes -/
+
+/-- The sustainable rate is attainable: at `dmax S₀` every live date is covered, provided the
+budget was enough for the first date at all. -/
+theorem feasible_at_sustainable (S₀ : ℝ) (hle : (10 : ℝ) ≤ S₀) : covers S₀ (dmax S₀) := by
+  have hle' : needA 0 ≤ S₀ := by show (10 : ℝ) ≤ S₀; exact hle
+  refine ⟨hle', ?_, ?_⟩
+  · show (6 : ℝ) ≤ S₀ - dmax S₀
+    have : dmax S₀ ≤ S₀ - 6 := min_le_left _ _
+    linarith
+  · show (2 : ℝ) ≤ S₀ - 2 * dmax S₀
+    have h : dmax S₀ ≤ (S₀ - 2) / 2 := min_le_right _ _
+    linarith
+
+/-- And nothing above it is attainable: exceeding the maximum uncovers one of the two later
+dates. Together the two results make `dmax` the maximum in the literal sense, so the "maximum
+rate" in Hayek's sentence is a defined object here rather than a promise. -/
+theorem not_feasible_above_sustainable (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀)
+    (hd : dmax S₀ < d) : ¬ covers S₀ d := by
+  rintro ⟨-, h1, h2⟩
+  rw [show needA 1 = (6 : ℝ) from rfl] at h1
+  rw [show needA 2 = (2 : ℝ) from rfl] at h2
+  have hcase : (S₀ - 6 : ℝ) < d ∨ ((S₀ - 2) / 2 : ℝ) < d := min_lt_iff.mp hd
+  cases hcase with
+  | inl h => linarith
+  | inr h => linarith
+
+/-- **The switch.** At the tight budget the *next* date binds; one unit of buffer and a *later*
+date binds. This is why a one-period statistic is correct at `S₀ = 10` and wrong at `S₀ = 12`:
+the constraint that decides the answer moves. -/
+theorem binding_date_switches_at_the_tight_budget :
+    dmax 10 = (10 : ℝ) - 6 ∧ dmax 12 = ((12 : ℝ) - 2) / 2 := by
+  refine ⟨?_, ?_⟩
+  · show min (10 - 6) ((10 - 2) / 2) = 10 - 6
+    norm_num
+  · show min (12 - 6) ((12 - 2) / 2) = (12 - 2) / 2
+    norm_num
+
+/-! ## And the phrase "the rate at which the need decreases" -/
+
+/-- With a process starting at date 1, aggregate need **rises**: `10 → 11`. -/
+theorem aggregate_need_rises_when_a_process_starts :
+    needA 0 + needB 0 = (10 : ℝ) ∧ needA 1 + needB 1 = 11 := by
+  refine ⟨?_, ?_⟩
+  · show (10 : ℝ) + 0 = 10
+    norm_num
+  · show (6 : ℝ) + 5 = 11
+    norm_num
+
+/-- So "the rate at which the need for capital decreases" is negative for this schedule, which is
+the sense in which Hayek's statistic is not a property of the structure at a moment but of a
+choice about which dates to look at. -/
+theorem need_decay_can_be_negative :
+    (needA 0 + needB 0) - (needA 1 + needB 1) < (0 : ℝ) := by
+  norm_num [needA, needB]
+
+/-- The modelling fact the live window rests on: the winding-down process presents no
+requirement after date 2. -/
+theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ) := rfl
+
+/-! ## Audit -/
+
+#print axioms falloff_faster_than_need_decay_covers
+#print axioms buffered_sustainable_exceeds_instantaneous_decay
+#print axioms tight_sustainable_is_instantaneous_decay
+#print axioms feasible_at_sustainable
+#print axioms not_feasible_above_sustainable
+#print axioms binding_date_switches_at_the_tight_budget
+#print axioms aggregate_need_rises_when_a_process_starts
+#print axioms need_decay_can_be_negative
+#print axioms nothing_is_due_after_completion
+
+end Econ.Pipeline

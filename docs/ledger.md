@@ -308,12 +308,24 @@ is strictly better.
 | `giffen_reversal_is_strict` | `propext` | The inequalities are strict against the best rival purchase in each of the other quantities, so this is a reversal, not a tie to be explained away |
 | `giffen_feasible` | no axioms | The two chosen purchases are affordable at the stated prices and income. Trivial on purpose: it is here so the counterexample cannot be dismissed as infeasible |
 | `giffen_cycle_leg_missing` | no axioms | **Why the two halves differ.** At the low price, "buy two" is affordable, so the price-2 choice constrains it; at the high price, "buy one as chosen at price 2" is not affordable (`1·3 + 4 = 7 > 6`), so the second leg of the one-unit cycle does not exist. The distinction is about affordability, not about utility |
+| `r0_6`, `r1_le`, `r1_3`, `r1_4`, `r2_le` (no axioms); `r0_lt`, `r0_gt`, `r1_gt`, `r2_gt` (`propext, Quot.sound`) | as noted | The nine row facts that spell out the counterexample table quantity by quantity (`grank q m` for the three relevant rows), each a `decide` check. Housekeeping; they exist so `grank_mono` and the optima below are read off a table the reader can audit line by line |
+| `extends_giffenRank` | **no axioms** | **The repair to C11.** `grank` (a function `ℕ → ℕ → ℕ`) agrees with the original finite `giffenRank` on all 21 grid points, so extending to the whole quadrant changed no value that was already on the books — checked by `decide` |
+| `grank_mono` | `propext, Quot.sound` | `grank` is money-monotone on **all of `ℕ × ℕ`**, not just the truncated grid, so it instantiates the model's `Pref` structure honestly |
+| `Pg` (instance data) | no axioms | The counterexample as a real `Pref` (rank `grank`, monotonicity `grank_mono`) — the object the two halves of the file finally share |
+| `giffen_optimum_price2` | `propext, Quot.sound` | Over the **full** budget set at price 2 (all quantities, including the 3-unit bundle a first version deleted), `(1,4)` is optimal |
+| `giffen_optimum_price3` | `propext, Quot.sound` | Over the full budget set at price 3, `(2,0)` is optimal |
+| `two_unit_law_is_false` | `propext, Quot.sound` | **The counterexample, in the file's own framework.** `Pg` chooses 1 unit at price 2 and 2 units at price 3, both over full budget sets — the refutation of the many-unit law *without* a value scale. This is what the README's "refuted" sentence is now licensed by; before C11 it was asserted by a `Fin`-bounded table that was never a `Pref` |
+| `ladder_never_rises` | `propext, Classical.choice, Quot.sound` | **Rothbard's premise, done right.** A buyer with a maximum buying price per unit (`bestBuy` against a ladder `V`) never demands more as price rises. No monotonicity of `V` is assumed — willingness to pay alone already forces it. This closes the gap the earlier draft wrongly said stayed open |
+| `this_buyer_has_no_ladder` | `propext, Classical.choice, Quot.sound` | **The hinge.** No ladder `V` represents `Pg` (`RepresentedBy Pg V → False`): at price 2 the chosen `(1,4)` beats the affordable `(2,2)` (second unit's maximum buying price < 2), at price 3 the chosen `(2,0)` beats the affordable `(1,3)` (same quantity > 3) — a ranking contradiction on the exact object the value-scale argument needs. Our counterexample is not one of Rothbard's buyers |
 
 **Modelling assumptions, stated where a referee will hit them.** Two dimensions only (the
 good, and a composite numeraire), so income and substitution effects are not separable and
 this is not a statement about the Slutsky equation. Quantities are integers over a finite
-range; `decide` discharges every finite check, which means `giffenRank` is a fact about an
-explicit table rather than a preference with a formula. `optimum` is *an* optimum, not a
+range for the original `giffenRank`, but `grank` extends that table to all of `ℕ × ℕ` with
+no value changed on the grid (`extends_giffenRank`) and is money-monotone there
+(`grank_mono`), so `Pg` is a genuine `Pref` and `two_unit_law_is_false` is proved over full
+budget sets, not a truncated grid; `decide` still discharges every check, so the counterexample
+remains an explicit table rather than a preference with a formula. `optimum` is *an* optimum, not a
 unique one, except where strictness is proved separately. Nothing in the file assumes
 continuity, differentiability, convexity, or diminishing marginal utility — that absence
 is the point of the file, not an oversight.
@@ -321,9 +333,13 @@ is the point of the file, not an oversight.
 **Attribution discipline.** The file proves a theorem *about* a claim Rothbard makes and
 a counterexample *to* the general version of that claim. It does not assert that
 demand curves usually slope up, that Giffen goods are common, or that Rothbard's economics
-is wrong. The claim is that the derivation from the action axiom alone has a hidden
-premise about the number of purchasable units, and that the premise he named — the law of
-marginal utility — is not the one that closes the gap.
+is wrong. The claim is that the one-unit case follows from
+the action axiom plus one behavioural axiom, and that the many-unit case does not follow from
+those alone. An earlier draft of this section said the premise Rothbard named was "not the one
+that closes the gap"; that is retracted (`docs/citations.md` §3, C8). Given a value scale — a
+maximum buying price per successive unit, which is what he actually assumes — the gap closes
+(`ladder_never_rises`), and our two-unit buyer is not a value-scale buyer (`this_buyer_has_no_ladder`).
+The surviving finding is weaker and true: his value-scale premise is load-bearing.
 
 ---
 
@@ -380,6 +396,41 @@ be a small dishonesty.
 | `dated_test_can_see_shape` | none | equal totals with `stageOK a s ↔ ¬ stageOK b s`. The contrast stated as a pair of theorems rather than as a comment |
 
 All five: `[propext, Classical.choice, Quot.sound]`.
+
+---
+
+# The pipeline declarations (`Econ/Pipeline.lean`)
+
+Hayek, *Prices and Production* (2nd ed. 1935), "A Reply to a Criticism" §II, printed p. 139,
+opened by me in `~/.hermes/cache/scratch/hayek/pp.txt` lines 4788–4796 (see
+`docs/citations.md` §4d for the verbatim quote and the fact that our earlier locator and our
+"iff" framing were both ours rather than his). One process winding down (`needA`: 10, 6, 2),
+one starting at date 1 (`needB`: 5, 2), a fund falling at a constant rate, feasibility defined
+as covering each live date.
+
+The result worth reading is the pair `tight_sustainable_is_instantaneous_decay` and
+`buffered_sustainable_exceeds_instantaneous_decay`: Hayek's one-period statistic reads the true
+maximum exactly at the tight budget and undershoots it once there is slack.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `falloff_faster_than_need_decay_covers` | none | the need falls at 4, the fund falls at 5, and every live date is still covered. Hayek's "faster than this rate" test flags this case and the pipeline completes anyway |
+| `buffered_sustainable_exceeds_instantaneous_decay` | none | with a buffer (`S₀ = 12`) the maximum sustainable fall-off is **above** the current decay rate of the need |
+| `tight_sustainable_is_instantaneous_decay` | none | at the tight budget (`S₀ = 10`) the maximum sustainable fall-off **equals** the current decay rate. Hayek's claim, true here and only here |
+| `feasible_at_sustainable` | `10 ≤ S₀` | the maximum is attainable: `covers S₀ (dmax S₀)` |
+| `not_feasible_above_sustainable` | `10 ≤ S₀`, `dmax S₀ < d` | nothing above it is attainable. With the row above this makes `dmax` a maximum in the literal sense instead of a definition with a suggestive name |
+| `binding_date_switches_at_the_tight_budget` | none | the tight budget is decided by the next date's bill, the buffered one by a later date's. The mechanism behind the two rows above |
+| `aggregate_need_rises_when_a_process_starts` | none | one process starting at date 1 and aggregate need goes 10 → 11 |
+| `need_decay_can_be_negative` | none | so "the rate at which the need for capital decreases" is negative, and "falling faster than it" is satisfied by every positive fall-off |
+| `nothing_is_due_after_completion` | none | `needA 3 = 0`: a fact about our own definition, labelled as one. The modelling fork in the file header (whether the fund must stay nonnegative after completion) turns on it |
+
+All nine: `[propext, Classical.choice, Quot.sound]`.
+
+**What is not in the file, stated so a referee finds it early.** The level comparison "the
+pipeline completes iff the fund covers every live date" is the *definition* of `covers`, not a
+theorem: the bridge from "covered" to "completed" is a modelling assumption. No interest rate,
+price, bank, or agent appears. One winding process plus one starting process is the entire
+structure; Hayek's overlapping stages are not modelled.
 
 ---
 

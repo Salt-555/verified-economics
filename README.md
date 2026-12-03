@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-Eighty-two theorems about how trade, prices, money and capital work, each one checked by
+One hundred and nine theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 82 -->
+<!-- theorem-count: 109 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -25,6 +25,7 @@ axioms each one rests on, for readers who want them.
   - [6. The demand curve has to slope down, until it is allowed to](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to)
   - [7. Many sound plans that fail only when added together](#7-many-sound-plans-that-fail-only-when-added-together)
   - [8. The same amount of money, spent in the wrong order](#8-the-same-amount-of-money-spent-in-the-wrong-order)
+  - [9. Hayek's fall-off test, and the buffer that breaks it](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -62,9 +63,10 @@ part of this repository, documented rather than hidden.
 | [3](#3-you-cannot-design-your-way-out-of-prices) | Any procedure that allocates efficiently is already speaking in prices | proved, **both directions** | `Econ/Prices.lean` (12) |
 | [4](#4-barter-contains-no-money) | A barter economy contains no medium of exchange | definitions and the counting part proved | `Econ/Medium.lean` (6) |
 | [5](#5-cheap-money-buys-a-house-that-cannot-be-finished) | Below a threshold interest rate, the best-looking plan is the one the economy's savings cannot finish | proved, with the threshold computed | `Econ/Structure.lean` (20) |
-| [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and the exact point where that stops being a theorem | one direction proved from almost nothing; the general claim refuted by an explicit counterexample | `Econ/Demand.lean` (7) |
+| [6](#6-the-demand-curve-has-to-slope-down-until-it-is-allowed-to) | A demand curve that must slope downward, and exactly what it takes to make it slope downward | the one-unit case proved from almost nothing; the many-unit case shown to need a value scale, which closes the gap — a claim we first got backwards and then corrected | `Econ/Demand.lean` (23) |
 | [7](#7-many-sound-plans-that-fail-only-when-added-together) | Plans can be jointly impossible while every one of them is individually sound — the part of the boom story that is arithmetic | proved, with witnesses | `Econ/Aggregate.lean` (6) |
 | [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved, with the counterexample that makes the distinction necessary | `Econ/Shape.lean` (5) |
+| [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (9) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -450,28 +452,35 @@ everything" is affordable. Both comparisons are always on the table, so a buyer 
 only when things are expensive has ranked three options in a circle. That is the whole
 proof.
 
-**If you can buy two things, it is false** — and the counterexample is fully written out,
-not hand-waved. Income 6; prices 2 and 3; a preference table in which every row strictly
-prefers more money left over, checked line by line by the machine. At price 2 the buyer
-takes one unit. At price 3 the same buyer takes two. Demand rose with price in a world
-where nothing about "more is better" was violated.
+**If a buyer may buy two things, the law is not a theorem of choice alone.** The counterexample
+is fully written out, not hand-waved: income 6, prices 2 and 3, a ranking in which every row
+strictly prefers more money left over, checked line by line by the machine. At price 2 the buyer
+takes one unit; at price 3 the same buyer takes two. Demand rose with price in a world where
+nothing about "more is better" was violated (`two_unit_law_is_false`, over the whole budget set —
+including a three-unit bundle a first version of this file had quietly left out).
 
-So where did the argument actually leak? Not where Rothbard said. The missing premise is
-not about marginal utility at all; it is about **how many units a buyer is allowed to
-purchase**. At the low price, "buy two" is affordable, so the choice at the low price
-constrains it. At the high price, "buy one the way you did at the low price" is no longer
-affordable, so the second leg of the circle simply isn't there. That is a fact about
-budget sets. It is not a truth about purposeful behaviour, which means the general law of
-demand carries a modelling assumption that the derivation never mentions.
+**But it is a theorem of choice plus the value scale, and the value scale is exactly what
+Rothbard assumed.** We had this backwards in an earlier draft, said the premise he reached for
+was not the one that closes the gap, and were wrong. Stated properly — a buyer with a maximum
+buying price for each successive unit, which is what "position on his value scale" means — such a
+buyer's demand cannot rise with price, and no diminishing-marginal-utility assumption is even
+needed to see it (`ladder_never_rises`). More sharply, our own Giffen buyer is **not** a
+value-scale buyer at all: no ladder reproduces it, because at price 2 it must rate the second unit
+below 2 and at price 3 above 3 (`this_buyer_has_no_ladder`). So the honest finding is not that
+Rothbard's premise fails. It is that his premise is **load-bearing** — remove it and the reversal
+appears — which is a weaker claim and a true one.
 
-This is the pattern we keep running into, and it is what a proof assistant is actually
-good for here: not checking whether famous economists were right, but locating the exact
-hinge on which a famous claim turns. Sometimes the hinge is in an unexpected place, and
-sometimes a claim turns out to need far less than its author thought — which is also true
-of the one-unit case.
+We also had the scope of his sentence wrong. The p. 120 line is about the **market** curve, with
+low-valuation buyers "dropping out", made under a one-unit restriction he states out loud two
+pages later. Our one-unit theorem is about a **single** buyer, which is stronger: his market
+curve is the sum of individual curves, the step he himself prescribes. At this stage we prove more
+than he did, from less than he assumed. And what he called a reinforcement turns out to be the
+whole weight of the many-unit case — which is the correction a proof assistant is good for: not
+refuting famous economists, but finding the exact hinge a claim turns on, even when the hinge was
+in the author's favour and our first draft mis-said it.
 
 <details>
-<summary><b>Exact statement and axioms (7 results)</b></summary>
+<summary><b>Exact statement and axioms (23 results)</b></summary>
 
 File: [`Econ/Demand.lean`](Econ/Demand.lean).
 
@@ -491,21 +500,42 @@ is the ordinal case, where only the order of ranks means anything, exactly as Mi
 Rothbard insisted. `money_mono` is the only behavioural assumption. The theorem is a
 `False` conclusion: the two choices cannot both be optimal.
 
-Axioms: `propext, Quot.sound` for the two theorems; **no axioms at all** for
-`giffen_monotone`, `giffen_feasible` and `giffen_cycle_leg_missing`, which are `decide`
-checks on a finite table. The `Pref` structure has no cardinal-utility field and no
-`StrictConvexOn` hypothesis, and the counterexample is a table rather than a formula, so
-it cannot be dismissed as an artifact of smoothness.
+The three declarations that carry the argument:
 
-The `giffen_cycle_leg_missing` declaration is the one to read if you want the diagnosis
-rather than the surprise: `2·2 + 2 ≤ 6` but `¬(1·3 + 4 ≤ 6)`. The unaffordability of that
-second bundle *is* the reason the one-unit proof does not generalize.
+```lean
+theorem two_unit_law_is_false :
+    optimum Pg 2 6 1 4 ∧ optimum Pg 3 6 2 0 ∧ 2 < 3 ∧ 1 < 2
+
+theorem ladder_never_rises (V : ℕ → ℤ) {p p' : ℤ} (hpp : p < p') {q q' : ℕ}
+    (hq : bestBuy V p q) (hq' : bestBuy V p' q') : q' ≤ q
+
+theorem this_buyer_has_no_ladder (V : ℕ → ℤ) (hV : RepresentedBy Pg V) : False
+```
+
+`two_unit_law_is_false` is the counterexample checked over the full budget set (all
+quantities, not a truncated grid). `ladder_never_rises` is the many-unit law *with* the
+value scale: a buyer with a maximum buying price per unit never demands more as price
+rises, and no monotonicity of the ladder is assumed. `this_buyer_has_no_ladder` closes it —
+our Giffen buyer is not representable by any such ladder, so it is a counterexample to the
+law *without* the value scale, not to Rothbard's argument, which assumes one.
+
+Axiom accounting, all 23 declarations, read from the compiler and not from memory.
+`propext, Quot.sound`: the two one-unit theorems, `two_unit_law_is_false`,
+`giffen_optimum_price2`, `giffen_optimum_price3`, `grank_mono`, and four of the nine
+row lemmas. `propext, Classical.choice, Quot.sound`: `ladder_never_rises` and
+`this_buyer_has_no_ladder` (the choice is `by_contra`, as both are negative statements).
+`propext`: `giffen_demand_rises`, `giffen_reversal_is_strict`. **No axioms at all**:
+`giffen_monotone`, `giffen_feasible`, `giffen_cycle_leg_missing`, `extends_giffenRank`,
+and five of the nine row lemmas. The `Pref` structure has no
+cardinal-utility field and no `StrictConvexOn` hypothesis, so nothing here can be
+dismissed as an artifact of smoothness.
 
 Two honest limits. There are only two dimensions — the good and a composite numeraire —
 so income and substitution effects are not separable and nothing here is a statement about
-the Slutsky equation. And a Giffen case is what the counterexample is: we are not claiming
-demand curves usually slope up, only that the derivation from the action axiom alone has
-an unstated premise.
+the Slutsky equation. "Giffen" is used here only in the weak sense of an upward-sloping
+quantity-price pair; inferiority in the numeraire is an income-effect claim and no
+declaration here examines behaviour across incomes. We are not claiming demand curves
+usually slope up.
 </details>
 
 ## 7. Many sound plans that fail only when added together
@@ -652,6 +682,107 @@ needs the restriction, and a hypothesis that is never used is its own small dish
 Axiom set of all five: `propext, Classical.choice, Quot.sound`.
 </details>
 
+## 9. Hayek's fall-off test, and the buffer that breaks it
+
+Hayek's picture of a boom is a construction site. The economy has started a long structure, and
+each period it must keep paying to finish what is already under way. If saving falls too fast,
+the structure cannot be completed and some of the early stages are abandoned. He even names a
+threshold, in the 1935 text: "a maximum rate at which the rate of saving may fall off", with the
+trouble arriving "only when the decrease in saving is faster than this rate".
+
+We went to read that sentence rather than argue about it. It is there, and it is careful:
+"only when" makes a fast fall-off a **necessary** condition for failure, not a formula. Our own
+notes had promised more than Hayek wrote — we had pencilled in "crisp iff-threshold over a
+finite completion schedule", which was our inflation, not his claim. So we built the smallest
+pipeline that can run his test at all: one process winding down, with bills of 10, 6 and 2 falling
+due over three periods, and a fund that starts at some level and falls by the same amount each
+period.
+
+The answer is a split verdict, and it is the most interesting thing in this file.
+
+- **With no buffer, Hayek's statistic is exactly right.** If the fund just barely covers the
+  first bill, the maximum sustainable fall-off is 4 per period — precisely the rate at which the
+  pipeline's own need is falling right now, from 10 to 6. His one-period test reads the true
+  maximum off the current moment.
+- **Give the economy slack and the same test misfires.** Start the fund at 12 instead of 10 and
+  the maximum sustainable fall-off rises to 5, which is *above* the rate at which the need is
+  falling. So a fall-off of 5 — flagged by his test as "faster than this rate" — finishes the
+  whole structure: 12 covers 10, 7 covers 6, 2 covers 2. The test predicts a collapse that does
+  not happen.
+- **Why it flips.** The bill that decides the answer moves. At a tight budget it is next
+  period's; once there is slack it is a later one. A statistic read off the current moment cannot
+  see the change, and the switch happens exactly at the tight budget.
+- **And sometimes the phrase has no content.** Add one process *starting* at period 1 and the
+  pipeline's total need goes from 10 to 11 — it rises. "The rate at which the need for capital
+  decreases" is then negative, so every positive fall-off counts as "faster" than it and the test
+  discriminates nothing.
+
+Two limits stated where they belong. That "the pipeline completes if the fund covers every bill
+when it falls due" is *how feasibility is defined here*, not a result — the step from "the bill
+is covered" to "the process is completed" is a modelling assumption, and dressing a definition in
+an iff is the move we keep having to cut out of our own work. And the buffer result depends on a
+choice we are naming rather than hiding: after the structure is finished there is nothing left to
+fund. If instead the fund were required to stay nonnegative forever, the buffer example would
+fail and Hayek's test would come out unambiguously right. Whether slack buys you time depends on
+whether "interfering with the processes already started" is about those processes, which is what
+the sentence says.
+
+<details>
+<summary><b>Exact statement and axioms (9 results)</b></summary>
+
+File: [`Econ/Pipeline.lean`](Econ/Pipeline.lean).
+
+```lean
+def needA : ℕ → ℝ
+  | 0 => 10
+  | 1 => 6
+  | 2 => 2
+  | _ => 0                                  -- one process winding down
+
+def needB : ℕ → ℝ
+  | 1 => 5
+  | 2 => 2
+  | _ => 0                                  -- one process STARTING at date 1
+
+def covers (S₀ d : ℝ) : Prop :=
+  needA 0 ≤ S₀ ∧ needA 1 ≤ S₀ - d ∧ needA 2 ≤ S₀ - 2 * d
+
+noncomputable def dmax (S₀ : ℝ) : ℝ := min (S₀ - 6) ((S₀ - 2) / 2)
+
+theorem falloff_faster_than_need_decay_covers :
+    needA 0 - needA 1 < (5 : ℝ) ∧ covers 12 5
+
+theorem buffered_sustainable_exceeds_instantaneous_decay :
+    needA 0 - needA 1 < dmax 12
+
+theorem tight_sustainable_is_instantaneous_decay :
+    dmax 10 = needA 0 - needA 1
+
+theorem feasible_at_sustainable (S₀ : ℝ) (hle : (10 : ℝ) ≤ S₀) : covers S₀ (dmax S₀)
+
+theorem not_feasible_above_sustainable (S₀ d : ℝ) (hle : (10 : ℝ) ≤ S₀)
+    (hd : dmax S₀ < d) : ¬ covers S₀ d
+
+theorem binding_date_switches_at_the_tight_budget :
+    dmax 10 = (10 : ℝ) - 6 ∧ dmax 12 = ((12 : ℝ) - 2) / 2
+
+theorem aggregate_need_rises_when_a_process_starts :
+    needA 0 + needB 0 = (10 : ℝ) ∧ needA 1 + needB 1 = 11
+
+theorem need_decay_can_be_negative :
+    (needA 0 + needB 0) - (needA 1 + needB 1) < (0 : ℝ)
+
+theorem nothing_is_due_after_completion : needA 3 = (0 : ℝ)
+```
+
+The middle two results are what make `dmax` a maximum rather than a guess: the sustainable rate
+is attainable, and everything above it uncovers a date. `nothing_is_due_after_completion` is a
+fact about our own definition, kept because the modelling fork above turns on it. No interest
+rate, no price, no bank and no agent appears anywhere in the file.
+
+Axiom set of all nine: `propext, Classical.choice, Quot.sound`.
+</details>
+
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
@@ -679,8 +810,13 @@ the popular version of a position, on either side, does not survive contact with
   The theorem people keep reaching for to support Hayek does not speak to his sentence.
   Nothing here refutes Hayek; it just declines to launder him through a result he did not
   have.
-- **Rothbard's law of demand is a theorem for one unit and false for two** (result 6
-  above), and the premise he recruited to plug the gap is not the premise that closes it.
+- **Rothbard's law of demand is a theorem for one unit, and for many units it needs his
+  value scale** (result 6 above). We first wrote that the premise he reached for was not the
+  one that closes the gap; that was wrong, and it is corrected in `docs/citations.md` §3 (C8).
+  Stated properly — a maximum buying price per unit — his premise *does* close the gap
+  (`ladder_never_rises`), and our own counterexample is not a value-scale buyer at all
+  (`this_buyer_has_no_ladder`). What the file actually shows is that his premise is
+  load-bearing, not that it fails.
 - **The commodity-versus-fiat question has no formal stability theorem on either side**,
   and the pieces that do exist lean against the commodity standard: multiplicity afflicts
   any medium, and a fiat medium with no storage cost can out-compete a commodity one.
@@ -887,6 +1023,7 @@ invisible is not verifying anything.
 | `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space, what a medium is, barter's failure |
 | `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
 | `Econ/Demand.lean` | the law of demand: proved for one unit from almost nothing, false for two units with an explicit table |
+| `Econ/Pipeline.lean` | Hayek's maximum fall-off rate: when a one-period test for "saving is falling too fast" reads the true threshold, and the budget slack that makes it misfire |
 | `Econ/Shape.lean` | malinvestment is not overinvestment: equal total outlays, one completable plan and one not, plus the proof that a total-only feasibility test cannot tell them apart |
 | `Econ/Aggregate.lean` | the arithmetic behind "the impossibility is in the sum": jointly impossible plans, each individually sound, plus the rule that would prevent it and what that rule costs |
 | `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |

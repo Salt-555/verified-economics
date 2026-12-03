@@ -36,27 +36,48 @@ geometric: at the low price, "buy one and keep the change" is affordable, and at
 price, "buy nothing and keep everything" is affordable. Both comparisons are available in
 every case, so a reversal is a three-link cycle.
 
-**Two units: the law fails, and the premise he called on does not prevent it.**
-`giffenRank` is a fully specified preference over a finite budget set that is *strictly
-monotone in money left over* — the one behavioural axiom the file assumes — and whose
-demand is one unit at price 2 and two units at price 3. So the step from one unit to
-several is not a technicality; it is exactly where the downward slope stops being a
-theorem of choice. Note what this says about the p. 124–125 passage: Rothbard recruited
-the *law of marginal utility* to plug that gap. The gap is real, and that is not the
-premise which closes it. Nothing ordinal closes it, because the counterexample is ordinal
-by construction — its ranking is complete and transitive because it is a ranking.
+**Two units: the law fails without his premise.** `Pg` is a genuine agent of this file's model —
+a `Pref`, strictly monotone in money left over on every row, `two_unit_law_is_false` — whose
+chosen quantity is 1 at price 2 and 2 at price 3. The step from one unit to several is exactly
+where the downward slope stops being a theorem of choice alone.
 
-Both halves matter for the praxeological programme. The one-unit result is the good news:
-a genuine theorem that needs far less than the school claims. The two-unit result is the
-bad news, and it is not a refutation of Rothbard's economics but of his method claim: a
-proposition he derived from the action axiom alone carries a hidden premise about how many
-units a buyer may purchase, which is a modelling choice, not a truth about purposeful
-behavior.
+**With his premise it does not fail, and the proof needs nothing marginal.** Rothbard's many-unit
+case is not monotonicity plus optimality. It is a buyer whose purchase is "determined by the
+position of the sale good and the purchase good on his value scale" (printed p. 131), which gives
+"lower maximum buying prices for each successive horse bought" (p. 124). Stated as `bestBuy`
+against a ladder `V` of maximum buying prices, such a buyer's demand cannot rise with price — and
+no monotonicity of `V` is assumed or used (`ladder_never_rises`). A *descending* ladder would be
+an unnecessary extra: willingness to pay, by itself, already does the work.
 
-The counterexample is a Giffen case in the standard sense — strongly inferior in the
-numeraire. Nothing here claims Giffen goods are common, or that demand usually slopes up.
-The claim is narrower and is the one that matters for a proof assistant: it identifies
-which premise is load-bearing, and it shows the premise Rothbard named is not it.
+**And our counterexample is not one of his buyers.** No ladder represents `Pg`
+(`this_buyer_has_no_ladder`). At price 2 the chosen bundle `(1,4)` beats the affordable `(2,2)`,
+forcing the second unit's maximum buying price below 2; at price 3 the chosen bundle `(2,0)`
+beats the affordable `(1,3)`, forcing the same quantity above 3. The agent contradicts itself on
+the exact object his argument is built from. So this file establishes that Rothbard's value-scale
+premise is **load-bearing**, which is a different finding from the one this header used to
+announce: not that it fails.
+
+**Three sentences an adversarial reading removed** (`deleg_804034e6`), deleted rather than
+softened because each was false as written: that the premise Rothbard named "does not close the
+gap" (it closes it — `ladder_never_rises` is the proof); that "nothing ordinal closes it" (a
+reservation ladder *is* an ordinal condition, and it closes it immediately); and that the
+one-unit restriction was a "hidden premise" (he announces it at printed p. 122: "Up to this point
+we have assumed, for the sake of simplicity and clarity, that each demander, as well as each
+supplier, was limited to one unit of the good"). What he leaves unstated is only how much weight
+he is placing on it, and his word for that weight is "reinforce".
+
+**One attribution correction from the same reading.** The p. 120 sentence is about the **market**
+demand curve — demanders with low maximum buying prices "will begin to drop out" — asserted under
+the one-unit restriction. `one_unit_law_of_demand` is a per-buyer statement and is therefore
+stronger: his market claim follows from ours by summing individual schedules, the operation he
+himself prescribes at p. 124 ("they can be added to form a resultant demand curve"). At this
+stage we prove more than he did, from less than he assumed.
+
+The counterexample exhibits a quantity that rises with price. Calling it "Giffen" in the full
+textbook sense would need an income-effect claim — inferiority in the numeraire — and no
+declaration here examines behaviour across incomes, so the word is used in this file only in the
+weak sense of an upward-sloping quantity-price pair. Nothing here claims Giffen goods are common,
+or that demand usually slopes up.
 -/
 
 namespace Demand
@@ -201,6 +222,216 @@ while at price 3 the bundle "buy one, as chosen at price 2" is *not* affordable
 anything about utility, is the difference between the two results in this file. -/
 theorem giffen_cycle_leg_missing : 2 * 2 + 2 ≤ 6 ∧ ¬(1 * 3 + 4 ≤ 6) := by decide
 
+/-! ### The counterexample inside the file's own framework
+
+An adversarial reading (`deleg_804034e6`, task-1 leaf) found that the section above does not
+touch `optimum` at all: `giffenRank` lives on `Fin 3 × Fin 7`, while `Pref.rank` lives on
+`ℕ → ℕ → ℕ` and `optimum` quantifies over all of `ℕ × ℕ`. So no `Pref` instance and no
+optimality fact appears in the refutation, and `Fin 3` silently deletes the bundle `q = 3`,
+which is affordable at price 2 and income 6 in this file's own model. The definitions below
+extend the table to all of `ℕ × ℕ` **without altering a single value on the original grid**,
+and then prove the two optima over the full budget sets. This is the repair, not a new
+example. -/
+
+/-- Row functions of the original table, continued strictly increasingly past `m = 6`, which
+the `Fin 7` type never exposes. -/
+def r0 : ℕ → ℕ := fun m => if m = 6 then 30 else if m < 6 then m else m + 24
+
+/-- Row 1 of the table, continued. -/
+def r1 : ℕ → ℕ :=
+  fun m => if m ≤ 2 then m else if m = 3 then 10 else if m = 4 then 50 else 51 + (m - 4)
+
+/-- Row 2 of the table, continued. -/
+def r2 : ℕ → ℕ := fun m => if m ≤ 1 then 40 + m else 45 + (m - 2)
+
+/-- The original table extended to all of `ℕ × ℕ`: the file's rows for `q ≤ 2`, and the
+identity for `q ≥ 3`, which is the lowest monotone choice available. -/
+def grank (q m : ℕ) : ℕ :=
+  if q = 0 then r0 m else if q = 1 then r1 m else if q = 2 then r2 m else m
+
+theorem r0_lt (m) (h : m < 6) : r0 m = m := by
+  unfold r0; rw [if_neg (show ¬ (m = 6) by omega), if_pos h]
+
+theorem r0_6 : r0 6 = 30 := rfl
+
+theorem r0_gt (m) (h : 6 < m) : r0 m = m + 24 := by
+  unfold r0
+  rw [if_neg (show ¬ (m = 6) by omega), if_neg (show ¬ (m < 6) by omega)]
+
+theorem r1_le (m) (h : m ≤ 2) : r1 m = m := by unfold r1; rw [if_pos h]
+
+theorem r1_3 : r1 3 = 10 := rfl
+
+theorem r1_4 : r1 4 = 50 := rfl
+
+theorem r1_gt (m) (h : 4 < m) : r1 m = 51 + (m - 4) := by
+  unfold r1
+  rw [if_neg (show ¬ (m ≤ 2) by omega), if_neg (show ¬ (m = 3) by omega),
+      if_neg (show ¬ (m = 4) by omega)]
+
+theorem r2_le (m) (h : m ≤ 1) : r2 m = 40 + m := by unfold r2; rw [if_pos h]
+
+theorem r2_gt (m) (h : 1 < m) : r2 m = 45 + (m - 2) := by
+  unfold r2; rw [if_neg (show ¬ (m ≤ 1) by omega)]
+
+/-- The extension agrees with the original table at every one of its 21 points. Nothing in
+the repair changes a committed value. -/
+theorem extends_giffenRank :
+    ∀ q : Fin 3, ∀ m : Fin 7, grank q.val m.val = giffenRank q m := by decide
+
+/-- Behavioural axiom on every row, for all of `ℕ` and not just the seven columns the
+original table could see. -/
+theorem grank_mono : ∀ q m m', m < m' → grank q m < grank q m' := by
+  intro q m m' h
+  rcases q with _|_|_|q
+  · show r0 m < r0 m'
+    rcases (by omega : m < 6 ∨ m = 6 ∨ 6 < m) with h1|h1|h1
+    · rw [r0_lt m h1]
+      rcases (by omega : m' < 6 ∨ m' = 6 ∨ 6 < m') with h2|h2|h2
+      · rw [r0_lt m' h2]; omega
+      · rw [h2, r0_6]; omega
+      · rw [r0_gt m' h2]; omega
+    · rw [h1, r0_6]
+      rcases (by omega : m' = 6 ∨ 6 < m') with h2|h2
+      · rw [h2, r0_6]; omega
+      · rw [r0_gt m' h2]; omega
+    · rw [r0_gt m h1]
+      have h2 : 6 < m' := by omega
+      rw [r0_gt m' h2]; omega
+  · show r1 m < r1 m'
+    rcases (by omega : m ≤ 2 ∨ m = 3 ∨ m = 4 ∨ 4 < m) with h1|h1|h1|h1
+    · rw [r1_le m h1]
+      rcases (by omega : m' ≤ 2 ∨ m' = 3 ∨ m' = 4 ∨ 4 < m') with h2|h2|h2|h2
+      · rw [r1_le m' h2]; omega
+      · rw [h2, r1_3]; omega
+      · rw [h2, r1_4]; omega
+      · rw [r1_gt m' h2]; omega
+    · rw [h1, r1_3]
+      rcases (by omega : m' = 3 ∨ m' = 4 ∨ 4 < m') with h2|h2|h2
+      · rw [h2, r1_3]; omega
+      · rw [h2, r1_4]; omega
+      · rw [r1_gt m' h2]; omega
+    · rw [h1, r1_4]
+      rcases (by omega : m' = 4 ∨ 4 < m') with h2|h2
+      · rw [h2, r1_4]; omega
+      · rw [r1_gt m' h2]; omega
+    · rw [r1_gt m h1]
+      have h2 : 4 < m' := by omega
+      rw [r1_gt m' h2]; omega
+  · show r2 m < r2 m'
+    rcases (by omega : m ≤ 1 ∨ 1 < m) with h1|h1
+    · rw [r2_le m h1]
+      rcases (by omega : m' ≤ 1 ∨ 1 < m') with h2|h2
+      · rw [r2_le m' h2]; omega
+      · rw [r2_gt m' h2]; omega
+    · rw [r2_gt m h1]
+      have h2 : 1 < m' := by omega
+      rw [r2_gt m' h2]; omega
+  · exact h
+
+/-- The counterexample as a genuine agent of this file's model. -/
+def Pg : Pref := ⟨grank, grank_mono⟩
+
+/-- At price 2 and income 6, `(1, 4)` is optimal over the **whole** budget set, including
+the three-unit bundle the earlier `Fin 3` presentation deleted. -/
+theorem giffen_optimum_price2 : optimum Pg 2 6 1 4 := by
+  refine ⟨?_, ?_⟩
+  · unfold affordable; omega
+  · intro q m h
+    unfold affordable at h
+    have hq : q ≤ 3 := by omega
+    have hm : m ≤ 6 := by omega
+    interval_cases q <;> interval_cases m <;>
+      first | decide | (exfalso; omega)
+
+/-- At price 3 and income 6, `(2, 0)` is optimal over the whole budget set. -/
+theorem giffen_optimum_price3 : optimum Pg 3 6 2 0 := by
+  refine ⟨?_, ?_⟩
+  · unfold affordable; omega
+  · intro q m h
+    unfold affordable at h
+    have hq : q ≤ 2 := by omega
+    have hm : m ≤ 6 := by omega
+    interval_cases q <;> interval_cases m <;>
+      first | decide | (exfalso; omega)
+
+/-- **The two-unit analogue of the law of demand is false inside this file's own framework.**
+A `Pref` whose chosen quantity is 1 at price 2 and 2 at price 3, with the behavioural axiom
+holding on every row. This is the statement the earlier table-only declarations were standing
+in for. -/
+theorem two_unit_law_is_false :
+    optimum Pg 2 6 1 4 ∧ optimum Pg 3 6 2 0 ∧ 2 < 3 ∧ 1 < 2 :=
+  ⟨giffen_optimum_price2, giffen_optimum_price3, by decide, by decide⟩
+
+/-! ### Rothbard's premise, stated properly, and what it buys him
+
+An adversarial source reading (`deleg_804034e6`, task-2 leaf, quoting `mes_ch2.txt` at printed
+pp. 124 and 131) established that the counterexample above is **not** an instance of what
+Rothbard assumed. His many-unit case is not "monotonicity plus optimality"; it is a buyer whose
+purchase is "determined by the position of the sale good and the purchase good on his value
+scale", which yields "lower maximum buying prices for each successive horse bought". This
+section states that premise and proves that it closes the gap — which means our counterexample
+refutes a weakened reconstruction, not him. -/
+
+/-- A value-scale buyer's objective: the value of the units bought minus their cost. No
+monotonicity of `V` is required, and none is used below. -/
+def surplus (V : ℕ → ℤ) (p : ℤ) (q : ℕ) : ℤ := (Finset.range q).sum V - (q : ℤ) * p
+
+/-- What such a buyer buys at price `p`: a quantity maximizing `surplus`. Income is
+deliberately absent, and the omission is stated rather than hidden: this is the
+willingness-to-pay reading that matches "maximum buying price", and it is weaker than a
+budget-constrained demand claim. -/
+def bestBuy (V : ℕ → ℤ) (p : ℤ) (q : ℕ) : Prop :=
+  ∀ q' : ℕ, surplus V p q' ≤ surplus V p q
+
+/-- **A value-scale buyer's demand cannot rise with price, and no diminishing marginal
+utility is needed to see it.** Any ladder `V` will do. The proof is the two revealed
+preferences: buying `q` when cheap says the extra units are not worth their low cost, and
+buying more when dear says they are worth their high cost. -/
+theorem ladder_never_rises (V : ℕ → ℤ) {p p' : ℤ} (hpp : p < p') {q q' : ℕ}
+    (hq : bestBuy V p q) (hq' : bestBuy V p' q') : q' ≤ q := by
+  by_contra hnot
+  have hlt : q < q' := Nat.lt_of_not_ge hnot
+  have hle : q ≤ q' := Nat.le_of_lt hlt
+  have hn : (0 : ℤ) < ((q' - q : ℕ) : ℤ) := by exact_mod_cast Nat.sub_pos_of_lt hlt
+  have key (x y : ℕ) (hxy : x ≤ y) (c : ℤ) :
+      surplus V c y - surplus V c x = (Finset.Ico x y).sum V - ((y - x : ℕ) : ℤ) * c := by
+    unfold surplus
+    rw [← Finset.sum_range_add_sum_Ico _ hxy, Nat.cast_sub hxy]
+    ring
+  have hED : (surplus V p' q' - surplus V p' q) - (surplus V p q' - surplus V p q)
+      = ((q' - q : ℕ) : ℤ) * p - ((q' - q : ℕ) : ℤ) * p' := by
+    rw [key q q' hle p', key q q' hle p]
+    ring
+  have hneg : ((q' - q : ℕ) : ℤ) * p - ((q' - q : ℕ) : ℤ) * p' < 0 := by
+    have hmul := mul_lt_mul_of_pos_left hpp hn
+    linarith
+  have hA : surplus V p q' - surplus V p q ≤ 0 := sub_nonpos.mpr (hq q')
+  have hB : 0 ≤ surplus V p' q' - surplus V p' q := sub_nonneg.mpr (hq' q)
+  linarith
+
+/-- A ladder **represents** a preference when one bundle is ranked below another exactly when
+its units-value plus money left over is smaller. This is "determined by the position of the
+sale good and the purchase good on his value scale" made explicit. -/
+def RepresentedBy (P : Pref) (V : ℕ → ℤ) : Prop :=
+  ∀ q m q' m', P.rank q m < P.rank q' m' ↔
+    (Finset.range q).sum V + (m : ℤ) < (Finset.range q').sum V + (m' : ℤ)
+
+/-- **Our counterexample is not a value-scale buyer, for any ladder.** At price 2 the chosen
+bundle beats `(2,2)`, which forces the second unit's maximum buying price below 2; at price 3
+the chosen bundle beats `(1,3)`, which forces it above 3. So Rothbard's premise excludes this
+agent outright. What the file establishes is that his premise is **load-bearing** — drop it
+and the reversal is realizable — not that it fails. -/
+theorem this_buyer_has_no_ladder (V : ℕ → ℤ) (hV : RepresentedBy Pg V) : False := by
+  have hA : Pg.rank 2 2 < Pg.rank 1 4 := by decide
+  have hB : Pg.rank 1 3 < Pg.rank 2 0 := by decide
+  rw [RepresentedBy] at hV
+  have h1 := (hV 2 2 1 4).mp hA
+  have h2 := (hV 1 3 2 0).mp hB
+  -- (range 2).sum V and (range 1).sum V are shared atoms A, B: h1 forces A - B < 2, h2
+  -- forces A - B > 3.
+  omega
+
 end Demand
 
 #print axioms Demand.one_unit_law_of_demand
@@ -210,3 +441,19 @@ end Demand
 #print axioms Demand.giffen_reversal_is_strict
 #print axioms Demand.giffen_feasible
 #print axioms Demand.giffen_cycle_leg_missing
+#print axioms Demand.two_unit_law_is_false
+#print axioms Demand.giffen_optimum_price2
+#print axioms Demand.giffen_optimum_price3
+#print axioms Demand.grank_mono
+#print axioms Demand.extends_giffenRank
+#print axioms Demand.ladder_never_rises
+#print axioms Demand.this_buyer_has_no_ladder
+#print axioms Demand.r0_lt
+#print axioms Demand.r0_6
+#print axioms Demand.r0_gt
+#print axioms Demand.r1_le
+#print axioms Demand.r1_3
+#print axioms Demand.r1_4
+#print axioms Demand.r1_gt
+#print axioms Demand.r2_le
+#print axioms Demand.r2_gt

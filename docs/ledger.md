@@ -190,6 +190,39 @@ Two corrections to the 2026-12-02 row for the old `Prices.prop1OnlyIf`:
 
 ---
 
+# Kiyotaki–Wright declarations (`Econ/Medium.lean`)
+
+Source: Kiyotaki & Wright (1989), "On Money as a Medium of Exchange", *JPE*
+97(4):927–954, DOI 10.1086/261634 — read from a third-party copy of the JSTOR
+pages; formulas ⚠-flagged in `docs/citations.md` §4 are quarantined as explicit
+hypotheses in later parts and none of them appears here. Indexes `0,1,2` stand
+for the paper's `1,2,3`. Part 1 only: environment, `τ`, the trade rule, the
+medium-of-exchange definition, and the two facts that need no value functions.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `Medium.models_are_distinct_and_nobody_is_self_sufficient` | none beyond `[propext, Quot.sound]`; proved by `decide` | Model A (`i* = i+1`) and Model B (`i* = i−1`) really are different economies, and in neither does anybody produce what he consumes — the combinatorial reason trade is needed at all |
+| `Medium.trades_symmetric` | **no axioms at all** | their trade rule `τᵢ(j,k)·τ_h(k,j) = 1` is the same event from either side of a pairwise meeting. Constructive: no Choice, no Quotient soundness |
+| `Medium.card_holdable` | `fin_cases` over `Fin 3` + `decide`; axioms `[propext, Classical.choice, Quot.sound]` | each type faces exactly two holdable goods: everything but the one he consumes |
+| `Medium.eight_ways` | `decide`; same axiom set | **their enumeration, computed.** "there are exactly eight ways to choose `max(V₁₂,V₁₃)`, `max(V₂₁,V₂₃)`, and `max(V₃₁,V₃₂)`" — the object is `(i : Fin 3) →` a choice from a 2-element set, so the case analysis they cap at eight has exactly eight cases |
+| `Medium.barter_is_not_a_medium` | **no axioms at all** | a regime in which each type accepts only his own consumption good contains no medium of exchange. Purely from their definition; no payoffs, no meeting probabilities |
+| `Medium.modelAFundamental_has_a_medium` | `decide` | the Model A fundamental pattern (type II accepts good 1 while consuming good 2) does contain a medium, and it is the good they name. A witness to the definition, **not yet a verified equilibrium** |
+
+Defs: `Good`, `prodA`, `prodB`, `Tau`, `trades`, `holdable`, `ReducedProfile`,
+`isMedium`, `barter`, `modelAFundamental`. `isMedium τ m := ∃ i j, m ≠ i ∧ τ i j m
+= true` — their §I definition, with the "not used in production" clause discharged
+by the model having no produced inputs, which is recorded in the docstring rather
+than slipped past.
+
+Gate note from this file: R3 used to assert the axiom set EQUALS
+`[propext, Classical.choice, Quot.sound]`, which turned the two most constructive
+results in the corpus (`trades_symmetric`, `barter_is_not_a_medium`: no axioms,
+one of them not even Choice) into failures. R3 is now a SUBSET test, the
+self-test still fires on `sorryAx` and on a planted user axiom, and the failure
+message names the offending axiom.
+
+---
+
 # Gate probe declarations
 
 `Verified/Check.lean`. Three ordinary true propositions whose only job is to be a

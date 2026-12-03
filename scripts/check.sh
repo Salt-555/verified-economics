@@ -26,8 +26,9 @@
 #   R1 no declaration in the file may use `sorry`, in any spelling (kernel warning;
 #      authoritative, and it needs no enumeration of declarations to work)
 #   R2 no audited declaration may depend on sorryAx
-#   R3 every audited declaration's axiom set must equal the allowed set exactly, so
-#      a new user axiom cannot enter through a proof
+#   R3 every audited declaration's axiom set must be a SUBSET of the allowed set, so
+#      a new user axiom cannot enter through a proof. Not equality: depending on fewer
+#      axioms than allowed is the good case, and v3 rejected it (see below).
 #   R4 every theorem/lemma in a file must be audited (declaration count vs
 #      '#print axioms' count), so a declaration cannot silently skip the audit
 #   R5 no `axiom` declaration anywhere in a file, whitespace-tolerant (needed because
@@ -45,6 +46,7 @@ LEDGER=/tmp/lean_axiom_audit.txt
 # The three Lean builtins mathlib allows. Anything else -- sorryAx, a user axiom,
 # an axiom introduced from inside a namespace -- fails R3.
 allowed_axioms='[propext, Classical.choice, Quot.sound]'
+allowed_names=' propext Classical.choice Quot.sound '
 
 # Declaration recognizer for R4. LIMITS, stated because this rule is a text heuristic
 # and a heuristic you do not know the limits of is a false-positive generator: it
@@ -78,10 +80,25 @@ audit_file() {
   if grep -q "sorryAx" <<<"$out"; then
     echo "  FAIL R2 ($f): a declaration in $f depends on sorryAx"; local_fail=1
   fi
+  # R3 as a SUBSET test, not an equality test. v3 compared the printed set with
+  # `allowed_axioms` verbatim, which rejected `Medium.trades_symmetric` for depending
+  # on NO axioms and `Medium.barter_is_not_a_medium` for not needing Choice — the
+  # constructive results in the corpus were the ones going red (2026-12-03). What has
+  # to be forbidden is any axiom OUTSIDE the allowed three, and that is what still
+  # fires on sorryAx and on a planted user axiom in the self-test.
   while IFS= read -r line; do
     got=${line##*depends on axioms: }
-    if [ "$got" != "$allowed_axioms" ]; then
-      echo "  FAIL R3 ($f): unexpected axiom set: $got"; local_fail=1
+    inner=${got#\[}; inner=${inner%\]}
+    if [ -n "$inner" ]; then
+      IFS=',' read -ra ax_arr <<< "$inner"
+      for ax in "${ax_arr[@]}"; do
+        ax=${ax##[[:space:]]}; ax=${ax%%[[:space:]]}
+        case "$allowed_names" in
+          *" $ax "*) ;;
+          *) echo "  FAIL R3 ($f): axiom outside the allowed set: $ax  (in $got)"
+             local_fail=1 ;;
+        esac
+      done
     fi
   done < <(grep "depends on axioms:" <<<"$out")
   # R4, applied to whatever file is being audited, probe or corpus. A declaration is

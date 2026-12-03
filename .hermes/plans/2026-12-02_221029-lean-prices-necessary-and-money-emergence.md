@@ -285,7 +285,7 @@ Verify blocking findings yourself at the prompt before rewriting anything; when 
 | 2.0 per-agent type spaces (`V : N → Type`) | ☐ ← **prerequisite for Phase 2**. Their `U = U₁ × ⋯ × U_N` allows distinct `Uᵢ`; Corollary 1 ("for each `u₁ ∈ U₁` a dual `u₂ ∈ U₂`") cannot be stated in the current `Protocol`. Refactor first, re-run the gate, then count bits |
 | 2 prices-counting result (discrete branch) | ☐ |
 | 3a barter combinatorics | ☐ |
-| 3b medium-of-exchange enumeration (KW 1989) | ☐ — gate passed, may start any time |
+| 3b medium-of-exchange enumeration (KW 1989) | ◐ **part 1 landed 2026-12-03**: `Econ/Medium.lean` — environment, `τ`, trade rule + its symmetry, `isMedium` from their §I definition, `eight_ways` (their enumeration computed), barter-has-no-medium, Model A pattern has a medium. 6 declarations, 2 of them axiom-free. Next: the value functions `Vᵢ(j)`, the inventory distribution and the steady-state Nash definition, then the eight-case check — and the ⚠-flagged inequalities enter only as named hypotheses until the publisher PDF is checked |
 | 4 novelty re-check | ☐ first pass done 2026-12-02 (ledger §6); re-run immediately before writing |
 | 5 verification wave | ☐ wave #1 complete (statement inventory, bibliographic resolution, mathlib audit, K–W acquisition, novelty) — findings folded into the ledger and this plan; corpus wave still pending |
 | 6 paper text | ☐ |

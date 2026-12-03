@@ -331,8 +331,16 @@ menu" to "cheap money causes a boom" needs one more premise, that a builder is f
 premise to say anything, and admits that credit is a parameter we plug in, not something we
 derive.
 
-**A second honest finding, this one about Mises rather than about us.** In the paragraph
-immediately after the simile he insists that at the turning point the relevant goods are
+**A second honest finding, this one about Mises rather than about us.** Two paragraphs
+before the simile, Mises describes the mistake more precisely than the simile does: a real
+fund of capital goods exists, and "deluded by the cheap money", entrepreneurs "act as if" a
+larger fund were available — "they outbid one another in competing for a share of a supply
+of capital goods which is insufficient for the realization of their overambitious plans".
+Notice where the impossibility sits in that sentence: in the *sum* of the plans, not in any
+one of them. Each plan is sound taken alone. Our model has one builder and one fund, so it
+can show a plan overreaching, but it cannot show the thing he is actually describing, which
+is many sound plans that only fail added together. And in the paragraph immediately after
+the simile he insists that at the turning point the relevant goods are
 not scarce at all: "raw materials, primary commodities, half-finished manufactures and
 foodstuffs are not lacking at the turning point... On the contrary, the crisis is precisely
 characterized by the fact that these goods are offered in such quantities as to make their
@@ -340,10 +348,7 @@ prices drop sharply." Our bust consists of a physical shortage of the input good
 model of *the moment the boom breaks*, ours therefore predicts the opposite of what he says
 happens. What survives is the *before-the-fact* claim — the plan called for more of a good
 than the plan's resources allowed — which is a statement about a plan's arithmetic, not
-about that good's price when the project fails. His simile is also about the entrepreneurial
-class *as a whole*, and the thing that makes his malinvestment an aggregate phenomenon is
-complementarity: a half-finished plant is worthless because the complementary halves were
-never built. One builder and two blueprints cannot express that. This file captures the
+about that good's price when the project fails. This file captures the
 feasibility shadow of his idea, not the idea.
 
 <details>
@@ -584,10 +589,12 @@ of the source theorem needs that, and encoding it is the interesting half.
 
 **The Austrian capital and money program, which is now partly proved.** Result 5
 formalizes the feasibility-and-selection core of the master-builder passage: below a
-computed threshold, cheap money picks the blueprint the savings cannot finish, and a
-builder confined to finishable projects cannot go wrong by rate alone. Result 6 pins the
-law of demand: proved for a single unit from one behavioural axiom, and false as soon as a
-buyer may buy two, with the counterexample checked exhaustively. The rest of the program is
+computed threshold, cheap money ranks the unfinishable blueprint above the finishable one.
+The companion observation — that a builder allowed to choose only among finishable projects
+is safe whatever the rate does — is true by construction, and we label it housekeeping
+rather than counting it as a result. Result 6 pins the law of demand: proved for a single
+unit from one behavioural axiom, and false as soon as a buyer may buy two, with the
+counterexample checked exhaustively. The rest of the program is
 inventoried claim by claim in [`docs/austrian-map.md`](docs/austrian-map.md) — Böhm-Bawerk's
 no-arbitrage term structure, Mises's one-factor calculation metric, Wieser's imputation
 system and its double-counting defect, the fractional-reserve pigeonhole argument with its

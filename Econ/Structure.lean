@@ -60,11 +60,27 @@ the simile in *Human Action* and three things appear that this file does not say
   What survives the comparison is the *ex ante* claim — the plan required more of a good
   than the plan's resources allowed — and that is a statement about a plan's arithmetic,
   not about the market price of the good at the moment of failure.
-* **The simile is about the entrepreneurial class as a whole.** We model one chooser and
-  two blueprints. The thing that makes Austrian malinvestment an *aggregate* phenomenon is
-  complementarity: one builder's half-finished plant is worthless precisely because the
-  complementary halves were never built. A single-agent model cannot express that, so this
-  file cannot express the coordination failure, only its feasibility shadow.
+* **The simile is about the entrepreneurial class as a whole, and Mises supplies the
+  aggregate mechanism a few paragraphs earlier — which is the part we cannot reach.** In the
+  same section he lays out a scheme of capital goods `r + p₁ + p₂` actually at the
+  entrepreneurs' disposal, and says: "However, deluded by the cheap money, they act as if
+  `r + p₁ + p₂ + p₃ + p₄` were available and as if they were in a position to produce not
+  only `g + g₁ + g₂`, but beyond this also `g₃ + g₄`. They outbid one another in competing
+  for a share of a supply of capital goods which is insufficient for the realization of
+  their overambitious plans." Note what that is: each individual plan is sound, and the
+  impossibility belongs to the **sum**. It is a contention among many planners for one
+  fund. Our file stipulates the fund as a single agent's constraint, so it can show that a
+  plan overreaches, but it cannot show the thing Mises is actually describing — that the
+  overreach is invisible plan-by-plan and visible only in aggregate, and that the discovery
+  device is entrepreneurs outbidding each other. Note also that this passage does give him a
+  cheap-money-drives-error channel ("deluded by the cheap money"), so the rate is not
+  foreign to his account; what is absent from it, and from the simile, is any threshold
+  value of the rate. Cited by chapter and section rather than by page, because the page
+  footers in the extracted text are too sparse between printed pp. 554 and 558 to pin it.
+* **Aggregate complementarity is absent, and it is where his conclusion lives.** One
+  builder's half-finished plant is worthless precisely because the complementary halves
+  were never built. A single-agent model cannot express that, so this file cannot express
+  the coordination failure, only its feasibility shadow.
 
 The honest attribution is therefore: **a feasibility-and-selection mechanism in the shape
 of Mises's simile, proposed as a way the simile's mechanism could work; Mises's own claim

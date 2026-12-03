@@ -491,6 +491,27 @@ claim and for the retired "only binding constraint" slogan.
 | `equal_hours_unequal_executability` | none | 10 hours each, but the skill-hungry task exceeds the skilled supply |
 | `hours_metric_cannot_decide_quality_scarcity` | none | Mises's second defect as a theorem: no criterion on a headcount of hours decides executability |
 
+
+# Counting the same surplus three times (`Econ/LossImputation.lean`)
+
+Wieser's arithmetic against Menger, *Natural Value* Book III ch. iv, printed pp. 83–85, opened in
+`docs/citations.md` C21. These theorems are about the procedure **as Wieser reports it**; whether
+Menger's own *Principles* does this is a separate question about a different book and is not
+settled here, which is why no declaration carries Menger's name.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `sum_erase_eq_total_sub` | none | bookkeeping, and it is a theorem because this pinned mathlib has no additive `sum_erase` (see C21): the outside total less one element's own earnings is the sum over the rest |
+| `lossImputationTotal_eq` | none | the accounting identity: summing each element's loss gives `nR` less `(n − 1)` copies of the outside total, since each re-employment is counted in every loss but its own |
+| `lossImputation_excess_eq_pred_mul_surplus` | none | **the footnote as algebra**: the excess over the return is `(n − 1)` copies of the undivided surplus `R − Σw` |
+| `lossImputation_exceeds_return` | none | so with several elements and a positive surplus the reckoning exceeds the best possible return |
+| `lossImputation_exact_iff` | none | and it is exact **iff** there is one element or no surplus — the missing condition, not a vagueness |
+| `less_fallback_higher_valuation` | none | Wieser's p. 84 reductio: better outside options make the same possession worth less under this reckoning |
+| `wieser_outside_return` | none | his stipulation: three elements at 3 each = 9 |
+| `wieser_loss_per_element` | none | "The loss, therefore, amounts finally to 4, and this is true indifferently of any of the three goods" |
+| `wieser_total_is_twelve` | none | "12, then, is the value of the three taken together" |
+| `wieser_excess_is_two` | none | "thus calculating two units too many" — 2 = (3 − 1) × 1 |
+
 # Gate probe declarations
 
 `Verified/Check.lean`. Three ordinary true propositions whose only job is to be a

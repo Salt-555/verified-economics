@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and thirty-two theorems about how trade, prices, money and capital work, each one checked by
+One hundred and forty-two theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 132 -->
+<!-- theorem-count: 142 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -28,6 +28,7 @@ axioms each one rests on, for readers who want them.
   - [9. Hayek's fall-off test, and the buffer that breaks it](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it)
   - [10. One fund, several processes: what a structure is, and what the sum hides](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides)
   - [11. One ruler, two scarce things: why a labour-time ledger cannot work](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work)
+  - [12. Counting the same surplus three times](#12-counting-the-same-surplus-three-times)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -71,6 +72,7 @@ part of this repository, documented rather than hidden.
 | [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack — and wrong in the other direction too | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (12) |
 | [10](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides) | What several processes demand together, and the one thing that can make a total need rise | proved; both of section 9's counterexamples shown to be sums of ordinary processes | `Econ/Processes.lean` (9) |
 | [11](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work) | A score built on one factor cannot decide executability when another factor is scarce — and can when it is absent | proved, with Mises's own P/Q numbers and the exact condition stated as an if and only if | `Econ/Calculation.lean` (10) |
+| [12](#12-counting-the-same-surplus-three-times) | Valuing each cooperating thing by what losing it would cost overstates the whole, by (n − 1) copies of the surplus | proved, in Wieser's own numbers (his 12 against a return of 10), with the exact condition for when the method is right | `Econ/LossImputation.lean` (10) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -1058,6 +1060,97 @@ theorem hours_metric_cannot_decide_quality_scarcity :
 ```
 </details>
 
+## 12. Counting the same surplus three times
+
+This one is an economist correcting his predecessor with arithmetic, and it is the closest thing in
+the marginal-value literature to a refutation. Friedrich von Wieser, *Natural Value* (1889), Book
+III, printed pp. 83–85.
+
+Three productive elements sit in the best combination available to them, which returns **10**.
+Employed separately in other groups they would earn 3 each, so **9** between them. The combination
+therefore beats the sum of the parts' outside options by exactly **1** — a surplus that belongs to
+the combination, not to any one element.
+
+Now ask, as Carl Menger asked, what each element is worth, and answer with his method: measure it by
+what you would lose if you lost it. Lose one element and the combination is destroyed, costing 10,
+but the other two still earn their 3 each elsewhere, so 6 comes back. The loss is **4**. Wieser:
+"and this is true indifferently of any of the three goods. **12, then, is the value of the three
+taken together. But this is impossible**, since, when most profitably employed, they can give only a
+return of 10."
+
+His diagnosis is one line of bookkeeping: the surplus belongs to the whole, and the procedure hands a
+copy of it to each element. Our theorem states what that misplacement costs. Since every element's
+re-employment appears inside `n − 1` different losses, reckoning each element by its own loss lands
+**(n − 1) copies of the surplus too high** — so long as the combination really does beat the outside
+options, which is Wieser's hypothesis that the best plan was the one chosen. Three elements, surplus
+1, "two units too many," which is his phrase and now our arithmetic.
+
+The sharper part is that this is not a blanket condemnation. Our if-and-only-if says the method is
+exact **precisely when there is one element or no surplus to divide** — so the failure is not
+sloppiness but a missing condition, and the condition is exactly whether anything is left over after
+the elements are split up.
+
+Wieser's separate complaint on the facing page comes out as a theorem too. The reckoning falls as
+outside options improve: on this method *the person with the least to fall back upon is the one whose
+possessions are worth more*, which is Wieser's reductio, and we prove the reckoning is strictly
+decreasing in what the elements can earn elsewhere.
+
+Two limits stated in the file itself. It formalizes **Wieser's account of Menger's method**, not
+Menger's own book — whether the *Principles* really reckons the residue to each factor is a question
+about a different text, and every name in our file is deliberately neutral about whose method it
+describes. And Wieser's own remedy — value by "that which is secured by its possession" rather than
+by loss — is quoted but not encoded, because the passage gives no algorithm for it. Nothing here
+shows his positive theory is right; it shows his predecessor's procedure cannot be.
+
+<details>
+<summary><b>Exact statement and axioms (10 results)</b></summary>
+
+File: [`Econ/LossImputation.lean`](Econ/LossImputation.lean). `elementLoss`,
+`lossImputationTotal` and `wieserOutside` are definitions; the 10 theorems are the counted
+results. `sum_erase_eq_total_sub` is bookkeeping — it is a theorem rather than a library call
+because this pinned mathlib has no additive "sum over `s` with one element removed" lemma under that
+name; the nearest is `sum_erase_add`, which is what its proof uses. **All 10 results rest on
+`propext, Classical.choice, Quot.sound` and nothing else**; there is no order theory, no analysis and
+no economics in the proofs beyond the accounting.
+
+```lean
+def elementLoss (n : ℕ) (R : ℝ) (w : Fin n → ℝ) (i : Fin n) : ℝ :=
+  R - ∑ j ∈ Finset.univ.erase i, w j
+
+def lossImputationTotal (n : ℕ) (R : ℝ) (w : Fin n → ℝ) : ℝ :=
+  ∑ i : Fin n, elementLoss n R w i
+
+theorem sum_erase_eq_total_sub (n : ℕ) (w : Fin n → ℝ) (i : Fin n) :
+    ∑ j ∈ Finset.univ.erase i, w j = ∑ j : Fin n, w j - w i
+
+theorem lossImputationTotal_eq (n : ℕ) (R : ℝ) (w : Fin n → ℝ) :
+    lossImputationTotal n R w = (n : ℝ) * R - ((n : ℝ) - 1) * ∑ j : Fin n, w j
+
+theorem lossImputation_excess_eq_pred_mul_surplus (n : ℕ) (R : ℝ) (w : Fin n → ℝ) :
+    lossImputationTotal n R w - R = ((n : ℝ) - 1) * (R - ∑ j : Fin n, w j)
+
+theorem lossImputation_exceeds_return (n : ℕ) (R : ℝ) (w : Fin n → ℝ)
+    (hn : 2 ≤ n) (hR : ∑ j : Fin n, w j < R) : R < lossImputationTotal n R w
+
+theorem lossImputation_exact_iff (n : ℕ) (R : ℝ) (w : Fin n → ℝ) :
+    lossImputationTotal n R w = R ↔ (n = 1 ∨ R = ∑ j : Fin n, w j)
+
+theorem less_fallback_higher_valuation (n : ℕ) (R : ℝ) (w₁ w₂ : Fin n → ℝ)
+    (hn : 2 ≤ n) (h : ∑ j : Fin n, w₂ j < ∑ j : Fin n, w₁ j) :
+    lossImputationTotal n R w₁ < lossImputationTotal n R w₂
+
+def wieserOutside : Fin 3 → ℝ := fun _ => 3
+
+theorem wieser_outside_return : ∑ j : Fin 3, wieserOutside j = 9
+
+theorem wieser_loss_per_element (i : Fin 3) : elementLoss 3 10 wieserOutside i = 4
+
+theorem wieser_total_is_twelve : lossImputationTotal 3 10 wieserOutside = 12
+
+theorem wieser_excess_is_two : lossImputationTotal 3 10 wieserOutside - 10 = 2
+```
+</details>
+
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
@@ -1179,7 +1272,7 @@ unit from one behavioural axiom, and false as soon as a buyer may buy two, with 
 counterexample checked exhaustively. The rest of the program is
 inventoried claim by claim in [`docs/austrian-map.md`](docs/austrian-map.md) — Böhm-Bawerk's
 no-arbitrage term structure, Wieser's imputation
-system and its double-counting defect, the fractional-reserve pigeonhole argument with its
+system (whose double-counting defect is now proved, in section 12), the fractional-reserve pigeonhole argument with its
 contract premise made a named hypothesis — and each is read from a primary text before any
 of it is encoded. Nothing in that list is claimed here until it has a file and a ledger row.
 

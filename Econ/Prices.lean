@@ -155,27 +155,60 @@ construction rather than by axiom, which is the stronger way to hold it. Their
 
 /-- Definition 1's message game, in the paper's own simplified nondeterministic
 form: a message set, per-agent acceptance depending only on that agent's own
-type, and an outcome function. -/
-structure Protocol (N K M : Type) where
+**type**, and an outcome function.
+
+`V` is their admissible class `Uᵢ ⊂ ℝ^K` — the set of possible types — presented
+as a type with a map `valuation : V → K → ℝ` into valuations. A protocol state is
+therefore a profile of TYPES, `u : N → V`, not a profile of arbitrary valuation
+functions. This is the faithful reading and it matters: their `Λᵢ : Uᵢ ⇒ M` is a
+correspondence on the type space, so the fibre over which the price construction
+takes its supremum is automatically the whole set of types that accept the
+message, and every state under consideration has its own `uᵢ` inside that fibre.
+An earlier draft indexed acceptance by all of `K → ℝ`, which is a wider class than
+theirs and made the target statement need a boundedness assumption they never
+state. -/
+structure Protocol (N K M V : Type) where
   /-- `Λᵢ(vᵢ)`: the messages agent `i` finds acceptable at his own type. -/
-  accept : N → (K → ℝ) → Set M
+  accept : N → V → Set M
   /-- `h : M → K`, the allocation announced at each message. -/
   outcome : M → K
 
-/-- The event `Λ⁻¹(m)`: the states at which every agent accepts `m`. Privacy
-Preservation is already built into `Protocol`, so this is just the intersection
-`⋂ᵢ Λᵢ(uᵢ)` written out. -/
-def accepted {N K M : Type} (P : Protocol N K M) (u : N → K → ℝ) : Set M :=
+/-- The valuation profile that a type profile describes. -/
+def profile (valuation : V → K → ℝ) (u : N → V) : N → K → ℝ :=
+  fun i => valuation (u i)
+
+/-- The event `Λ⁻¹(m)`: the type profiles at which every agent accepts `m`.
+Privacy Preservation is already built into `Protocol`, so this is just the
+intersection `⋂ᵢ Λᵢ(uᵢ)` written out. -/
+def accepted {N K M V : Type} (P : Protocol N K M V) (u : N → V) : Set M :=
   { m | ∀ i : N, m ∈ P.accept i (u i) }
 
 /-- Existence (Definition 1). -/
-def hasExistence {N K M : Type} (P : Protocol N K M) (u : N → K → ℝ) : Prop :=
+def hasExistence {N K M V : Type} (P : Protocol N K M V) (u : N → V) : Prop :=
   (accepted P u).Nonempty
 
 /-- "Protocol realizes the efficient allocation rule" (Definition 1's final
 display): the allocation announced at every acceptable message is efficient. -/
-def realizesEfficient {N K M : Type} [Fintype N] (P : Protocol N K M) (u : N → K → ℝ) : Prop :=
-  ∀ m ∈ accepted P u, Efficient u (P.outcome m)
+def realizesEfficient {N K M V : Type} [Fintype N] (P : Protocol N K M V)
+    (valuation : V → K → ℝ) (u : N → V) : Prop :=
+  ∀ m ∈ accepted P u, Efficient (profile valuation u) (P.outcome m)
+
+/-- `Λᵢ⁻¹(m)`: agent `i`'s types that accept message `m`. -/
+def fibre {N K M V : Type} (P : Protocol N K M V) (i : N) (m : M) : Set V :=
+  { v | m ∈ P.accept i v }
+
+/-- `uᵢk − uᵢk̂`: what agent `i`'s type is worth when allocation `k` is proposed,
+measured against the allocation `k̂` the message announces. Their price
+construction is a supremum of exactly this quantity. -/
+def netValue (valuation : V → K → ℝ) (v : V) (k khat : K) : ℝ :=
+  valuation v k - valuation v khat
+
+/-- `netValue` with the value argument left open, so the price construction can be
+written as an image `netValueAt valuation k k̂ '' Λᵢ⁻¹(m)` instead of a lambda.
+(Lean 4.36 rejects an unparenthesized `·` placeholder in this position: "invalid
+occurrence of `·` notation, it must be surrounded by parentheses".) -/
+def netValueAt (valuation : V → K → ℝ) (k khat : K) : V → ℝ :=
+  fun v => netValue valuation v k khat
 
 /-! ## The price construction of Proposition 1's "only if" direction
 
@@ -192,44 +225,189 @@ machinery on this pin, checked in `docs/citations.md` §5: `iSup_prod` and
 `iSup_pi`/`ciSup_pi`, so a many-agent version must go by induction on the agents
 or over `Finset`, not by a Pi-indexed lemma. -/
 
-/-- Prices carried by a message — the construction in the §3 proof of Prop 1:
-`pᵢk = sup` over the valuations of `i` that accept `m`, of `(vᵢk − vᵢ k̂)`.
+/-- Prices carried by a message — the construction in the §3 proof of Prop 1,
+verbatim in content: `pᵢk = sup` over `Λᵢ⁻¹(m)` of `(uᵢk − uᵢk̂)`, where `k̂` is the
+allocation the message announces.
 
-The admissible class is a finite type `V` mapped into `K → ℝ` by `valuation`
-(an earlier draft used a `Finset.sup`, which the kernel refused: `Finset.sup` on
-`ℝ` needs an `OrderBot`, and `ℝ` has none). Written as a `sSup` of the image set
-instead, which needs no decidability and no bottom element; on a finite image
-`sSup` agrees with the ordinary sup, and mathlib's convention `sSup ∅ = 0` covers
-an empty fibre. -/
-noncomputable def messagePrices {N K M V : Type} (P : Protocol N K M) (valuation : V → K → ℝ)
-    (m : M) : N → K → ℝ :=
-  fun i k => sSup { x | ∃ v : V, m ∈ P.accept i (valuation v) ∧
-    x = valuation v k - valuation v (P.outcome m) }
+Written as `sSup` of an *image* of the fibre rather than a set comprehension
+because every downstream lemma then runs on `Set.mem_image_of_mem`,
+`Set.Finite.image` and `Set.Nonempty.csSup_mem` without set-theoretic plumbing.
+`Finset.sup` does not work here in this pin (it needs an `OrderBot` on `ℝ`, and
+`ℝ` has none). On a finite nonempty fibre `sSup` is the attained maximum, which is
+what makes the two obligations below go through. -/
+noncomputable def messagePrices {N K M V : Type} (P : Protocol N K M V)
+    (valuation : V → K → ℝ) (m : M) : N → K → ℝ :=
+  fun i k => sSup (netValueAt valuation k (P.outcome m) '' fibre P i m)
 
-/-- THE TARGET, stated, not proved. For a message `m`, the prices it carries
-(`messagePrices`) support the announced allocation at every state in `m`'s fibre.
-Their sentence being transcribed: "for each m ∈ M, let k̂ = h(m), and let
-pᵢk = sup_{uᵢ ∈ Λᵢ⁻¹(m)} (uᵢk − uᵢk̂). By construction (p, k̂) satisfies (1) for each
-u ∈ Λ⁻¹(m). At the same time, for all k ∈ K we can write [Σᵢ sup = sup Σᵢ, using
-privacy preservation (the fibre is a product) and the fact that k̂ ∈ F*(u) for each
-u ∈ Λ⁻¹(m)] ≥ 0. Thus (p, k̂) also satisfies (2)."
+variable {V : Type} [Fintype V]
 
-Note the hypothesis that will have to be added and is absent from their prose:
-this statement as written quantifies over states `u` reached by the valuation
-profile through `valuation`, so either `u` must factor through `valuation` or the
-price construction must range over all of `N → K → ℝ`. Which of the two the
-paper intends is an open reading question, logged in the plan; the discrete
-counting corollary only needs the factored version.
+/-- The set whose supremum defines `messagePrices` is finite, its fibre being a
+subset of the finite type `V`. -/
+theorem fibre_finite {N K M V : Type} [Fintype V] (P : Protocol N K M V) (i : N) (m : M) :
+    (fibre P i m).Finite :=
+  Set.Finite.subset Set.finite_univ fun _ _ => Set.mem_univ _
 
-Stated as a `Prop`-valued definition on purpose: a `theorem` here would need a
-`sorry`, and a file full of sorries is how a corpus starts lying. When this
-becomes a theorem the `sorry` goes in the corpus under the gate, where the
-self-test proves the gate would catch it. -/
-def prop1OnlyIf (N K M V : Type) [Fintype N] (P : Protocol N K M)
-    (valuation : V → K → ℝ) : Prop :=
-  ∀ (u : N → K → ℝ) (m : M), m ∈ accepted P u →
-    PriceEquilibrium u (messagePrices P valuation m) (P.outcome m)
+/-- **The announced allocation is free to its own message.** At `k̂ = h(m)` the
+quantity being maximized is `uᵢk̂ − uᵢk̂ = 0` at every accepting type, so the price
+the message carries for its own allocation is `0`. This is the identity that makes
+obligation (2) read `Σᵢ pᵢₖ ≤ 0` against `Σᵢ pᵢₖ̂ = 0`. -/
+theorem messagePrices_announced_eq_zero {N K M V : Type} [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M) (i : N) (v : V)
+    (hv : v ∈ fibre P i m) :
+    messagePrices P valuation m i (P.outcome m) = 0 := by
+  set s := netValueAt valuation (P.outcome m) (P.outcome m) '' fibre P i m with hs
+  have hzero : ∀ w : V, netValueAt valuation (P.outcome m) (P.outcome m) w = 0 :=
+    fun _ => sub_self _
+  have h0 : (0 : ℝ) ∈ s := ⟨v, hv, hzero v⟩
+  have hle : ∀ x ∈ s, x = 0 := fun _ ⟨w, _, he⟩ => by rw [← he]; exact hzero w
+  refine le_antisymm (csSup_le ⟨0, h0⟩ fun x hx => (hle x hx).le) (le_csSup ?_ h0)
+  exact ((fibre_finite P i m).image _).bddAbove
+
+/-- **Proposition 1, obligation (1)** — the paper's "by construction". The type
+actually playing the message lies in his own fibre, so his net value at any
+allocation `k'` is at most the supremum the message prices at `k'`; subtracting
+that supremum is what leaves net value at `k̂`. -/
+theorem messagePrices_individual_optimal {N K M V : Type} [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M) (u : N → V)
+    (hm : m ∈ accepted P u) (i : N) (k' : K) :
+    valuation (u i) k' - messagePrices P valuation m i k' ≤
+      valuation (u i) (P.outcome m) - messagePrices P valuation m i (P.outcome m) := by
+  rw [messagePrices_announced_eq_zero P valuation m i (u i) (hm i)]
+  have hmem : netValue valuation (u i) k' (P.outcome m)
+      ∈ netValueAt valuation k' (P.outcome m) '' fibre P i m :=
+    Set.mem_image_of_mem _ (show u i ∈ fibre P i m from hm i)
+  have hsup : netValue valuation (u i) k' (P.outcome m) ≤ messagePrices P valuation m i k' :=
+    le_csSup ((fibre_finite P i m).image _).bddAbove hmem
+  simp only [netValue] at hsup ⊢
+  linarith
+
+/-- **A message's price is attained, not merely approached.** On a finite type
+space each agent's fibre has a type reaching the supremum. -/
+theorem messagePrices_attained {N K M V : Type} [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M) (i : N) (k : K)
+    (v : V) (hv : v ∈ fibre P i m) :
+    ∃ w ∈ fibre P i m,
+      messagePrices P valuation m i k = netValue valuation w k (P.outcome m) := by
+  have hne : _root_.Set.Nonempty
+      (netValueAt valuation k (P.outcome m) '' fibre P i m) :=
+    ⟨netValue valuation v k (P.outcome m), v, hv, rfl⟩
+  obtain ⟨w, hw, he⟩ := _root_.Set.Nonempty.csSup_mem hne
+    ((fibre_finite P i m).image (netValueAt valuation k (P.outcome m)))
+  exact ⟨w, hw, he.symm⟩
+
+/-- **Proposition 1, obligation (2)**, in the form the paper's inequality needs:
+for every alternative allocation, the prices one message carries sum to at most
+`0`, because the types who maximize them individually can be assembled into a
+profile at which the announced allocation is efficient by hypothesis.
+
+This assembly step is where **Privacy Preservation does its work**. A type chosen
+from agent `i`'s own fibre can be combined with types chosen from everybody
+else's fibres and the assembled profile still accepts the same message; that is
+literally their `Λ(u) = ⋂ᵢ Λᵢ(uᵢ)`, i.e. the fibre being a product. In the finite
+case their supremum-over-a-rectangle argument and this "suprema are attained, so
+mix the maximizers" argument are the same move seen from two sides. -/
+theorem sum_messagePrices_le_zero {N K M V : Type} [Fintype N] [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M)
+    (hreal : ∀ (u : N → V), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m))
+    (hv : ∀ i : N, ∃ v, v ∈ fibre P i m) (k : K) :
+    ∑ i : N, messagePrices P valuation m i k ≤ 0 := by
+  have hatt : ∀ i : N, ∃ w ∈ fibre P i m,
+      messagePrices P valuation m i k = netValue valuation w k (P.outcome m) := by
+    intro i; obtain ⟨v, hv⟩ := hv i; exact messagePrices_attained P valuation m i k v hv
+  -- Each agent's maximizer is picked in his own fibre, then the picks are
+  -- assembled into a profile by a lambda. This is the only use of choice in the
+  -- file, and it is `Classical.choice`, already in the allowed axiom set.
+  obtain ⟨w, hw⟩ : ∃ w : N → V, ∀ i, w i ∈ fibre P i m ∧
+      messagePrices P valuation m i k = netValue valuation (w i) k (P.outcome m) :=
+    ⟨fun i => Classical.choose (hatt i), fun i => Classical.choose_spec (hatt i)⟩
+  have hacc : m ∈ accepted P w := fun i => (hw i).1
+  have heff := hreal w hacc
+  simp only [Efficient, profile] at heff
+  have hmix : ∑ i : N, netValue valuation (w i) k (P.outcome m) ≤ 0 := by
+    simp only [netValue]
+    rw [Finset.sum_sub_distrib, sub_nonpos]
+    exact heff k
+  calc ∑ i : N, messagePrices P valuation m i k
+      = ∑ i : N, netValue valuation (w i) k (P.outcome m) :=
+          Finset.sum_congr rfl fun i _ => (hw i).2
+    _ ≤ 0 := hmix
+
+/-- **Proposition 1, the "only if" direction** (Nisan–Segal 2006, §3, p. 200), for
+finite type spaces. If a protocol realizes the efficient allocation rule, then the
+prices the paper's own construction assigns to its messages make it a
+price-equilibrium protocol: the announced allocation is each agent's favorite at
+his message's prices, and it maximizes the designer's revenue.
+
+The two obligations really do come from two different facts, which is the reason
+this is a theorem and not a definitional unfold. Obligation (1) is one-sided and
+needs nothing but the definition of a supremum plus the message's own type being
+in its fibre. Obligation (2) is the only place efficiency is used, and the only
+place Privacy Preservation is used: the per-agent maximizers have to be mixable
+into a single profile. -/
+theorem prop1_onlyIf {N K M V : Type} [Fintype N] [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ)
+    (hreal : ∀ (u : N → V) (m : M), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m))
+    (u : N → V) (m : M) (hm : m ∈ accepted P u) :
+    PriceEquilibrium (profile valuation u) (messagePrices P valuation m) (P.outcome m) := by
+  refine ⟨fun i k' => ?_, fun k' => ?_⟩
+  · show valuation (u i) k' - messagePrices P valuation m i k' ≤
+      valuation (u i) (P.outcome m) - messagePrices P valuation m i (P.outcome m)
+    exact messagePrices_individual_optimal P valuation m u hm i k'
+  · have hsum0 : ∑ i : N, messagePrices P valuation m i (P.outcome m) = 0 :=
+      Finset.sum_eq_zero fun i _ =>
+        messagePrices_announced_eq_zero P valuation m i (u i) (hm i)
+    rw [hsum0]
+    refine sum_messagePrices_le_zero P valuation m (fun w hw => hreal w m hw) ?_ k'
+    exact fun i => ⟨u i, hm i⟩
+
+/-- **Proposition 1, the "if" direction**, in protocol form: a protocol whose
+messages carry prices turning it into a price-equilibrium protocol realizes the
+efficient allocation rule. This is the First Welfare Theorem applied message by
+message, and it uses nothing about the message space. -/
+theorem prop1_if {N K M V : Type} [Fintype N]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (p : M → N → K → ℝ)
+    (h : ∀ (u : N → V) (m : M), m ∈ accepted P u →
+        PriceEquilibrium (profile valuation u) (p m) (P.outcome m))
+    (u : N → V) : realizesEfficient P valuation u :=
+  fun m hm => firstWelfare_of_priceEquilibrium (profile valuation u) (p m) (P.outcome m)
+    (h u m hm).1 (h u m hm).2
+
+/-- **Proposition 1** (Nisan & Segal 2006, §3, p. 200), for finite type spaces,
+both directions.
+
+Their sentence, verbatim: "Communication protocol Γ = ⟨M, 𝓜, h⟩ realizes the
+efficient allocation rule F* **if and only if** there exists an assignment
+p : M → ℝ^{NK} of prices to messages such that protocol ⟨M, 𝓜, (p, h)⟩ realizes the
+price equilibrium correspondence E."
+
+Read left-to-right this is the First Welfare Theorem. Read right-to-left it says
+that any decentralized procedure which reliably reaches efficient allocations is
+internally a price system: the prices are not assumed, they are extracted from the
+messages as suprema over what each message is acceptable at. That reading is the
+result. The hypotheses we add and they do not: `[Fintype N]`, `[Fintype V]`, and
+that the admissible class is presented as a type with `valuation : V → K → ℝ`
+(§2 of `docs/citations.md` records the exact wording of theirs; the finite setting is
+the one their §5 discretization and their counting corollaries live in). -/
+theorem prop1 {N K M V : Type} [Fintype N] [Fintype V] (P : Protocol N K M V)
+    (valuation : V → K → ℝ) :
+    (∀ u : N → V, realizesEfficient P valuation u) ↔
+      ∃ (p : M → N → K → ℝ), ∀ (u : N → V) (m : M), m ∈ accepted P u →
+        PriceEquilibrium (profile valuation u) (p m) (P.outcome m) :=
+  Iff.intro
+    (fun h => ⟨messagePrices P valuation,
+      fun u m hm => prop1_onlyIf P valuation (fun w k hk => h w k hk) u m hm⟩)
+    (fun h => by obtain ⟨p, hp⟩ := h; exact prop1_if P valuation p hp)
 
 end Prices
 
 #print axioms Prices.firstWelfare_of_priceEquilibrium
+#print axioms Prices.fibre_finite
+#print axioms Prices.messagePrices_announced_eq_zero
+#print axioms Prices.messagePrices_individual_optimal
+#print axioms Prices.messagePrices_attained
+#print axioms Prices.sum_messagePrices_le_zero
+#print axioms Prices.prop1_onlyIf
+#print axioms Prices.prop1_if
+#print axioms Prices.prop1

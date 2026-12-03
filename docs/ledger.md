@@ -125,18 +125,40 @@ and Harcourt (1972, pp. 151-52), neither of which was opened here.
 
 # Nisan–Segal declarations (`Econ/Prices.lean`)
 
-Transcribed 2026-12-02 from `lake env lean Econ/Prices.lean`. One proved
-declaration so far; the substantive half of Proposition 1 is stated and **not**
-proved, which is why it is a `Prop`-valued `def` and not a `theorem` — a `sorry`
-in a corpus is how a corpus starts lying, so the target waits in plain sight
-until there is a proof for it. Statements quoted verbatim with page numbers in
+Transcribed 2026-12-03 from `lake env lean Econ/Prices.lean`. The previous
+snapshot of this section (2026-12-02) recorded one proved declaration and a
+stated-not-proved target; that target is now a theorem. Nine proved
+declarations, every one on `[propext, Classical.choice, Quot.sound]`, no
+`sorryAx` anywhere. Statements quoted verbatim with page numbers in
 `docs/citations.md` §2.
 
 | Declaration | What it needs | Reads as |
 |---|---|---|
-| `Prices.firstWelfare_of_priceEquilibrium` | `h1` = their eq. (1) for all agents and all allocations; `h2` = their eq. (2); no finiteness on `K` | the "if" direction of Proposition 1 (the First Welfare Theorem): if personalized nonlinear prices support `k` in state `u`, then `k` maximizes total surplus. Proof is their own sentence — add the `N` inequalities of (1) and (2), cancel the prices |
-| `Prices.Efficient`, `Prices.PriceEquilibrium`, `Prices.Protocol`, `Prices.accepted`, `Prices.hasExistence`, `Prices.realizesEfficient`, `Prices.messagePrices` | definitions, not theorems | §2.1 `F*`, Definition 2 (p. 199), Definition 1 (p. 197, Privacy Preservation built in rather than assumed), the fibre `Λ⁻¹(m)`, Existence, "realizes", and the §3 price construction `pᵢₖ = sup` over the fibre |
-| `Prices.prop1OnlyIf` | **stated, not proved** (a `Prop`-valued `def`, deliberately outside the axiom ledger) | the "only if" direction of Proposition 1: the prices a message carries support its announced allocation at every state in that message's fibre. Two known obligations: the rectangle step (`Σᵢ sSup = sSup Σᵢ` over a product, which is where Privacy Preservation is used), and a hypothesis their prose omits — `u` must factor through `valuation` or the construction must range over all of `N → K → ℝ` |
+| `Prices.prop1` | `[Fintype N]`, `[Fintype V]`, `valuation : V → K → ℝ` | **Proposition 1, both directions, finite type spaces.** A protocol realizes the efficient allocation rule **iff** there is an assignment of prices to its messages that makes it a price-equilibrium protocol. The paper's headline characterization |
+| `Prices.prop1_onlyIf` | `hreal`: the announced allocation is efficient at every accepting profile — i.e. the left side, nothing else | the "only if" direction: the paper's own prices `pᵢₖ = sup_{vᵢ ∈ Λᵢ⁻¹(m)} (uᵢk − uᵢk̂)` satisfy their (1) and (2) |
+| `Prices.prop1_if` | the price-equilibrium property alone | the "if" direction: First Welfare applied message by message; says nothing about the message space |
+| `Prices.firstWelfare_of_priceEquilibrium` | `h1` = their eq. (1) for all agents and all allocations; `h2` = their eq. (2); no finiteness on `K` | the state-level lemma behind `prop1_if`. Proof is their own sentence — add the `N` inequalities of (1) and (2), cancel the prices |
+| `Prices.messagePrices_individual_optimal` | only that a supremum bounds its own set, plus the playing type lying in his own fibre. **No efficiency hypothesis** | obligation (1) — their "by construction (1) holds" |
+| `Prices.messagePrices_announced_eq_zero` | one fibre witness | `pᵢₖ̂ = 0`: the quantity being maximized is `uᵢk̂ − uᵢk̂` at the announced allocation, so this is the identity that turns obligation (2) into `Σᵢ pᵢₖ ≤ 0` |
+| `Prices.messagePrices_attained` | `[Fintype V]` | on a finite type space the sup is attained, so each agent individually has a maximizing type |
+| `Prices.sum_messagePrices_le_zero` | efficiency at one assembled profile; `Classical.choice` for the per-agent picks | obligation (2): `Σᵢ pᵢₖ ≤ 0 = Σᵢ pᵢₖ̂`. Mixing the per-agent maximizers into one profile is where Privacy Preservation (their `Λ(u) = ⋂ᵢ Λᵢ(uᵢ)`, i.e. fibres are products) does its only work |
+| `Prices.fibre_finite` | `[Fintype V]` | bookkeeping: the set being supervised is finite, which is what buys boundedness without any hypothesis on values |
+| defs: `Prices.Efficient`, `PriceEquilibrium`, `Protocol`, `profile`, `accepted`, `hasExistence`, `realizesEfficient`, `fibre`, `netValue`, `netValueAt`, `messagePrices` | definitions, not theorems | §2.1 `F*`, Definition 2 (p. 199), Definition 1 (p. 197 — Privacy Preservation is a field of `Protocol`, not a hypothesis), the fibre `Λᵢ⁻¹(m)` and `Λ⁻¹(m)`, Existence, "realizes", and the §3 price construction |
+
+Two corrections to the 2026-12-02 row for the old `Prices.prop1OnlyIf`:
+
+1. The "hypothesis their prose omits" was an artifact of my own too-wide
+   encoding, not a gap in their argument. The draft indexed acceptance directly
+   by valuations `N → K → ℝ`; the faithful encoding indexes by the type space `V`
+   with `valuation : V → K → ℝ`, which is exactly their `Λᵢ : Uᵢ ⇒ M`. With that
+   fix no extra hypothesis is needed and none was added.
+2. The "rectangle step" (`Σᵢ sSup = sSup Σᵢ`) never needed a lattice API. On a
+   finite fibre the suprema are attained, so the maximizers can be assembled
+   into a profile and the inequality is their efficiency hypothesis at that
+   profile — the finite case of the same move their product-rectangle argument
+   makes in general. `accepted` and `hasExistence` also lost an unused
+   `valuation` argument: acceptance depends on types, not values, which is
+   precisely why the fibre is a product.
 
 ---
 

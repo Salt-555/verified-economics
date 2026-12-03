@@ -276,11 +276,11 @@ Verify blocking findings yourself at the prompt before rewriting anything; when 
 | 0.3 Kiyotaki–Wright acquisition gate | ☑ PASSED — ledger §4; read from a third-party copy of the JSTOR pages, so re-check formulas against the publisher PDF before transcription |
 | 1.1 pin mathlib names / re-confirm absence | ☑ 2026-12-02 — ledger §5; two traps found (`mem_setOf_eq` deprecated, `iSup_pi` absent) |
 | 1.2 move spike into `Econ/Prices.lean` | ☑ 2026-12-02 — `Prices.firstWelfare_of_priceEquilibrium` clean, `lake build` green, ledger section added |
-| 1.3 two-agent scaffold | ☐ ← **next action** (cheap; then 1.4) |
-| 1.4 obligation (1) | ☐ |
-| 1.5 rectangle lemma | ☐ |
-| 1.6 obligation (2) + Proposition 1 | ☐ |
-| 1.7 scope note | ☐ |
+| 1.3 two-agent scaffold | ☒ superseded 2026-12-03 — `prop1` is proved for an arbitrary `[Fintype N]`, so no two-agent restriction was needed; the two-agent case is an instance, not a scaffold |
+| 1.4 obligation (1) | ☑ 2026-12-03 — `Prices.messagePrices_individual_optimal`, no efficiency hypothesis, no economics |
+| 1.5 rectangle lemma | ☑ in the finite case, by a different route — `messagePrices_attained` + assembling the per-agent maximizers into one profile (`sum_messagePrices_le_zero`). The general identity `Σᵢ sSup = sSup Σᵢ` was never needed and is **not** proved; do not claim it |
+| 1.6 obligation (2) + Proposition 1 | ☑ 2026-12-03 — `Prices.prop1` (iff, both directions), 9 declarations clean; commit `18da7f6` |
+| 1.7 scope note | ☐ ← **next action** (module docstring already names the added hypotheses; still owes the explicit "what this does NOT say" paragraph) |
 | 2 prices-counting result (discrete branch) | ☐ |
 | 3a barter combinatorics | ☐ |
 | 3b medium-of-exchange enumeration (KW 1989) | ☐ — gate passed, may start any time |
@@ -289,6 +289,6 @@ Verify blocking findings yourself at the prompt before rewriting anything; when 
 | 6 paper text | ☐ |
 | 7 publication ladder | ☐ blocked on Salt |
 
-**Last updated:** 2026-12-02 23:05 — verification wave #1 folded in. Corpus state: 18 commits, `Econ/Ricardo.lean` + `Econ/Reswitching.lean` green (25 declarations), gate self-testing, `drafts/PricesNecessary.lean` compiling with the FWT direction proved and `prop1OnlyIf` stated-not-proved. Next action: **Task 1.2** (move the spike into `Econ/Prices.lean`), and `Econ/Barter.lean` (3a) can start in parallel because it depends on no unverified statement.
+**Last updated:** 2026-12-03 — **Proposition 1 is proved and committed** (`18da7f6`): `Prices.prop1`, both directions, finite type spaces, nine declarations all on `[propext, Classical.choice, Quot.sound]`, gate ALL GATES PASS with the self-test rejecting planted shapes #1–#6 and the counter-control accepted. Corpus: `Econ/Ricardo.lean` + `Econ/Reswitching.lean` (25 declarations) + `Econ/Prices.lean` (9 + defs). The two hypotheses we add over their prose (`Fintype N`, `Fintype V` via a type space `V` with `valuation : V → K → ℝ`) are named in the file and in `docs/ledger.md`, together with two corrections of my own earlier claims. Adversarial review wave #2 (`deleg_159aeaec`: faithfulness-vs-source, and vacuity/triviality/circularity incl. a direct-revelation non-vacuity example) is in flight — fold its findings in before writing any paper text. Next actions: **1.7 scope note**, then **Phase 2** (the bit-counting branch: Prop 2 / Cor 1, `log |U*|` bits, `{0,1}`-valuations, dual `ṽ(S) = v(L) − v(L∖S)`), and **3b** (Kiyotaki–Wright 1989) remains independent and unblocked.
 
 **Session resume pointer:** read `docs/citations.md` first (ledger, statements, K–W model, mathlib audit, novelty), then this tracker, then run `bash scripts/check.sh`. Project root `~/.local/share/lean-math/mathlib-lab`; every command needs `export PATH="$HOME/.elan/bin:$PATH"`. Phase 1 code source: `drafts/PricesNecessary.lean`. Main source full text: `~/.hermes/cache/web/web.stanford.edu-78fb8d580c.md` (lossy on math glyphs — quotes of prose are safe, formulas are marked ⚠). Wave #1 raw reports: `~/.hermes/cache/delegation/subagent-summary-0-20261202_223858_789098.txt` (statement inventory) and the live transcripts `~/.hermes/cache/delegation/live/deleg_f3d568d6/task-{0..4}.log`. Related program of record: `.hermes/plans/2026-12-02_162042-lean-ricardo-then-reswitching.md` (capital-reversing / Wicksell file lives there; not dropped).

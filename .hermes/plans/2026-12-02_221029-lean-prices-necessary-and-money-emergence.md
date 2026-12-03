@@ -280,7 +280,9 @@ Verify blocking findings yourself at the prompt before rewriting anything; when 
 | 1.4 obligation (1) | ☑ 2026-12-03 — `Prices.messagePrices_individual_optimal`, no efficiency hypothesis, no economics |
 | 1.5 rectangle lemma | ☑ in the finite case, by a different route — `messagePrices_attained` + assembling the per-agent maximizers into one profile (`sum_messagePrices_le_zero`). The general identity `Σᵢ sSup = sSup Σᵢ` was never needed and is **not** proved; do not claim it |
 | 1.6 obligation (2) + Proposition 1 | ☑ 2026-12-03 — `Prices.prop1` (iff, both directions), 9 declarations clean; commit `18da7f6` |
-| 1.7 scope note | ☐ ← **next action** (module docstring already names the added hypotheses; still owes the explicit "what this does NOT say" paragraph) |
+| 1.7 scope note | ☑ 2026-12-03 — "Scope actually encoded" section in the file header: Existence is a hypothesis not a field, PP is definitional here, dead-message prices are `0` by the `sSup ∅` convention, and the pre-existing "What this file does not claim" section stands |
+| ★ review wave #2 (`deleg_159aeaec`) | ☑ 2026-12-03 — math verdict SOUND (no vacuity/circularity/sorry); four claim-hygiene defects fixed in `090f2e4`; direct-revelation non-vacuity witness added; one gate-detector bug found and fixed (DECL_RE blind to `[Cls]` binders) |
+| 2.0 per-agent type spaces (`V : N → Type`) | ☐ ← **prerequisite for Phase 2**. Their `U = U₁ × ⋯ × U_N` allows distinct `Uᵢ`; Corollary 1 ("for each `u₁ ∈ U₁` a dual `u₂ ∈ U₂`") cannot be stated in the current `Protocol`. Refactor first, re-run the gate, then count bits |
 | 2 prices-counting result (discrete branch) | ☐ |
 | 3a barter combinatorics | ☐ |
 | 3b medium-of-exchange enumeration (KW 1989) | ☐ — gate passed, may start any time |

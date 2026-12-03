@@ -107,7 +107,10 @@ class Poly:
 
     def roots_in(self, lo, hi):
         """Exact count of distinct real roots in the OPEN interval (lo, hi),
-        lo/hi Fractions, using the Sturm chain's sign-variation drop."""
+        lo/hi Fractions. The Sturm V-drop gives (lo, hi] semantics, so roots
+        sitting exactly on an endpoint are removed afterwards; without that
+        removal a root at hi is counted, which silently accepted bogus
+        'reswitching' driven by a root pinned at the Perron bound."""
         chain = self.sturm()
         if len(chain) < 2:
             return 0
@@ -124,7 +127,12 @@ class Poly:
                 s = s2
             return v
 
-        return v_at(Fraction(lo)) - v_at(Fraction(hi))
+        n = v_at(Fraction(lo)) - v_at(Fraction(hi))
+        if self.eval(lo) == 0:
+            n -= 1
+        if self.eval(hi) == 0:
+            n -= 1
+        return n
 
     def __repr__(self):
         return "(" + " + ".join(f"{a}*phi^{i}" for i, a in enumerate(self.c) if a) + ")"
@@ -225,11 +233,15 @@ def price_curve(A, l, phi):
 
 
 def rand_technique(rng, n=3, max_in=2, coef=(1, 2, 3, 4, 5), scale=10):
-    """Sparse nonneg input matrix A (a_ij = frac k/scale) and positive labour."""
+    """Sparse nonneg input matrix A (a_ij = k/scale) and positive labour.
+    A process may use ZERO produced inputs: forbidding that (as an earlier
+    version did with randint(1, max_in)) puts a hard floor of one nonzero per
+    process and makes the sampler structurally blind to the sparsest
+    reswitching pairs."""
     A = []
     for i in range(n):                       # process i produces commodity i
         row = [Fraction(0)] * n
-        k = rng.randint(1, max_in)
+        k = rng.randint(0, max_in)
         for j in rng.sample(range(n), k):
             row[j] = Fraction(rng.choice(coef), scale)
         A.append(row)

@@ -5,11 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# Sets permissions of the GITHUB_TOKEN. Pages/id-token are deliberately NOT granted:
+# see the note at the bottom of this file about why the template's docgen step is out.
 permissions:
   contents: read # Read access to repository contents
-  pages: write # Write access to GitHub Pages
-  id-token: write # Write access to ID tokens
 
 jobs:
   build:
@@ -25,4 +24,16 @@ jobs:
         # Safe by construction: no ${{ }} interpolation in the run command, so there
         # is no workflow-injection surface here -- it just runs the repo's own script.
         run: bash scripts/check.sh
-      - uses: leanprover-community/docgen-action@v1
+      # Deliberately omitted: leanprover-community/docgen-action@v1, the last step of
+      # the stock lean-action template. It does not check our proofs at all; it builds
+      # `:docInfo` for every dependency and publishes a documentation site. On this
+      # repository it failed on the FIRST push and every push since, with
+      #   Some required targets logged failures:
+      #     - mathlib:srcUri.github   - aesop:srcUri.github   - batteries:srcUri.github ...
+      # i.e. docgen trying to resolve source URIs for third-party packages, while our
+      # own Econ/ and Verified/ docInfo built fine. A red badge that measures somebody
+      # else's doc pipeline is worse than no badge, because it teaches readers to
+      # ignore the badge. If we ever want a doc site, it needs its own job, its own
+      # Pages permissions, and it must not be able to mark the proofs as failed.
+      # The two failures this comment records are runs 47154948216 and 47169074789.
+

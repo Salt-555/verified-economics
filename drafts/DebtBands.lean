@@ -3,6 +3,14 @@ import Mathlib
 /-!
 # The two-band divergence (Research Notes 2)
 
+**Status: QUARANTINED — this is not a result of this repository and we do not
+assert it.** The claim as originally put to us, that these two bands can *never*
+converge, is false as an unconditional statement. What survives is the conditional
+analysis below: divergence above a knife-edge, convergence below it. This file is
+outside the build and outside the claim set, and it is kept rather than deleted
+because recording a bad claim together with the reason it is bad is worth more
+than deleting the evidence.
+
 Salt's formulation: during inflationary expansions, the distance between the
 average worker's earnings and the growth of production keeps widening and the
 bands "can never converge".

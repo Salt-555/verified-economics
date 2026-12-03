@@ -80,6 +80,13 @@ Locators are printed page numbers of *JET* 129. ⚠ = formula reconstructed from
 
 ## 4. Kiyotaki–Wright: what the model actually is (from the read copy; formulas OCR-suspect)
 
+**Standing decision 2026-12-03 (Salt): no publisher PDF is available to him.** The
+⚠-flagged formulas therefore never enter the corpus as facts. Any later result that
+needs one must carry it as a **named hypothesis in the theorem statement**, listed in
+`docs/ledger.md` as unverified source content. If a future copy of the paper resolves
+one, the hypothesis is discharged in a commit that says so — we do not quietly
+upgrade a guess.
+
 Environment (§II): three indivisible commodities; continuum of agents in equal proportions of types 1,2,3; "type i agents derive utility only from the consumption of good i and are able to produce only good i\* ≠ i"; two specializations analyzed separately (Model A: 1\*=2, 2\*=3, 3\*=1; Model B: 1\*=3, 2\*=1, 3\*=2) and "these are not simply relabelings of the same economy". Storage cost ordering ⚠ `c_i3 > c_i2 > c_i1 > 0`; one unit storable at a time; utility `U_i`, production disutility `D_i`, discount `β ∈ (0,1)`; `u_i ≡ U_i − D_i`; Assumption A ⚠ `u_i > (c_ii* − c_ik)/(1−β)`; random pairwise matching, one-for-one swaps, no credit "since a given pair will meet again with probability zero"; `b ≡ β/3`.
 
 Strategy (§II, verbatim): "we restrict attention to strategies for i that depend only on the good j he has in inventory and the good k in the inventory of the agent with whom he is currently matched. Let τᵢ(j,k) = 1 if i wants to trade j for k, and zero otherwise. Then when type i with good j meets type h with good k, they trade if and only if ⚠ τᵢ(j,k)·τ_h(k,j) = 1." Optimality rule as printed: "τᵢ(j,k) = 1 iff V_ik > V_ij". Equilibrium = steady-state Nash (maximization + rational expectations on the inventory distribution). Their own note that this is a finite enumeration: "there are exactly eight ways to choose max(V_12,V_13), max(V_21,V_23), and max(V_31,V_32)". Degenerate no-trade equilibrium is explicitly set aside in a footnote.

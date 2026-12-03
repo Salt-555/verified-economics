@@ -512,6 +512,32 @@ settled here, which is why no declaration carries Menger's name.
 | `wieser_total_is_twelve` | none | "12, then, is the value of the three taken together" |
 | `wieser_excess_is_two` | none | "thus calculating two units too many" — 2 = (3 − 1) × 1 |
 
+# The least important use (`Econ/MarginalValue.lean`)
+
+Menger's law of value, on his own example. The point of the file is that his four quoted values come
+from one construction, and that the rule's output is invariant under re-labelling importance — so the
+model must be ordinal, and a differentiable-utility encoding is a different theory.
+
+Ten needs, ranked 10 down to 1 by `needRank`; `secured Q` is the greedy set of satisfactions available
+at `Q` units; `forgoneWithOneFewer Q` is his operational question; `unitValue Q` is the importance of
+what that difference contains.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `greedySet_invariant_under_strictMono` | none | **the ordinal content**: any strictly increasing re-labelling of importance leaves the secured set identical, so the rule's answer carries no cardinal information |
+| `secured_eq_univ_of_ge` | none | at least ten units secures every satisfaction the good can serve |
+| `forgone_eq_singleton` | none | between 1 and 10 units, dropping one unit costs exactly one satisfaction — the rank `11 − Q` one |
+| `unit_value_eq` | none | so a unit's value is `11 − Q`, computed, over the whole range his rule speaks on (his rule + our extrapolation, labelled) |
+| `seven_units_secures_seven` | none | his stipulation read off the construction: 7 units secure 7 satisfactions |
+| `menger_value_table` | none | his four sentences, checked: 7 → 4, 5 → 6, 3 → 8, 1 → 10 |
+| `unit_value_positive_iff` | none | **the scarcity threshold**: positive value exactly between one unit held and every need provided for |
+| `unit_value_of_surplus` | none | the free good: eleven units for ten needs, and a unit is worth nothing |
+| `unit_value_strictly_decreasing` | none | scarcer is dearer, strictly, over the whole range |
+| `menger_total_value_rises_as_supply_falls` | none | **ours, not his**: two extra units cost twelve units of total value in his numbering |
+
+All ten rest on `propext, Classical.choice, Quot.sound`. Nothing about prices, exchange, other agents
+or money appears; those are later chapters and separate map rows.
+
 # Gate probe declarations
 
 `Verified/Check.lean`. Three ordinary true propositions whose only job is to be a

@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and forty-two theorems about how trade, prices, money and capital work, each one checked by
+One hundred and fifty-two theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 142 -->
+<!-- theorem-count: 152 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -29,6 +29,7 @@ axioms each one rests on, for readers who want them.
   - [10. One fund, several processes: what a structure is, and what the sum hides](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides)
   - [11. One ruler, two scarce things: why a labour-time ledger cannot work](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work)
   - [12. Counting the same surplus three times](#12-counting-the-same-surplus-three-times)
+  - [13. The least important use sets the price of every unit](#13-the-least-important-use-sets-the-price-of-every-unit)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -73,6 +74,7 @@ part of this repository, documented rather than hidden.
 | [10](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides) | What several processes demand together, and the one thing that can make a total need rise | proved; both of section 9's counterexamples shown to be sums of ordinary processes | `Econ/Processes.lean` (9) |
 | [11](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work) | A score built on one factor cannot decide executability when another factor is scarce — and can when it is absent | proved, with Mises's own P/Q numbers and the exact condition stated as an if and only if | `Econ/Calculation.lean` (10) |
 | [12](#12-counting-the-same-surplus-three-times) | Valuing each cooperating thing by what losing it would cost overstates the whole, by (n − 1) copies of the surplus | proved, in Wieser's own numbers (his 12 against a return of 10), with the exact condition for when the method is right | `Econ/LossImputation.lean` (10) |
+| [13](#13-the-least-important-use-sets-the-price-of-every-unit) | What a unit of a stock is worth is set by its least important use — and the numbers used to describe importance cannot change the answer | proved on Menger's own example: his four quoted values (7 units → 4, 5 → 6, 3 → 8, 1 → 10) come out of one definition rather than four stipulations, plus the exact point where a good stops being scarce | `Econ/MarginalValue.lean` (10) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -1148,6 +1150,116 @@ theorem wieser_loss_per_element (i : Fin 3) : elementLoss 3 10 wieserOutside i =
 theorem wieser_total_is_twelve : lossImputationTotal 3 10 wieserOutside = 12
 
 theorem wieser_excess_is_two : lossImputationTotal 3 10 wieserOutside - 10 = 2
+```
+</details>
+
+## 13. The least important use sets the price of every unit
+
+This is the move that started the marginalist revolution, and it arrives as a question about a farmer
+with a bin of grain. Carl Menger, *Principles of Economics* (1871), chapter II, printed pp. 130–133;
+the free-good discussion a few pages later, pp. 139–140.
+
+Menger lets the farmer's needs for grain run from the most important to the least, and describes them
+in his own words as "ranging from an importance of 10 to an importance of 1". Ten units would cover
+every one of them. He has seven. So what is *one* of those seven bushels worth to him?
+
+Not the most important thing the grain does. With six bushels he would still cover the six most
+important needs, so the thing he would actually give up is the seventh — the least important need he
+currently covers at all. That is the whole idea, and Menger states it as the law: the value of any
+part of the stock "is equal to the importance to him of the satisfactions of least importance among
+those assured by the whole quantity." With seven units that is the use he labelled 4, and he says the
+number out loud.
+
+Then he states three more cases without changing anything else: with **5** units each unit is worth
+**6**; with **3** units, **8**; with a **single** unit, **10**. Four sentences in a row, each one
+asserted. Our question was whether those four numbers can be *computed* from a single construction
+instead of stipulated four times.
+
+They can. The construction is only what he already described. Line his needs up by importance. With
+`Q` units he secures the `Q` most important satisfactions — that is his rule for how an economizer
+spends anything, "they will first satisfy... those needs whose satisfaction has the greatest
+importance... any further remainder will be applied consecutively to the satisfaction of needs that
+come next in degree of importance." Now ask his question, which is his own operational test: which
+satisfaction would go unattained with one unit fewer? Subtract the set he could secure at `Q − 1` from
+the set he secures at `Q`; whatever is left over is what the unit is worth. Run that on his four
+quantities and the definition returns **4, 6, 8, 10**. Same code path for all four. And it keeps
+going where he stops: at any quantity from 1 to 10 it returns eleven minus the number of units.
+
+The second result is the one that decides how Menger should be modelled at all. His 10, 9, 8, ... are
+*labels for the order*, not amounts of some stuff called utility — our own program map flagged that
+distinction years before we had a theorem about it. Here it is as a theorem: relabel the importance of
+every need by **any** strictly increasing scheme whatsoever — 10..1, or 1, 2, 4, 7, 11, ..., or
+1000, 900, 800, ... — and the set of needs the greedy rule secures is identical, unit for unit. The
+answer the rule gives therefore carries no information beyond the ordering. Which is exactly why
+handing Menger a smooth utility function is a change of theory: such a model can answer questions
+("how much more important is this than that?") whose answers his procedure throws away, and then
+attributes them to him.
+
+The free good comes out of the same definition, and as an if and only if. A unit has positive value
+**exactly** when the holder has at least one unit and no more than there are needs to serve. One unit
+more than the number of needs and the value is zero — which is his explanation of why "a pound of
+drinking water has no value whatsoever to us under ordinary circumstances": no human need would go
+unsatisfied if you could not command that particular pound. His own desert counterexample (a
+traveller's pound of water worth more than a pound of gold) is not a hole in the rule; it is a change
+of needs, which our model represents by changing the need set rather than by softening the law. The
+file says this instead of quietly tidying it.
+
+Three things are ours and are labelled as ours in the file header. The formula "eleven minus the
+quantity" is our extrapolation from his four cases plus his rule — he never writes it. The comparison
+of the *total* value of two stocks is ours; he never compares stocks. And the ten needs with
+importances 10 down to 1 are his stipulation for this one example, so nothing here claims that needs
+come in tens or that the labels are evenly spaced. What is not in the file at all: prices, exchange,
+other people, and money. This is one person and one good. Menger's price theory is later in the same
+chapter, and it is a separate row in our program map.
+
+<details>
+<summary><b>Exact statement and axioms (10 results)</b></summary>
+
+File: [`Econ/MarginalValue.lean`](Econ/MarginalValue.lean). `greedySet`, `needRank`, `secured`,
+`forgoneWithOneFewer` and `unitValue` are definitions — the last four build Menger's own operational
+question, "what would be unattained with one unit fewer"; the 10 theorems are the counted results.
+`secured_eq_univ_of_ge` and `forgone_eq_singleton` are the two set identities that make the numerals
+computable rather than asserted, and they are stated as lemmas so the singleton step is checked and
+not assumed. **All 10 results rest on `propext, Classical.choice, Quot.sound` and nothing else**; no
+analysis, no probability, no economics beyond the greedy selection itself.
+
+```lean
+def greedySet {α : Type} [Fintype α] [LinearOrder α]
+    (importance : α → ℕ) (Q : ℕ) : Finset α
+
+theorem greedySet_invariant_under_strictMono {α : Type} [Fintype α] [LinearOrder α]
+    (importance : α → ℕ) (φ : ℕ → ℕ) (hφ : StrictMono φ) (Q : ℕ) :
+    greedySet (fun a => φ (importance a)) Q = greedySet importance Q
+
+def needRank : Fin 10 → ℕ
+
+def secured (Q : ℕ) : Finset (Fin 10)
+
+def forgoneWithOneFewer (Q : ℕ) : Finset (Fin 10)
+
+def unitValue (Q : ℕ) : ℕ
+
+theorem seven_units_secures_seven : (secured 7).card = 7
+
+theorem menger_value_table :
+    unitValue 7 = 4 ∧ unitValue 5 = 6 ∧ unitValue 3 = 8 ∧ unitValue 1 = 10
+
+theorem secured_eq_univ_of_ge (Q : ℕ) (h : 10 ≤ Q) : secured Q = Finset.univ
+
+theorem forgone_eq_singleton (Q : ℕ) (h1 : 1 ≤ Q) (h2 : Q ≤ 10) :
+    forgoneWithOneFewer Q = {⟨Q - 1, by omega⟩}
+
+theorem unit_value_eq (Q : ℕ) (h1 : 1 ≤ Q) (h2 : Q ≤ 10) : unitValue Q = 11 - Q
+
+theorem unit_value_positive_iff (Q : ℕ) : 0 < unitValue Q ↔ 1 ≤ Q ∧ Q ≤ 10
+
+theorem unit_value_of_surplus : unitValue 11 = 0
+
+theorem unit_value_strictly_decreasing {Q₁ Q₂ : ℕ} (h1 : 1 ≤ Q₁) (hQ : Q₁ < Q₂) (h2 : Q₂ ≤ 10) :
+    unitValue Q₂ < unitValue Q₁
+
+theorem menger_total_value_rises_as_supply_falls :
+    5 * unitValue 5 > 7 * unitValue 7
 ```
 </details>
 

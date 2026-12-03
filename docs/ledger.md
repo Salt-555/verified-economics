@@ -52,16 +52,23 @@ the text's own numbers, in the two sentences quoted in `Econ/Ricardo.lean`.
 | Declaration | What it needs | Reads as |
 |---|---|---|
 | `costDiff_factorises` | none | unit-cost difference is `-R((R-2)(R-3))`, exact |
+| `switch_points_independent_of_wage` | `0 < w` | scaling both costs by a wage changes no switch point |
 | `A_cheaper_at_zero_interest` | none | at `R = 1` cost is embodied labour: 10 < 12 |
 | `A_cheaper_below_first_switch` | `1 ≤ R`, `R < 2` | A cost-minimising below the first switch |
 | `B_cheaper_between_switches` | `2 < R`, `R < 3` | B cost-minimising between the switches |
 | `A_cheaper_above_second_switch` | `3 < R` | A cost-minimising again above the second switch |
 | `reswitching` | none | A at `R = 3/2`, B at `R = 5/2`, A at `R = 4` |
 | `switch_iff` | `1 ≤ R` | the switch points are exactly 2 and 3, no others |
+| `quad_not_three_roots` | not all three coefficients zero | a non-zero quadratic has at most two roots |
+| `at_most_two_switch_points` | the two methods differ; `0 < R₁,R₂,R₃` | the paper's general "up to two" bound, proved for arbitrary coefficients |
 | `duration_first_switch` | none | `Θ_A = 21/10 > 2 = Θ_B` at `R = 2` |
 | `duration_second_switch` | none | `Θ_A = 71/32 < 37/16 = Θ_B` at `R = 3` |
 | `affine_one_crossing_only` | `r₁ < r₂ < r₃` | an affine function cannot be negative at both ends and positive between |
 | `no_reswitching_under_simple_interest` | three strict cost inequalities | the same coefficients cannot reswitch under simple interest |
+
+`quad_not_three_roots` is not `private` on purpose: a `private theorem` inside a
+`namespace` elaborates to a `_private.Econ.Reswitching.N` name, which makes the
+`#print axioms` ledger unreadable.
 
 ## What this ledger is asserting about hypotheses
 
@@ -84,6 +91,22 @@ the text's own numbers, in the two sentences quoted in `Econ/Ricardo.lean`.
 - No utility, welfare, demand, or equilibrium concept appears. Technique choice
   here means literally "lower unit cost at the given interest factor", which is
   the source's own phrasing ("cost-minimising method").
+- `at_most_two_switch_points` is stated for positive interest factors only, since
+  the common factor `R` is cancelled from the comparison. It needs the two methods
+  to differ: identical methods have equal cost at every rate.
+- What this file does **not** prove, so nobody reads more into it than the kernel
+  grants: the *neighbourhood* form of the `Θ` ordering (the two `duration_*` rows
+  are point-values at `R = 2` and `R = 3`; the source asserts an open-interval
+  ordering), the paper's net-output-per-worker paradox (his eqs. (12)-(13), prop.
+  3), and anything requiring produced means of production — no wage-profit
+  frontier, no aggregate capital reversing. The two `duration_*` rows and the
+  `Θ` definition are also the only places where the paper's notation `Θ` is
+  interpreted at all.
+- The definition of reswitching quoted in the module docstring quantifies over
+  pairs `(r, w)` and says "most profitable". Everything proved here is at a fixed
+  wage and says "lower unit cost". That is the source's operative criterion, and
+  `switch_points_independent_of_wage` shows the wage choice cannot hide a switch
+  in this model, but the two statements are not the same statement.
 
 ## Source
 

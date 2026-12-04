@@ -507,13 +507,14 @@ settled here, which is why no declaration carries Menger's name.
 
 | Declaration | What it needs | Reads as |
 |---|---|---|
-| `sum_erase_eq_total_sub` | none | bookkeeping, and it is a theorem because this pinned mathlib has no additive `sum_erase` (see C21): the outside total less one element's own earnings is the sum over the rest |
+| `sum_erase_eq_total_sub` | none | bookkeeping: mathlib's `Finset.sum_erase_eq_sub` at `s = Finset.univ`, kept named because two proofs use the instance. The earlier cell here claimed the lemma was absent from the pinned library — **that claim was wrong**, corrected in C21 |
 | `lossImputationTotal_eq` | none | the accounting identity: summing each element's loss gives `nR` less `(n − 1)` copies of the outside total, since each re-employment is counted in every loss but its own |
-| `lossImputation_excess_eq_pred_mul_surplus` | none | **the footnote as algebra**: the excess over the return is `(n − 1)` copies of the undivided surplus `R − Σw` |
-| `lossImputation_exceeds_return` | none | so with several elements and a positive surplus the reckoning exceeds the best possible return |
+| `lossImputation_excess_eq_pred_mul_surplus` | none | **our n-general form of his footnote** (he states the single instance "three times instead of only once", n = 3): the excess over the return is `(n − 1)` copies of the undivided surplus `R − Σw` |
+| `lossImputation_exceeds_return` | `2 ≤ n`; `Σw < R` | with several elements and a positive surplus the reckoning exceeds the return of the combination under consideration. Both hypotheses are load-bearing: at `n = 1` the reckoning equals `R` exactly, and dropping `Σw < R` is refuted by three elements at 20 each |
 | `lossImputation_exact_iff` | none | and it is exact **iff** there is one element or no surplus — the missing condition, not a vagueness |
-| `less_fallback_higher_valuation` | none | Wieser's p. 84 reductio: better outside options make the same possession worth less under this reckoning |
+| `less_fallback_higher_valuation` | `2 ≤ n`; `Σw₂ < Σw₁` | the reported half of Wieser's p. 84 passage: better outside options make the reckoned total smaller. The `2 ≤ n` is needed — at `n = 1` every reckoning equals `R`, so no strict ordering is available |
 | `wieser_outside_return` | none | his stipulation: three elements at 3 each = 9 |
+| `wieser_surplus_is_one` | none | "In our example the surplus equals 1 (10-9)" — the number the excess is a multiple of, stated rather than left implicit |
 | `wieser_loss_per_element` | none | "The loss, therefore, amounts finally to 4, and this is true indifferently of any of the three goods" |
 | `wieser_total_is_twelve` | none | "12, then, is the value of the three taken together" |
 | `wieser_excess_is_two` | none | "thus calculating two units too many" — 2 = (3 − 1) × 1 |

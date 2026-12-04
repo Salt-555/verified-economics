@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and sixty-eight theorems about how trade, prices, money and capital work, each one checked by
+One hundred and sixty-nine theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 168 -->
+<!-- theorem-count: 169 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -74,7 +74,7 @@ part of this repository, documented rather than hidden.
 | [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack — and wrong in the other direction too | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (12) |
 | [10](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides) | What several processes demand together, and the one thing that can make a total need rise, at any date and not just the first | proved; both of section 9's counterexamples shown to be sums of ordinary processes, and the horizon our own test reads is named as a limitation | `Econ/Processes.lean` (14) |
 | [11](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work) | A score built on one factor cannot decide executability when another factor is scarce — and can when it is absent | proved, with Mises's own P/Q numbers, the exact condition stated as an if and only if, and the rent his example turns out to need | `Econ/Calculation.lean` (11) |
-| [12](#12-counting-the-same-surplus-three-times) | Valuing each cooperating thing by what losing it would cost overstates the whole, by (n − 1) copies of the surplus — but only when the broken combination really does return nothing | proved, in Wieser's own numbers (his 12 against a return of 10), with the exact condition for when the method is right, and with the assumption it rests on made a variable: let one unit survive each breakage and his own numbers land at 9, below the return | `Econ/LossImputation.lean` (16) |
+| [12](#12-counting-the-same-surplus-three-times) | Valuing each cooperating thing by what losing it would cost overstates the whole, by (n − 1) copies of the surplus — but only when the broken combination really does return nothing | proved, in Wieser's own numbers (his 12 against a return of 10), with the exact condition for when the method is right, and with the assumption it rests on made a variable: let one unit survive each breakage and his own numbers land at 9, below the return | `Econ/LossImputation.lean` (17) |
 | [13](#13-the-least-important-use-sets-the-price-of-every-unit) | What a unit of a stock is worth is set by its least important use — and the numbers used to describe importance cannot change the answer | proved on Menger's own example: his four quoted values (7 units → 4, 5 → 6, 3 → 8, 1 → 10) come out of one definition rather than four stipulations, plus the exact point where a good stops being scarce | `Econ/MarginalValue.lean` (10) |
 | [14](#14-every-bill-paid-in-full-wiesers-system-of-imputation) | Pricing several cooperating things at once: the bills come to exactly the product's value, and one set of numbers is the only one that can | proved on Wieser's own three equations and his own answer (40, 60, 70), with the one-equation case that does not determine anything | `Econ/ImputationSystem.lean` (4) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
@@ -1585,8 +1585,9 @@ theorem rent_restores_the_ranking (ρ : ℝ) : valueAt ρ P > valueAt ρ Q ↔ 1
 
 ## 12. Counting the same surplus three times
 
-This one is an economist correcting his predecessor with arithmetic, and it is the closest thing in
-the marginal-value literature to a refutation. Friedrich von Wieser, *Natural Value* (1889), Book
+This one is an economist correcting his predecessor with arithmetic — arithmetic alone, which is
+why it is the one passage in this part of the literature we could check line by line rather than
+argue about. Friedrich von Wieser, *Natural Value* (1889), Book
 III, printed pp. 83–85.
 
 Three productive elements sit in the best combination available to them, which returns **10**.
@@ -1594,8 +1595,9 @@ Employed separately in other groups they would earn 3 each, so **9** between the
 therefore beats the sum of the parts' outside options by exactly **1** — a surplus that belongs to
 the combination, not to any one element.
 
-Now ask, as Carl Menger asked, what each element is worth, and answer with his method: measure it by
-what you would lose if you lost it. Lose one element and the combination is destroyed, costing 10,
+Now ask what each element is worth, and answer the way Wieser says the method answers: measure it
+by what you would lose if you lost it. Whose method it actually was is a question about a different
+book, and the file says so about itself. Lose one element and the combination is destroyed, costing 10,
 but the other two still earn their 3 each elsewhere, so 6 comes back. The loss is **4**. Wieser:
 "and this is true indifferently of any of the three goods. **12, then, is the value of the three
 taken together. But this is impossible**, since, when most profitably employed, they can give only a
@@ -1643,13 +1645,18 @@ positive theory is right; it shows his predecessor's procedure cannot be, on the
 refutation is about.
 
 <details>
-<summary><b>Exact statement and axioms (16 results)</b></summary>
+<summary><b>Exact statement and axioms (17 results)</b></summary>
 
-File: [`Econ/LossImputation.lean`](Econ/LossImputation.lean). `elementLoss`, `lossImputationTotal`, `wieserOutside`, `elementLossWithResidual`, `lossImputationTotalWithResidual` and `wieserResidual` are definitions; the 16 theorems are the counted results. `sum_erase_eq_total_sub` is bookkeeping — it is a theorem rather than a library call
-because this pinned mathlib has no additive "sum over `s` with one element removed" lemma under that
-name; the nearest is `sum_erase_add`, which is what its proof uses. **All 16 results rest on
-`propext, Classical.choice, Quot.sound` and nothing else**; there is no order theory, no analysis and
-no economics in the proofs beyond the accounting. The residual-return results are the same bookkeeping with one more sum in it.
+File: [`Econ/LossImputation.lean`](Econ/LossImputation.lean). `elementLoss`, `lossImputationTotal`,
+`wieserOutside`, `elementLossWithResidual`, `lossImputationTotalWithResidual` and `wieserResidual`
+are definitions; the 17 theorems are the counted results. `sum_erase_eq_total_sub` is bookkeeping:
+its proof is one line of mathlib (`Finset.sum_erase_eq_sub`, the `to_additive` sibling of
+`prod_erase_eq_div`). The earlier sentence on this page said the pinned library has no such lemma --
+that was my grep's limitation, not the library's, and the retraction is on the record in
+`docs/citations.md`. **All 17 results rest on `propext, Classical.choice, Quot.sound` and nothing
+else**; no analysis, no topology and no probability enters, and the only order facts used are
+comparisons of finite sums. The residual-return results are the same bookkeeping with one more sum
+in it.
 
 Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
@@ -1682,6 +1689,8 @@ theorem less_fallback_higher_valuation (n : ℕ) (R : ℝ) (w₁ w₂ : Fin n �
 def wieserOutside : Fin 3 → ℝ := fun _ => 3
 
 theorem wieser_outside_return : ∑ j : Fin 3, wieserOutside j = 9
+
+theorem wieser_surplus_is_one : (10 : ℝ) - ∑ j : Fin 3, wieserOutside j = 1
 
 theorem wieser_loss_per_element (i : Fin 3) : elementLoss 3 10 wieserOutside i = 4
 

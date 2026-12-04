@@ -89,7 +89,16 @@ structure Bundle where
   mat : ℕ
 
 /-- **Feasibility against two supplies.** Both factors must be available; `S` records how much of
-each there is. -/
+each there is.
+
+**A modelling choice, stated rather than left implicit.** `S.labour` bounds *direct* hours, while
+`embodied` ranks on direct *plus* embodied hours. Mises imposes no labour-supply constraint at all —
+the only scarcity in his text is the material — so this bound is ours, an exhibit device. It is also
+inert for the exhibited pair: in the alternative accounting, where the budget bounds *total* embodied
+hours (`embodied 1 x ≤ L` together with `x.mat ≤ M`), the same supply pair separates the same two
+commodities. Both readings were compiled — `fits ⟨9,1⟩` holds of `⟨9,1⟩` and fails of `⟨8,2⟩`, and the
+total-hours version at `L = 10`, `M = 1` holds of `⟨9,1⟩` and fails of `⟨8,2⟩` — which is why the
+choice is disclosed here and not defended as a claim about the source. -/
 @[expose] def fits (S : Bundle) (x : Bundle) : Prop :=
   x.labour ≤ S.labour ∧ x.mat ≤ S.mat
 

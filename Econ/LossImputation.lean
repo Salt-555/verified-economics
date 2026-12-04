@@ -116,11 +116,15 @@ def elementLoss (n : ℕ) (R : ℝ) (w : Fin n → ℝ) (i : Fin n) : ℝ :=
 def lossImputationTotal (n : ℕ) (R : ℝ) (w : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, elementLoss n R w i
 
-/-- The outside return of all `n` elements, minus what one of them earns. -/
+/-- The outside return of all `n` elements, minus what one of them earns. This is
+mathlib's `Finset.sum_erase_eq_sub` read at `s = Finset.univ`, and it is kept as a named
+declaration only because two proofs below use that instance. An earlier version of this file's
+fold-out claimed the lemma was absent from the pinned mathlib and that `sum_erase_add` was "the
+nearest"; that was my grep's limitation, not the library's -- see `docs/citations.md` C21
+correction. -/
 theorem sum_erase_eq_total_sub (n : ℕ) (w : Fin n → ℝ) (i : Fin n) :
-    ∑ j ∈ Finset.univ.erase i, w j = ∑ j : Fin n, w j - w i := by
-  have h := sum_erase_add (s := Finset.univ) (f := w) (a := i) (Finset.mem_univ i)
-  linarith
+    ∑ j ∈ Finset.univ.erase i, w j = ∑ j : Fin n, w j - w i :=
+  Finset.sum_erase_eq_sub (Finset.mem_univ i)
 
 /-- **The accounting identity behind Wieser's example.** Summing each element's loss gives `nR` less
 `(n − 1)` copies of the outside total: every element's re-employment is counted in `n − 1` different
@@ -153,8 +157,11 @@ theorem lossImputation_exceeds_return (n : ℕ) (R : ℝ) (w : Fin n → ℝ)
   exact mul_pos (by linarith) (sub_pos.mpr hR)
 
 /-- **Exactly when the procedure is right:** one element, or no surplus to divide. This is the
-sharpest thing the example supports — Menger's reckoning is not merely large, it is exact under a
-condition one can check. -/
+sharpest thing the example supports — the reckoning is not merely large, it is exact under a
+condition one can check. No `1 ≤ n` hypothesis appears, and none is needed: at `n = 0` both sides
+reduce to `R = 0`, so the empty element-set is absorbed into the "no surplus" disjunct. That
+instance is economically meaningless data rather than a false case, which is why the unconditional
+form is stated. -/
 theorem lossImputation_exact_iff (n : ℕ) (R : ℝ) (w : Fin n → ℝ) :
     lossImputationTotal n R w = R ↔ (n = 1 ∨ R = ∑ j : Fin n, w j) := by
   rw [lossImputationTotal_eq, ← sub_eq_zero]
@@ -188,6 +195,12 @@ def wieserOutside : Fin 3 → ℝ := fun _ => 3
 /-- "the three elements accordingly now produce a return amounting to 9 units of value" -/
 theorem wieser_outside_return : ∑ j : Fin 3, wieserOutside j = 9 := by
   simp [wieserOutside, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+  norm_num
+
+/-- "In our example the surplus equals 1 (10-9)" — the quantity the method counts once per element.
+Stated rather than left implicit, because it is the number the whole excess is a multiple of. -/
+theorem wieser_surplus_is_one : (10 : ℝ) - ∑ j : Fin 3, wieserOutside j = 1 := by
+  rw [wieser_outside_return]
   norm_num
 
 /-- "The loss, therefore, amounts finally to 4, and this is true indifferently of any of the three
@@ -305,6 +318,7 @@ theorem wieser_residual_understates_return :
 #print axioms lossImputation_exact_iff
 #print axioms less_fallback_higher_valuation
 #print axioms wieser_outside_return
+#print axioms wieser_surplus_is_one
 #print axioms wieser_loss_per_element
 #print axioms wieser_total_is_twelve
 #print axioms wieser_excess_is_two

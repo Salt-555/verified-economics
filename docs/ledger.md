@@ -518,12 +518,15 @@ settled here, which is why no declaration carries Menger's name.
 | `wieser_loss_per_element` | none | "The loss, therefore, amounts finally to 4, and this is true indifferently of any of the three goods" |
 | `wieser_total_is_twelve` | none | "12, then, is the value of the three taken together" |
 | `wieser_excess_is_two` | none | "thus calculating two units too many" — 2 = (3 − 1) × 1 |
-| `lossImputationTotalWithResidual_eq` | none | with a surviving share `rho i` per breakage the reckoning is `nR - (n-1)Σw - Σrho`: the outside options still get counted `n-1` times, and each survivor is subtracted once |
-| `lossImputationTotal_eq_zero_residual` | none | the reckoning defined at the head of this section **is** the residual version at `rho = 0`. That is the assumption the audit found unflagged, now an equation in the file |
+| `lossImputationTotalWithResidual_eq` | none | with a surviving share `rho i` per breakage the reckoning is `nR - (n-1)Σw - Σrho`: the outside options still get counted `n-1` times, and each survivor is subtracted once. `rho` carries **no** guardrail in this file (no `0 ≤ rho ≤ R`), so these are identities over a free parameter, not a model with a reading forced |
+| ~~`lossImputationTotal_eq_zero_residual`~~ | — | **deleted 2026-12-04**: a one-`simp` unfolding of four definitions, shipped as a counted result against this repo's own rule, with no use sites. Its content — the section's first reckoning *is* the zero-residual case — is definitional and needs no theorem |
 | `lossImputation_excess_with_residual` | none | the excess over the return is `(n-1)(R - Σw) - Σrho` — the surplus copies less what stays standing |
-| `residual_exceeds_return_iff` | none | `R <` the reckoning `↔ Σrho < (n-1)(R - Σw)`. The over-count is not unconditional: it is a statement about how much survives |
+| `lossImputation_exceeds_return_with_residual_iff` | none | `R <` the reckoning `↔ Σrho < (n-1)(R - Σw)`. The over-count is not unconditional: it is a statement about how much survives. Renamed from `residual_exceeds_return_iff`, which named a residual as the thing exceeding nothing |
+| `lossImputation_equals_return_with_residual_iff` | none | the equality locus: the reckoning lands exactly on the return `↔ Σrho = (n-1)(R - Σw)`. On his three elements `rho ≡ 2/3` is exact with a positive surplus, so exactness in this family has its own locus |
+| `survival_at_the_surplus_is_the_outside_total` | none | set each survivor to the whole surplus — which is 1 on his numbers, so this **is** `wieserResidual` — and the reckoning is exactly the outside total, for every `n`, `R`, `w`. The honest read of the 9 below |
+| `outside_options_shrinking_restores_the_excess` | `1/6 < δ` | his p. 84 sentence about co-operating goods (“deprive the others also of a portion of their effect”) formalized: shorten each re-employed element's outside option from 3 to `3 - δ` and the reckoning is `9 + 6δ`, back above 10. The relaxation the text points at runs the other way from `rho` |
 | `wieser_residual_total_is_nine` | none | his three elements, his outside options, a surviving unit of **our** choosing (his example assumes none): the reckoning comes to 9, not 12 |
-| `wieser_residual_understates_return` | none | and 9 < 10, so on his own numbers the direction of his complaint reverses. What this section refutes is the method applied to fully-breaking combinations |
+| `wieser_residual_understates_return` | none | and 9 < 10. What reverses is the **sign of (reckoning − return)**: the surplus copies his footnote complains of are still in the arithmetic, at −1 = 2 − 3 (`lossImputation_excess_with_residual`). The earlier wording here said his complaint itself reverses, and that was wrong |
 
 # The least important use (`Econ/MarginalValue.lean`)
 

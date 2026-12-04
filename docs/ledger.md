@@ -481,8 +481,8 @@ claim and for the retired "only binding constraint" slogan.
 | Declaration | What it needs | Reads as |
 |---|---|---|
 | `metric_decides_iff_constant_on_fibres` | none | a score can decide a predicate **iff** the predicate is constant on the score's fibres — the exact condition, and the only "if and only if" this file states |
-| `no_metric_only_criterion` | `propext` | derived from the row above: if the score ties two bundles that feasibility separates, no test on the score decides feasibility |
-| `one_factor_world_metric_decides` | none | with the second factor absent from every candidate, the labour number decides — a sufficient case, labelled as one |
+| `no_metric_only_criterion` | none | derived from the row above: if the score ties two bundles that feasibility separates, no test on the score decides feasibility |
+| `one_factor_world_metric_decides` | `propext` | with the second factor absent from every candidate, the labour number decides — a sufficient case, labelled as one |
 | `unit_of_a_costs_one_hour` | none | Mises's stipulation that a unit of `a` costs one hour, written down |
 | `mises_PQ_equivalent_in_labour_terms` | none | his numbers: P = 8 h + 2 `a`, Q = 9 h + 1 `a`, both 10 socially necessary hours |
 | `mises_PQ_differ_in_material` | none | and they differ in material: `Q.mat < P.mat` |

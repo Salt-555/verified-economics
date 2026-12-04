@@ -111,8 +111,11 @@ theorem metric_decides_iff_constant_on_fibres {α : Type} (feas : α → Prop) (
 
 /-- **If the metric identifies two bundles that feasibility separates, no test on the metric
 decides feasibility.** A test reads the metric and nothing else, so equal metric values must get
-equal verdicts — and here they do not. This is the whole content of Mises's "it leaves the
-employment of material factors of production out of account," and it is the forward direction of
+equal verdicts — and here they do not. This is the **executability** content of Mises's "it leaves the
+employment of material factors of production out of account"; we do not claim it is the whole of what
+he meant, because the sentence he draws from that example ("in value terms P is more valuable than Q.
+The former is false", printed p. 28) is a claim about comparative value, and no value concept is
+defined in this file — see the Faithfulness section above. It is the forward direction of
 `metric_decides_iff_constant_on_fibres` read against a separating pair: the characterization is the
 load-bearing result and this is its corollary, not a second idea. -/
 theorem no_metric_only_criterion {α : Type} (feas : α → Prop) (metric : α → ℕ)

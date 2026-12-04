@@ -101,7 +101,7 @@ def statement_part(text):
 
 def parse_source(path):
     """name -> {kind, text}: text runs from the declaration head to its end."""
-    lines = path.read_text().split("\n")
+    lines = path.read_text(encoding="utf-8").split("\n")
     mask = code_mask(lines)
     heads = [i for i, l in enumerate(lines) if mask[i] and DECL_HEAD.match(l)]
     out = {}
@@ -178,7 +178,7 @@ def main():
     if not readme_p.exists():
         print(f"  FAIL P1: no README.md under {prose}")
         return 1
-    readme = readme_p.read_text()
+    readme = readme_p.read_text(encoding="utf-8")
 
     sources = {}
     for pat in ("Econ/*.lean", "Verified/*.lean"):
@@ -311,8 +311,23 @@ def main():
     print("== P1b docs/ledger.md names ==")
     ledger = prose / "docs/ledger.md"
     if ledger.exists():
-        rows = re.findall(r"(?m)^\|\s*`([A-Za-z][A-Za-z0-9_']*)`\s*\|", ledger.read_text())
-        ghosts = sorted({r for r in rows if r not in owner})
+        rows = re.findall(
+                r"(?m)^\|\s*`([^`\s]+)`\s*\|", ledger.read_text(encoding="utf-8"))
+        # A ledger row may name a declaration through its module (`Medium.eight_ways`).
+        # The corpus declares bare names inside a namespace, so strip a leading module
+        # name that matches a corpus file before the lookup. Until 2026-12-04 the name
+        # pattern was ASCII-only, so every qualified row failed to match AT ALL and 27
+        # names went unchecked while P1b printed a green "all names exist". A rule that
+        # silently skips its hardest inputs is worse than a missing rule.
+        modules = {pathlib.Path(rel).stem for rel in sources}
+
+        def declared(nm: str) -> bool:
+            if nm in owner:
+                return True
+            head, _, tail = nm.partition(".")
+            return head in modules and tail in owner
+
+        ghosts = sorted({r for r in rows if not declared(r)})
         if ghosts:
             print(f"  FAIL P1b: ledger.md cites {len(ghosts)} name(s) the corpus does not "
                   f"declare: {ghosts}")
@@ -324,7 +339,7 @@ def main():
     print(f"== P3 no unqualified verbatim claim beside a {WARN}-flagged source ==")
     hits = 0
     for md in [readme_p] + sorted((prose / "docs").glob("*.md")):
-        for para in re.split(r"\n\s*\n", md.read_text()):
+        for para in re.split(r"\n\s*\n", md.read_text(encoding="utf-8")):
             if WARN not in para:
                 continue
             low = para.lower()

@@ -67,7 +67,16 @@ allowed_names=' propext Classical.choice Quot.sound '
 # prime-bearing name is a legal theorem that this rule would silently stop
 # counting. That is the silent direction, so the class was widened rather than the
 # theorem renamed to suit the tool.
-DECL_RE="^(public +)?(theorem|lemma) +[A-Za-z0-9_']+ *([[(]|[{:}]|\$)"
+# The identifier class is deliberately NEGATED ("anything that is not a space, a
+# bracket, a brace, a colon or a $") rather than `[A-Za-z0-9_']+`. On 2026-12-04 CI
+# went red with "10 declarations but 11 '#print axioms' lines" on
+# Econ/Calculation.lean while every local run was green: the runner's locale is
+# C/POSIX, and under LC_ALL=C the ASCII class refuses to match the name
+# `pq_feasibility_differs_at_S₀`, so one theorem silently left both R4 and R6. A
+# count that depends on the locale of the machine reading it is not a count. The
+# negated class is byte-wise identical in C and UTF-8; the second counter-control
+# below (gap_ok_₁) is the standing proof of that.
+DECL_RE="^(public +)?(theorem|lemma) +[^ ():{[$]+ *([[(]|[{:}]|\$)"
 
 # audit_file FILE: compile FILE with the kernel, apply R0-R3, append its output to
 # the ledger. Returns 0 iff the file passes every rule.
@@ -212,6 +221,20 @@ else
   fail=1
 fi
 rm -f drafts/GapOk.lean
+
+# Second counter-control, added the day CI went red for a locale reason and the local
+# run stayed green. A theorem whose name carries a subscript digit: if DECL_RE ever
+# regresses to an ASCII identifier class, this file's audits outnumber its
+# declarations and the gate says so HERE, instead of quietly undercounting the
+# corpus headline by one on a C/POSIX runner.
+printf 'import Mathlib\npublic section\ntheorem gap_ok_one₀ : (1 : ℕ) + 1 = 2 := by rfl\n#print axioms gap_ok_one₀\n' > drafts/GapUni.lean
+if audit_file "drafts/GapUni.lean"; then
+  echo "counter-control OK: a clean subscript-named theorem is counted, so DECL_RE is locale-safe"
+else
+  echo "FAIL: detectors rejected a clean subscript-named theorem -- DECL_RE is locale-sensitive"
+  fail=1
+fi
+rm -f drafts/GapUni.lean
 
 echo "== R0-R5 axiom ledger, per corpus file =="
 for f in $FILES; do

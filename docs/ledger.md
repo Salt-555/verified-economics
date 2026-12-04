@@ -451,14 +451,19 @@ price, no interest rate, no agent, and nothing in the file starts a process.
 | `aggregate_cons` | none | housekeeping: the dated sum of a cons list is the head plus the sum of the tail |
 | `aggregate_nil` | none | housekeeping: the dated sum of no processes is zero |
 | `needA_is_three_processes` | none | Pipeline's buffer schedule `(10,6,2)` is the pointwise sum of three winding-down processes `(6,4,1)+(3,1)+(1,1,1)` |
-| `decomposition_not_unique` | none | the same schedule is also `(4,4,2)+(4,1)+(2,1)`: feasibility is a statement about sums, so the fund cannot distinguish the two economies |
+| `decomposition_not_unique` | none | the same schedule is also `(4,4,2)+(4,1)+(2,1)`: feasibility is a statement about sums, so the fund cannot distinguish the two economies. Distinctness of the trios is a separate statement (`decompositions_differ`); the pair is what the name means |
 | `needC_is_three_processes` | none | Pipeline's missed-failure schedule `(10,6,3)` is `(6,4,2)+(3,1,1)+(1,1)`, and no summand is ramping up |
 | `three_process_buffer_covered` | none | that three-process economy is covered at `S₀ = 12`, `d = 5`: the buffer is not a single-process artifact |
 | `three_process_missed_failure_fails` | none | the other three-process economy is not covered at `S₀ = 10`, `d = 3.9`: the false negative is not a single-process artifact either |
 | `aggregate_noninc_of_processes_noninc` | `∀ p ∈ procs, p 1 ≤ p 0` | a sum of pointwise nonincreasing schedules is nonincreasing (`ℝ` linearity only; no economics in the proof) |
-| `rising_aggregate_needs_a_ramping_process` | `aggregate procs 0 < aggregate procs 1` | contrapositive: a rising aggregate need forces some process to grow. This is the content behind "the need is not decreasing" in Pipeline |
+| `rising_aggregate_needs_a_ramping_process` | `aggregate procs 0 < aggregate procs 1` | the date-0 instance of `rising_step_needs_a_ramping_process`, kept under the name the README uses |
+| `feasible_of_feasibleEveryDate` | `∀ t, aggregate procs t ≤ S₀ - t·d` | the three-date window is the sound half of an every-date predicate: covering every date covers dates 0, 1, 2 |
+| `window_misses_a_late_bill` | none | the converse fails: a schedule billing nothing on dates 0-2 and 100 at date 3 is `feasible` at `S₀ = 10`, `d = 1` and is not feasible on every date (100 against a fund of 7) |
+| `decompositions_differ` | none | `billSq0`, the sum of squared date-0 bills, is invariant under reordering and separates the two trios (46 against 36), so `[procA,procB,procC] ≠ [procD,procE,procF]` in no order |
+| `aggregate_noninc_step` | `∀ p ∈ procs, p (t+1) ≤ p t` | the sum fact at an arbitrary date `t`, not only at 0 |
+| `rising_step_needs_a_ramping_process` | `aggregate procs t < aggregate procs (t+1)` | its contrapositive at an arbitrary date |
 
-All nine: `[propext, Classical.choice, Quot.sound]`.
+All fourteen: `[propext, Classical.choice, Quot.sound]`.
 
 **What is not in the file, stated so a referee finds it early.** `feasible` inspects dates 0, 1, 2
 only — the same three-date window Pipeline commits to; a schedule with a later live date is out of
@@ -482,14 +487,15 @@ claim and for the retired "only binding constraint" slogan.
 |---|---|---|
 | `metric_decides_iff_constant_on_fibres` | none | a score can decide a predicate **iff** the predicate is constant on the score's fibres — the exact condition, and the only "if and only if" this file states |
 | `no_metric_only_criterion` | none | derived from the row above: if the score ties two bundles that feasibility separates, no test on the score decides feasibility |
-| `one_factor_world_metric_decides` | `propext` | with the second factor absent from every candidate, the labour number decides — a sufficient case, labelled as one |
-| `unit_of_a_costs_one_hour` | none | Mises's stipulation that a unit of `a` costs one hour, written down |
+| `hours_number_decides_the_material_free_slice` | `propext` | with the second factor absent from every candidate, the labour number decides — a sufficient case, labelled as one |
 | `mises_PQ_equivalent_in_labour_terms` | none | his numbers: P = 8 h + 2 `a`, Q = 9 h + 1 `a`, both 10 socially necessary hours |
 | `mises_PQ_differ_in_material` | none | and they differ in material: `Q.mat < P.mat` |
-| `mises_PQ_feasibility_differs` | none | at supplies `⟨9, 1⟩` (ours) Q is executable, P is not |
+| `pq_feasibility_differs_at_S₀` | none | at supplies `⟨9, 1⟩` (ours) Q is executable, P is not |
 | `labour_metric_cannot_decide_material_scarcity` | none | Mises's first defect as a theorem: no criterion on embodied labour decides executability |
 | `equal_hours_unequal_executability` | none | 10 hours each, but the skill-hungry task exceeds the skilled supply |
-| `hours_metric_cannot_decide_quality_scarcity` | none | Mises's second defect as a theorem: no criterion on a headcount of hours decides executability |
+| `hours_metric_cannot_decide_quality_scarcity` | none | the κ = 1 case of his second defect: no criterion on a headcount of hours decides executability (the shared shape with the material case is ours, not his) |
+| `no_skill_ratio_decides_quality_scarcity` | `0 < κ` | his word "arbitrary" (lines 1461-1464) is a quantifier: for **every** positive conversion ratio κ, the metric κ·skilled + plain ties an executable task ⟨5,10⟩ with an unexecutable one ⟨0,5κ+10⟩ against S₁ |
+| `rent_restores_the_ranking` | none | pricing the material at ρ, `valueAt ρ P > valueAt ρ Q ↔ 1 < ρ`: the gap is exactly ρ − 1, so his value ranking is a positive scarcity rent; the labour metric is the ρ = 1 slice. Rent *formation* is still not modelled |
 
 
 # Counting the same surplus three times (`Econ/LossImputation.lean`)
@@ -511,6 +517,12 @@ settled here, which is why no declaration carries Menger's name.
 | `wieser_loss_per_element` | none | "The loss, therefore, amounts finally to 4, and this is true indifferently of any of the three goods" |
 | `wieser_total_is_twelve` | none | "12, then, is the value of the three taken together" |
 | `wieser_excess_is_two` | none | "thus calculating two units too many" — 2 = (3 − 1) × 1 |
+| `lossImputationTotalWithResidual_eq` | none | with a surviving share `rho i` per breakage the reckoning is `nR - (n-1)Σw - Σrho`: the outside options still get counted `n-1` times, and each survivor is subtracted once |
+| `lossImputationTotal_eq_zero_residual` | none | the reckoning defined at the head of this section **is** the residual version at `rho = 0`. That is the assumption the audit found unflagged, now an equation in the file |
+| `lossImputation_excess_with_residual` | none | the excess over the return is `(n-1)(R - Σw) - Σrho` — the surplus copies less what stays standing |
+| `residual_exceeds_return_iff` | none | `R <` the reckoning `↔ Σrho < (n-1)(R - Σw)`. The over-count is not unconditional: it is a statement about how much survives |
+| `wieser_residual_total_is_nine` | none | his three elements, his outside options, a surviving unit of **our** choosing (his example assumes none): the reckoning comes to 9, not 12 |
+| `wieser_residual_understates_return` | none | and 9 < 10, so on his own numbers the direction of his complaint reverses. What this section refutes is the method applied to fully-breaking combinations |
 
 # The least important use (`Econ/MarginalValue.lean`)
 
@@ -535,7 +547,7 @@ what that difference contains.
 | `unit_value_strictly_decreasing` | none | scarcer is dearer, strictly, over the whole range |
 | `menger_total_value_rises_as_supply_falls` | none | **ours, not his**: two extra units cost twelve units of total value in his numbering |
 
-All ten rest on `propext, Classical.choice, Quot.sound`. Nothing about prices, exchange, other agents
+Eleven results here; all rest on `propext, Classical.choice, Quot.sound`, and the ledger's axiom column was re-read against `#print axioms` after the deletion. One result was **removed** by adversarial review: `unit_of_a_costs_one_hour` was `embodied 1 ⟨0, 1⟩ = 1 := rfl`, a definitional unfolding of our own definition carrying a docstring that credited Mises with it. Two were **renamed to what they assert**: `one_factor_world_metric_decides` → `hours_number_decides_the_material_free_slice` (its witness is wrong off the slice: at `S₀`, `⟨0, 2⟩` has `embodied 1 = 2 ≤ 9` and fails `fits`) and `mises_PQ_feasibility_differs` → `pq_feasibility_differs_at_S₀` (the separating supply is ours). And `metric_decides_iff_constant_on_fibres` is now labelled a known fact: it is the Prop-valued case of mathlib's `Function.FactorsThrough` (`Logic/Function/Basic.lean:846`, `factorsThrough_iff` at `:895`, both checked in the pinned tree); our axiom-free proof is kept, the discovery claim is not. Nothing about prices, exchange, other agents
 or money appears; those are later chapters and separate map rows.
 
 # Gate probe declarations
@@ -553,3 +565,20 @@ detectors discriminate instead of always failing. Same axiom set for all three.
 The six planted **failure** shapes live inside `scripts/check.sh` rather than in a
 source file: they are meant to fail, and a failing file left in the tree would break
 `lake build` permanently.
+## Source: Wieser, *Natural Value* (1893), printed pp. 88-89 and 101
+
+`Econ/ImputationSystem.lean`. His three equations, his answer, and the case he warns
+about. The numerals, the equations and the solution are his, quoted in the file header
+with line numbers in the scan; the matrices, the word "determinant" and the uniqueness
+proof are ours, and so is the one-equation example he describes but does not compute.
+His assertion that the counting condition "is certainly fulfilled" in the actual field of
+production is not formalized and not approached.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `wieser_system_satisfied` | none | `A.mulVec wieserSolution = b`: 1·40+1·60 = 100, 2·40+3·70 = 290, 4·60+5·70 = 590. Each row is one combination's return paid out in full by its inputs' contributions, so this is also his exhaustion sentence for his three combinations |
+| `A_det_is_neg_twenty_two` | none | `A.det = -22`, computed by `Matrix.det_fin_three`; non-zero is all the rest needs |
+| `imputation_unique` | none | any `v` with `A.mulVec v = b` equals `![40, 60, 70]`. Rows extracted by `congrFun` at each index (the extraction needs the `vecHead` normalization to be accepted back by `exact`; see `docs/citations.md` C23), then `linarith` for z = 70, x = 40, y = 60 |
+| `one_equation_never_determines` | none | for `C = !![1, 1]` and `c = ![100]` there are `v ≠ w` with `C.mulVec v = c = C.mulVec w`: (40, 60) and (50, 50). Fewer bills than unknowns closes the books and determines nothing |
+
+All four depend on `[propext, Classical.choice, Quot.sound]` and nothing else; no `sorry`.

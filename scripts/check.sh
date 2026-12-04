@@ -254,6 +254,25 @@ for f in $FILES; do
   fi
 done
 
+# ------------------------------------------------------------------------ rule P8
+# The prose is a claim too, and until now no gate could see it. scripts/prose.py
+# reconciles the README fold-outs and docs/*.md against the corpus: every lean block
+# must be the file it names, where a quote is allowed to stop short ONLY if the file
+# continues with `:=` there (that rule is what caught the README showing three of the
+# four conjuncts of `ranking_flip_needs_no_shortfall`, dropping the half that says the
+# ranking flips back); the headline theorem count must decompose into the README's own
+# per-file numbers rather than matching a file glob by luck (152 == 152 while the
+# table summed to 149); and no paragraph may claim a quotation verbatim beside a
+# reconstructed formula without stating its scope.
+echo "== P8 prose reconciles with the corpus =="
+repo_here="$(cd "$(dirname "$0")/.." && pwd)"
+if python3 "$repo_here/scripts/prose.py" --prose-root "$repo_here" --corpus-root "$repo_here"; then
+  echo "  OK: README and docs say what the files say"
+else
+  echo "  FAIL P8: prose disagrees with the corpus (report above)"
+  fail=1
+fi
+
 echo "== done =="
 if [ "$fail" -eq 0 ]; then echo "ALL GATES PASS"; else echo "GATES FAILED"; fi
 echo "ledger: $LEDGER (unique axiom sets below)"

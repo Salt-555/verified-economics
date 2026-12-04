@@ -29,8 +29,11 @@ recorded in `docs/citations.md` §5):
 > purpose of calculation.
 
 Mises names a **second defect** two sentences later (line 1398): "the ignoring of the different
-qualities of labor." Both defects are the same mathematical shape, so both are proved here from one
-general result.
+qualities of labor." **The two defects share a mathematical shape here, and that shape is ours.**
+He lists the defects and argues separately about each -- about embodied hours in the first, about
+the warrant for any skilled-to-simple ratio in the second -- and nowhere says they are two
+instances of one failure. The general result below is what makes them one, and it is a
+repository result, not a transcription.
 
 ## What is proved
 
@@ -41,10 +44,15 @@ that feasibility separates, then no test on the metric decides feasibility**
 (`hours_metric_cannot_decide_quality_scarcity`). Alongside them:
 
 * `metric_decides_iff_constant_on_fibres` — the exact condition under which *any* metric can decide
-  feasibility: the predicate must be constant on the metric's fibres. This, and not any condition
-  stated in terms of "which factor is binding", is the real answer to "when is a one-factor metric
-  enough?"
-* `one_factor_world_metric_decides` — a concrete positive case: if the second factor is **absent
+  feasibility: the predicate must be constant on the metric's fibres. **This condition is
+  standard, not ours:** it is the Prop-valued case of what mathlib calls `Function.FactorsThrough`
+  (`Logic/Function/Basic.lean:846`, with `Function.factorsThrough_iff` at `:895`), verified present
+  in this repository's pinned mathlib. Our proof is kept because it is axiom-free where the
+  library's needs `Nonempty γ`, and the condition is stated here because the corpus's central
+  negative deserves its exact bound on the page. It is a known fact. What is ours is the choice to
+  state the bound this way rather than in terms of "which factor is binding", because that phrase
+  is the phrase Mises's own example refutes (see the section below). A discovery of ours it is not.
+* `hours_number_decides_the_material_free_slice` — a concrete positive case: if the second factor is **absent
   from every candidate** (`x.mat = 0`), the labour number decides executability.
 
 ## Why this file does not use the phrase "the only binding constraint"
@@ -89,11 +97,23 @@ each there is. -/
 at `mu` hours per unit of material. Mises's metric. -/
 @[expose] def embodied (mu : ℕ) (x : Bundle) : ℕ := x.labour + mu * x.mat
 
+/- The stipulation lives in the parameter, not in a theorem: Mises writes that a unit of `a`
+"is produced by an hour's socially necessary labor" (printed p. 28), which is `mu = 1` above. An
+earlier draft of this file carried it as `theorem unit_of_a_costs_one_hour : embodied 1 ⟨0, 1⟩ = 1
+:= rfl`, which is a definitional unfolding of a definition we wrote and establishes nothing about
+him; it is gone, and this note is where the transcription is recorded. -/
+
 /-! ## The general negative -/
 
 /-- **Exactly when a metric can decide feasibility**: when the predicate is constant on the
 metric's fibres. Stated as an if and only if because the negative above is only half the fact, and
-this is the half that says what a metric would have to do. -/
+this is the half that says what a metric would have to do.
+
+**Known result, own proof.** Mathlib states the same fact as `Function.FactorsThrough`
+(`Logic/Function/Basic.lean:846`) with the factorization form `Function.factorsThrough_iff`
+(`:895`, checked in the pinned tree). The library's proof needs `[Nonempty γ]` and so rests on
+`Classical.choice` and `Quot.sound`; the proof below needs no axioms at all, which is the only
+reason it is written out here rather than cited. -/
 theorem metric_decides_iff_constant_on_fibres {α : Type} (feas : α → Prop) (metric : α → ℕ) :
     (∃ c : ℕ → Prop, ∀ x, feas x ↔ c (metric x)) ↔
       (∀ x y, metric x = metric y → (feas x ↔ feas y)) := by
@@ -127,14 +147,16 @@ theorem no_metric_only_criterion {α : Type} (feas : α → Prop) (metric : α �
 
 /-! ## The positive half: one binding factor -/
 
-/-- **In a one-factor world the metric decides.** Take the second factor away from every candidate
-and feasibility becomes a test on the labour number alone, so the metric's resolution is exactly
-enough. This is a *sufficient* case, deliberately stated as one: the exact condition is
-`metric_decides_iff_constant_on_fibres`, and the header explains why "the only binding factor" is
-not a condition this file is willing to state. -/
-theorem one_factor_world_metric_decides (S : Bundle) :
-    ∃ c : ℕ → Prop, ∀ x, x.mat = 0 → (fits S x ↔ c (embodied 1 x)) := by
-  refine ⟨fun n => n ≤ S.labour, fun x hxmat => ?_⟩
+/-- **On the material-free candidates, the labour number decides, and here is the test.** Delete
+the second factor from a candidate and feasibility there is a test on its hours alone. The scope is
+the whole content: under its previous name this theorem promised a decision it never claims -- the
+exhibit `fun n => n <= S.labour` is *wrong off the
+slice*, since at `S₀` the bundle `⟨0, 2⟩` has `embodied 1 = 2 ≤ 9` and still fails `fits`. So the
+statement quantifies over the slice, and the proof is an unfolding of `fits` and `embodied` plus
+arithmetic: no mathematics, one honest scope. For the general condition see
+`metric_decides_iff_constant_on_fibres`. -/
+theorem hours_number_decides_the_material_free_slice (S x : Bundle) (hxmat : x.mat = 0) :
+    fits S x ↔ embodied 1 x ≤ S.labour := by
   have hemb : embodied 1 x = x.labour := by simp [embodied, hxmat]
   rw [hemb]
   exact ⟨fun h => h.1, fun hl => ⟨hl, by rw [hxmat]; exact Nat.zero_le _⟩⟩
@@ -146,9 +168,6 @@ def P : Bundle := ⟨8, 2⟩
 
 /-- Mises's commodity **Q**: 9 hours of labour and 1 unit of the raw material `a`. -/
 def Q : Bundle := ⟨9, 1⟩
-
-/-- A unit of `a` costs one hour of labour, which is Mises's own stipulation. -/
-theorem unit_of_a_costs_one_hour : embodied 1 ⟨0, 1⟩ = 1 := rfl
 
 /-- **P and Q are equivalent in terms of labour** — both 10 socially necessary hours. This is his
 sentence "In terms of labor P and Q are equivalent", computed rather than asserted. -/
@@ -169,7 +188,7 @@ def S₀ : Bundle := ⟨9, 1⟩
 
 /-- **At that supply Q is executable and P is not** — the tie in labour terms is a real
 difference in executability. -/
-theorem mises_PQ_feasibility_differs : fits S₀ Q ∧ ¬ fits S₀ P := by
+theorem pq_feasibility_differs_at_S₀ : fits S₀ Q ∧ ¬ fits S₀ P := by
   refine ⟨⟨by decide, by decide⟩, ?_⟩
   rintro ⟨-, hmat⟩
   exact absurd hmat (by decide)
@@ -180,7 +199,7 @@ theorem labour_metric_cannot_decide_material_scarcity :
     ¬ ∃ c : ℕ → Prop, ∀ z, fits S₀ z ↔ c (embodied 1 z) :=
   no_metric_only_criterion (fits S₀) (embodied 1) Q P
     (by rw [mises_PQ_equivalent_in_labour_terms.1, mises_PQ_equivalent_in_labour_terms.2])
-    mises_PQ_feasibility_differs.1 mises_PQ_feasibility_differs.2
+    pq_feasibility_differs_at_S₀.1 pq_feasibility_differs_at_S₀.2
 
 /-! ## Mises's second defect: the different qualities of labour -/
 
@@ -214,9 +233,10 @@ theorem equal_hours_unequal_executability :
   rintro ⟨hsk, -⟩
   exact absurd hsk (by decide)
 
-/-- **Mises's second defect, as a theorem.** No criterion on a headcount of hours decides
-executability when labour qualities are separately scarce. Same shape as the material case, which
-is why Mises could list them as two instances of one failure. -/
+/-- **The ratio-1 case of Mises's second defect.** No criterion on a headcount of hours decides
+executability when labour qualities are separately scarce. The shape is shared with the material
+case by our construction, not by his argument. For the statement his word "arbitrary" actually
+asks for, see `no_skill_ratio_decides_quality_scarcity`. -/
 theorem hours_metric_cannot_decide_quality_scarcity :
     ¬ ∃ c : ℕ → Prop, ∀ m, fitsMix S₁ m ↔ c (hours m) :=
   no_metric_only_criterion (fitsMix S₁) hours lightOnSkill heavyOnSkill
@@ -224,17 +244,56 @@ theorem hours_metric_cannot_decide_quality_scarcity :
     equal_hours_unequal_executability.2.1
     equal_hours_unequal_executability.2.2
 
+/-- **Every conversion ratio fails, not just the one Marx reached for.** Mises's complaint is not
+that one proportion between skilled and unskilled hours is wrong: calculation in terms of labour
+"would have to set up an arbitrary proportion for the substitution of complex by simple labor,
+which excludes its employment for purposes of economic administration" (printed p. 32, our
+extraction lines 1461--1464). "Arbitrary" is a quantifier. Fix any positive ratio at all, and some
+task the supply can execute weighs the same under it as some task the supply cannot: the
+skill-hungry task ⟨5, 10⟩ against an unskilled-only task of 5κ + 10 hours, which the same supply
+cannot cover. `hours_metric_cannot_decide_quality_scarcity` is the case κ = 1. The supply S₁ is
+ours, not his. -/
+theorem no_skill_ratio_decides_quality_scarcity (κ : ℕ) (hκ : 0 < κ) :
+    ¬ ∃ c : ℕ → Prop, ∀ m : Mix, fitsMix S₁ m ↔ c (κ * m.skilled + m.plain) :=
+  no_metric_only_criterion (fitsMix S₁) (fun m => κ * m.skilled + m.plain)
+    ⟨5, 10⟩ ⟨0, 5 * κ + 10⟩
+    (by show κ * 5 + 10 = κ * 0 + (5 * κ + 10); omega)
+    (by show (5 : ℕ) ≤ 5 ∧ 10 ≤ 10; omega)
+    (fun h => by have hpl : 5 * κ + 10 ≤ 10 := h.2; omega)
+
+/-- Pricing the scarce material: direct hours plus ρ per unit of material. -/
+@[expose] def valueAt (ρ : ℝ) (b : Bundle) : ℝ := (b.labour : ℝ) + ρ * (b.mat : ℝ)
+
+/-- **What his example needs is a rent, and only a rent.** "In terms of labor P and Q are
+equivalent, but in value terms P is more valuable than Q" (printed p. 28). This file does not
+define value and does not prove that sentence -- but the object the sentence is pointing at can be
+named. Price the material at ρ and the gap between P's value and Q's is exactly ρ − 1: P uses one
+more unit of `a`, so the ranking holds **iff** ρ > 1, which is a positive scarcity rent and nothing
+else. This is the mechanism `docs/citations.md` §4d identified as what the example requires, and
+the plain labour metric is the ρ = 1 slice of it, where the gap closes. -/
+theorem rent_restores_the_ranking (ρ : ℝ) : valueAt ρ P > valueAt ρ Q ↔ 1 < ρ := by
+  have key : valueAt ρ P - valueAt ρ Q = ρ - 1 := by
+    simp only [valueAt, P, Q]
+    norm_cast
+    ring
+  constructor
+  · intro h
+    linarith
+  · intro h
+    linarith
+
 /-! ## Audit -/
 
 #print axioms no_metric_only_criterion
 #print axioms metric_decides_iff_constant_on_fibres
-#print axioms one_factor_world_metric_decides
-#print axioms unit_of_a_costs_one_hour
+#print axioms hours_number_decides_the_material_free_slice
 #print axioms mises_PQ_equivalent_in_labour_terms
 #print axioms mises_PQ_differ_in_material
-#print axioms mises_PQ_feasibility_differs
+#print axioms pq_feasibility_differs_at_S₀
 #print axioms labour_metric_cannot_decide_material_scarcity
 #print axioms equal_hours_unequal_executability
 #print axioms hours_metric_cannot_decide_quality_scarcity
+#print axioms no_skill_ratio_decides_quality_scarcity
+#print axioms rent_restores_the_ranking
 
 end Econ.Calculation

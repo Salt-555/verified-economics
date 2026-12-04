@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and fifty-two theorems about how trade, prices, money and capital work, each one checked by
+One hundred and sixty-eight theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 152 -->
+<!-- theorem-count: 168 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -30,6 +30,7 @@ axioms each one rests on, for readers who want them.
   - [11. One ruler, two scarce things: why a labour-time ledger cannot work](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work)
   - [12. Counting the same surplus three times](#12-counting-the-same-surplus-three-times)
   - [13. The least important use sets the price of every unit](#13-the-least-important-use-sets-the-price-of-every-unit)
+  - [14. Every bill paid in full: Wieser's system of imputation](#14-every-bill-paid-in-full-wiesers-system-of-imputation)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -71,10 +72,11 @@ part of this repository, documented rather than hidden.
 | [7](#7-many-sound-plans-that-fail-only-when-added-together) | Plans can be jointly impossible while every one of them is individually sound — the part of the boom story that is arithmetic | proved, with witnesses | `Econ/Aggregate.lean` (6) |
 | [8](#8-the-same-amount-of-money-spent-in-the-wrong-order) | Spending the right amount at the wrong time: equal totals, opposite fates | proved; the general negative (any total-only test is blind) is a theorem | `Econ/Shape.lean` (6) |
 | [9](#9-hayeks-fall-off-test-and-the-buffer-that-breaks-it) | A one-period test for whether saving is falling too fast: correct at a tight budget, wrong the moment there is slack — and wrong in the other direction too | proved both ways, with the exact budgets where it flips | `Econ/Pipeline.lean` (12) |
-| [10](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides) | What several processes demand together, and the one thing that can make a total need rise | proved; both of section 9's counterexamples shown to be sums of ordinary processes | `Econ/Processes.lean` (9) |
-| [11](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work) | A score built on one factor cannot decide executability when another factor is scarce — and can when it is absent | proved, with Mises's own P/Q numbers and the exact condition stated as an if and only if | `Econ/Calculation.lean` (10) |
-| [12](#12-counting-the-same-surplus-three-times) | Valuing each cooperating thing by what losing it would cost overstates the whole, by (n − 1) copies of the surplus | proved, in Wieser's own numbers (his 12 against a return of 10), with the exact condition for when the method is right | `Econ/LossImputation.lean` (10) |
+| [10](#10-one-fund-several-processes-what-a-structure-is-and-what-the-sum-hides) | What several processes demand together, and the one thing that can make a total need rise, at any date and not just the first | proved; both of section 9's counterexamples shown to be sums of ordinary processes, and the horizon our own test reads is named as a limitation | `Econ/Processes.lean` (14) |
+| [11](#11-one-ruler-two-scarce-things-why-a-labour-time-ledger-cannot-work) | A score built on one factor cannot decide executability when another factor is scarce — and can when it is absent | proved, with Mises's own P/Q numbers, the exact condition stated as an if and only if, and the rent his example turns out to need | `Econ/Calculation.lean` (11) |
+| [12](#12-counting-the-same-surplus-three-times) | Valuing each cooperating thing by what losing it would cost overstates the whole, by (n − 1) copies of the surplus — but only when the broken combination really does return nothing | proved, in Wieser's own numbers (his 12 against a return of 10), with the exact condition for when the method is right, and with the assumption it rests on made a variable: let one unit survive each breakage and his own numbers land at 9, below the return | `Econ/LossImputation.lean` (16) |
 | [13](#13-the-least-important-use-sets-the-price-of-every-unit) | What a unit of a stock is worth is set by its least important use — and the numbers used to describe importance cannot change the answer | proved on Menger's own example: his four quoted values (7 units → 4, 5 → 6, 3 → 8, 1 → 10) come out of one definition rather than four stipulations, plus the exact point where a good stops being scarce | `Econ/MarginalValue.lean` (10) |
+| [14](#14-every-bill-paid-in-full-wiesers-system-of-imputation) | Pricing several cooperating things at once: the bills come to exactly the product's value, and one set of numbers is the only one that can | proved on Wieser's own three equations and his own answer (40, 60, 70), with the one-equation case that does not determine anything | `Econ/ImputationSystem.lean` (4) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -111,6 +113,57 @@ load-bearing and the theorem is not quietly true for any data.
 
 Axiom set of every declaration: `propext, Classical.choice, Quot.sound` — the
 ordinary background of mathlib, with nothing economics-specific smuggled in.
+
+File: [`Econ/Ricardo.lean`](Econ/Ricardo.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
+```lean
+theorem labourSaving {a₁C a₁W a₂C a₂W : ℝ}
+    (h₁C : 0 < a₁C) (h₁W : 0 < a₁W) (h₂C : 0 < a₂C) (h₂W : 0 < a₂W)
+    (h_ca : a₁C * a₂W < a₂C * a₁W)
+    (δ : ℝ) (hδ : 0 < δ) :
+    δ / a₁C - (δ * a₂C / a₁C) / a₂C = 0 ∧
+    0 < -δ / a₁W + (δ * a₂C / a₁C) / a₂W
+
+theorem england_bundle_unattainable {a₁C a₁W : ℝ} (h₁W : 0 < a₁W)
+    (Q x t : ℝ) (hx : 0 < x)
+    (ht : a₁C / a₁W < t) :
+    ¬ (a₁C * (Q - x) + a₁W * (t * x) ≤ a₁C * Q)
+
+theorem portugal_bundle_unattainable {a₂C a₂W : ℝ} (h₂W : 0 < a₂W)
+    (R z t : ℝ) (hz : 0 < z)
+    (ht : t < a₂C / a₂W) :
+    ¬ (a₂C * z + a₂W * (R - t * z) ≤ a₂W * R)
+
+theorem interval_nonempty {a₁C a₁W a₂C a₂W : ℝ}
+    (h₁W : 0 < a₁W) (h₂W : 0 < a₂W)
+    (h_ca : a₁C * a₂W < a₂C * a₁W) :
+    a₁C / a₁W < a₂C / a₂W
+
+theorem mutualUnattainability {a₁C a₁W a₂C a₂W : ℝ}
+    (h₁W : 0 < a₁W) (h₂W : 0 < a₂W)
+    (Q R x z t : ℝ) (hx : 0 < x) (hz : 0 < z)
+    (ht₁ : a₁C / a₁W < t) (ht₂ : t < a₂C / a₂W) :
+    ¬ (a₁C * (Q - x) + a₁W * (t * x) ≤ a₁C * Q) ∧
+    ¬ (a₂C * z + a₂W * (R - t * z) ≤ a₂W * R)
+
+theorem ricardo_ca : (100 : ℝ) * 80 < 90 * 120
+
+theorem ricardo_one_for_one_inside :
+    (100 : ℝ) / 120 < (1 : ℝ) ∧ (1 : ℝ) < (90 : ℝ) / 80
+
+theorem ricardo_traded_bundles_unattainable (Q R x z : ℝ) (hx : 0 < x) (hz : 0 < z) :
+    ¬ ((100 : ℝ) * (Q - x) + 120 * (1 * x) ≤ 100 * Q) ∧
+    ¬ ((90 : ℝ) * z + 80 * (R - 1 * z) ≤ 80 * R)
+
+theorem ricardo_reallocation :
+    (10 : ℝ) / 100 - (10 * 90 / 100) / 90 = 0 ∧
+    0 < -(10 : ℝ) / 120 + (10 * 90 / 100) / 80
+
+theorem reversed_tech_trade_attainable (Q x : ℝ) (hx : 0 ≤ x) :
+    (120 : ℝ) * (Q - x) + 100 * (1 * x) ≤ 120 * Q
+
+theorem reversed_tech_ratio_fails : ¬ ((120 : ℝ) / 100 < (1 : ℝ))
+```
 </details>
 
 ## 2. The interest rate is not a dial
@@ -137,12 +190,75 @@ aggregate capital quantity at all.
 <details>
 <summary><b>Exact statement and axioms (14 results)</b></summary>
 
+File: [`Econ/Reswitching.lean`](Econ/Reswitching.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
 `reswitching` is the whole result in one line, on two techniques with integer
 coefficients and no plotting anywhere:
 
 ```lean
+def unitCost (a₁ a₂ a₃ R : ℝ) : ℝ := a₁ * R + a₂ * R ^ 2 + a₃ * R ^ 3
+
+abbrev pA (R : ℝ) : ℝ := unitCost 2 7 1 R
+
+abbrev pB (R : ℝ) : ℝ := unitCost 8 2 2 R
+
+theorem costDiff_factorises (R : ℝ) :
+    pA R - pB R = -(R * ((R - 2) * (R - 3)))
+
+theorem switch_points_independent_of_wage (w : ℝ) (hw : 0 < w) (R : ℝ) :
+    w * pA R < w * pB R ↔ pA R < pB R
+
+theorem A_cheaper_at_zero_interest : pA 1 < pB 1
+
+theorem A_cheaper_below_first_switch (R : ℝ) (hR : (1 : ℝ) ≤ R) (h : R < 2) :
+    pA R < pB R
+
+theorem B_cheaper_between_switches (R : ℝ) (h₂ : (2 : ℝ) < R) (h₃ : R < 3) :
+    pB R < pA R
+
+theorem A_cheaper_above_second_switch (R : ℝ) (h : (3 : ℝ) < R) : pA R < pB R
+
 theorem reswitching :
     pA (3 / 2) < pB (3 / 2) ∧ pB (5 / 2) < pA (5 / 2) ∧ pA 4 < pB 4
+
+theorem switch_iff (R : ℝ) (hR : (1 : ℝ) ≤ R) : pA R = pB R ↔ R = 2 ∨ R = 3
+
+theorem quad_not_three_roots (c₀ c₁ c₂ : ℝ)
+    (hne : ¬(c₀ = 0 ∧ c₁ = 0 ∧ c₂ = 0)) (R₁ R₂ R₃ : ℝ)
+    (h₁ : c₀ + c₁ * R₁ + c₂ * R₁ ^ 2 = 0)
+    (h₂ : c₀ + c₁ * R₂ + c₂ * R₂ ^ 2 = 0)
+    (h₃ : c₀ + c₁ * R₃ + c₂ * R₃ ^ 2 = 0) :
+    R₁ = R₂ ∨ R₂ = R₃ ∨ R₁ = R₃
+
+theorem at_most_two_switch_points (a₁ a₂ a₃ b₁ b₂ b₃ : ℝ)
+    (hne : ¬(a₁ = b₁ ∧ a₂ = b₂ ∧ a₃ = b₃))
+    (R₁ R₂ R₃ : ℝ) (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) (hR₃ : 0 < R₃)
+    (h₁ : unitCost a₁ a₂ a₃ R₁ = unitCost b₁ b₂ b₃ R₁)
+    (h₂ : unitCost a₁ a₂ a₃ R₂ = unitCost b₁ b₂ b₃ R₂)
+    (h₃ : unitCost a₁ a₂ a₃ R₃ = unitCost b₁ b₂ b₃ R₃) :
+    R₁ = R₂ ∨ R₂ = R₃ ∨ R₁ = R₃
+
+noncomputable def duration (a₁ a₂ a₃ R : ℝ) : ℝ :=
+  (a₁ * R + 2 * (a₂ * R ^ 2) + 3 * (a₃ * R ^ 3)) / (a₁ * R + a₂ * R ^ 2 + a₃ * R ^ 3)
+
+theorem duration_first_switch : duration 2 7 1 2 > duration 8 2 2 2
+
+theorem duration_second_switch : duration 2 7 1 3 < duration 8 2 2 3
+
+def simpleCost (a₁ a₂ a₃ r : ℝ) : ℝ :=
+  a₁ * (1 + r) + a₂ * (1 + 2 * r) + a₃ * (1 + 3 * r)
+
+theorem affine_one_crossing_only (c₀ c₁ r₁ r₂ r₃ : ℝ)
+    (h₁₂ : r₁ < r₂) (h₂₃ : r₂ < r₃)
+    (hneg₁ : c₀ + c₁ * r₁ < 0) (hneg₃ : c₀ + c₁ * r₃ < 0) (hpos₂ : 0 < c₀ + c₁ * r₂) :
+    False
+
+theorem no_reswitching_under_simple_interest
+    (a₁ a₂ a₃ b₁ b₂ b₃ r₁ r₂ r₃ : ℝ)
+    (h₁₂ : r₁ < r₂) (h₂₃ : r₂ < r₃)
+    (hA : simpleCost a₁ a₂ a₃ r₁ < simpleCost b₁ b₂ b₃ r₁)
+    (hB : simpleCost b₁ b₂ b₃ r₂ < simpleCost a₁ a₂ a₃ r₂)
+    (hA' : simpleCost a₁ a₂ a₃ r₃ < simpleCost b₁ b₂ b₃ r₃) : False
 ```
 
 Technique A is cheaper at rate `3/2`, loses at `5/2`, and wins again at `4`. The
@@ -217,14 +333,129 @@ something rather than nothing.
 <details>
 <summary><b>Exact statement and axioms (12 results)</b></summary>
 
+File: [`Econ/Prices.lean`](Econ/Prices.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
 Central result `prop1`, stated as the paper's Proposition 1 reads — an if and only
 if, with its Existence clause carried as a visible hypothesis:
 
 ```lean
-theorem prop1 (P : Protocol N K M V) (valuation : V → K → ℝ) (hex : hasExistence P) :
+def Efficient (u : N → K → ℝ) (k : K) : Prop :=
+  ∀ k' : K, ∑ i : N, u i k' ≤ ∑ i : N, u i k
+
+def PriceEquilibrium (u : N → K → ℝ) (p : N → K → ℝ) (k : K) : Prop :=
+  (∀ i : N, ∀ k' : K, u i k' - p i k' ≤ u i k - p i k) ∧
+    (∀ k' : K, ∑ i : N, p i k' ≤ ∑ i : N, p i k)
+
+theorem firstWelfare_of_priceEquilibrium
+    (u : N → K → ℝ) (p : N → K → ℝ) (k : K)
+    (h1 : ∀ i : N, ∀ k' : K, u i k' - p i k' ≤ u i k - p i k)
+    (h2 : ∀ k' : K, ∑ i : N, p i k' ≤ ∑ i : N, p i k) :
+    Efficient u k
+
+structure Protocol (N K M V : Type) where
+  /-- `Λᵢ(vᵢ)`: the messages agent `i` finds acceptable at his own type. -/
+  accept : N → V → Set M
+  /-- `h : M → K`, the allocation announced at each message. -/
+  outcome : M → K
+
+def profile (valuation : V → K → ℝ) (u : N → V) : N → K → ℝ :=
+  fun i => valuation (u i)
+
+def accepted {N K M V : Type} (P : Protocol N K M V) (u : N → V) : Set M :=
+  { m | ∀ i : N, m ∈ P.accept i (u i) }
+
+def hasExistence {N K M V : Type} (P : Protocol N K M V) : Prop :=
+  ∀ u : N → V, (accepted P u).Nonempty
+
+def realizesEfficient {N K M V : Type} [Fintype N] (P : Protocol N K M V)
+    (valuation : V → K → ℝ) (u : N → V) : Prop :=
+  ∀ m ∈ accepted P u, Efficient (profile valuation u) (P.outcome m)
+
+def fibre {N K M V : Type} (P : Protocol N K M V) (i : N) (m : M) : Set V :=
+  { v | m ∈ P.accept i v }
+
+def netValue (valuation : V → K → ℝ) (v : V) (k khat : K) : ℝ :=
+  valuation v k - valuation v khat
+
+def netValueAt (valuation : V → K → ℝ) (k khat : K) : V → ℝ :=
+  fun v => netValue valuation v k khat
+
+noncomputable def messagePrices {N K M V : Type} (P : Protocol N K M V)
+    (valuation : V → K → ℝ) (m : M) : N → K → ℝ :=
+  fun i k => sSup (netValueAt valuation k (P.outcome m) '' fibre P i m)
+
+variable {V : Type} [Fintype V]
+
+theorem fibre_finite {N K M V : Type} [Fintype V] (P : Protocol N K M V) (i : N) (m : M) :
+    (fibre P i m).Finite
+
+theorem messagePrices_announced_eq_zero {N K M V : Type} [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M) (i : N) (v : V)
+    (hv : v ∈ fibre P i m) :
+    messagePrices P valuation m i (P.outcome m) = 0
+
+theorem messagePrices_individual_optimal {N K M V : Type} [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M) (u : N → V)
+    (hm : m ∈ accepted P u) (i : N) (k' : K) :
+    valuation (u i) k' - messagePrices P valuation m i k' ≤
+      valuation (u i) (P.outcome m) - messagePrices P valuation m i (P.outcome m)
+
+theorem messagePrices_attained {N K M V : Type} [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M) (i : N) (k : K)
+    (v : V) (hv : v ∈ fibre P i m) :
+    ∃ w ∈ fibre P i m,
+      messagePrices P valuation m i k = netValue valuation w k (P.outcome m)
+
+theorem sum_messagePrices_le_zero {N K M V : Type} [Fintype N] [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (m : M)
+    (hreal : ∀ (u : N → V), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m))
+    (hv : ∀ i : N, ∃ v, v ∈ fibre P i m) (k : K) :
+    ∑ i : N, messagePrices P valuation m i k ≤ 0
+
+theorem prop1_onlyIf {N K M V : Type} [Fintype N] [Fintype V]
+    (P : Protocol N K M V) (valuation : V → K → ℝ)
+    (hreal : ∀ (u : N → V) (m : M), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m))
+    (u : N → V) (m : M) (hm : m ∈ accepted P u) :
+    PriceEquilibrium (profile valuation u) (messagePrices P valuation m) (P.outcome m)
+
+theorem prop1_if {N K M V : Type} [Fintype N]
+    (P : Protocol N K M V) (valuation : V → K → ℝ) (p : M → N → K → ℝ)
+    (h : ∀ (u : N → V) (m : M), m ∈ accepted P u →
+        PriceEquilibrium (profile valuation u) (p m) (P.outcome m))
+    (u : N → V) : realizesEfficient P valuation u
+
+theorem prop1 {N K M V : Type} [Fintype N] [Fintype V] (P : Protocol N K M V)
+    (valuation : V → K → ℝ) (hex : hasExistence P) :
     (∀ u : N → V, realizesEfficient P valuation u) ↔
       ∃ (p : M → N → K → ℝ), ∀ (u : N → V) (m : M), m ∈ accepted P u →
         PriceEquilibrium (profile valuation u) (p m) (P.outcome m)
+
+noncomputable def efficientOutcome [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) (u : N → V) : K :=
+  Classical.choose (Finset.exists_max_image (Finset.univ : Finset K)
+    (fun k => ∑ i : N, valuation (u i) k) Finset.univ_nonempty)
+
+noncomputable def directRevelation [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) : Protocol N K (N → V) V where
+  accept := fun i v => { m | m i = v }
+  outcome := fun d => efficientOutcome valuation d
+
+theorem directRevelation_hasExistence [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) :
+    hasExistence (P
+
+theorem directRevelation_realizes [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) (u : N → V) :
+    realizesEfficient (directRevelation valuation) valuation u
+
+theorem exists_prices_directRevelation [Fintype K] [Nonempty K]
+    (valuation : V → K → ℝ) :
+    ∃ (p : (N → V) → N → K → ℝ), ∀ (u : N → V) (m : N → V),
+        m ∈ accepted (directRevelation valuation) u →
+          PriceEquilibrium (profile valuation u) (p m)
+            ((directRevelation valuation).outcome m)
 ```
 
 Read it left to right: "the procedure announces an efficient allocation at every
@@ -288,6 +519,8 @@ not a refutation of it.
 <details>
 <summary><b>Exact statement and axioms (6 results)</b></summary>
 
+File: [`Econ/Medium.lean`](Econ/Medium.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
 `barter_is_not_a_medium (m : Good) : ¬ isMedium barter m` — immediate from the
 definitions, and it uses **no axioms at all**: under the barter rule agent `i`
 accepts a good only if it is the one he produces, so the medium condition
@@ -298,10 +531,41 @@ strategies are "each of three types picks one of the two goods it can hold", whi
 we encode as a dependent type:
 
 ```lean
+abbrev Good := Fin 3
+
+def prodA : Good → Good := fun i => i + 1
+
+def prodB : Good → Good := fun i => i - 1
+
+theorem models_are_distinct_and_nobody_is_self_sufficient :
+    (∃ i, prodA i ≠ prodB i) ∧ (∀ m : Good, prodA m ≠ m ∧ prodB m ≠ m)
+
+abbrev Tau : Type := Good → Good → Good → Bool
+
+def trades (τ : Tau) (i h j k : Good) : Bool := (τ i j k) && (τ h k j)
+
+theorem trades_symmetric (τ : Tau) (i h j k : Good) :
+    trades τ i h j k = trades τ h i k j
+
+def holdable (i : Good) : Finset Good := Finset.univ.erase i
+
 abbrev ReducedProfile : Type := (i : Good) → { g : Good // g ∈ holdable i }
 
-theorem card_holdable (i : Good) : Fintype.card (holdable i) = 2 := by decide
-theorem eight_ways : Fintype.card ReducedProfile = 8 := by decide
+theorem card_holdable (i : Good) : Fintype.card (holdable i) = 2
+
+theorem eight_ways : Fintype.card ReducedProfile = 8
+
+def isMedium (τ : Tau) (m : Good) : Prop :=
+  ∃ (i j : Good), m ≠ i ∧ τ i j m = true
+
+def barter : Tau := fun i _j m => decide (m = i)
+
+theorem barter_is_not_a_medium (m : Good) : ¬isMedium barter m
+
+def modelAFundamental : Tau :=
+  fun i _j m => decide (i = 1 ∧ m = 0)
+
+theorem modelAFundamental_has_a_medium : isMedium modelAFundamental 0
 ```
 
 So "exactly eight ways" is a `#eval`-able fact about a type rather than a sentence in
@@ -368,20 +632,86 @@ feasibility shadow of his idea, not the idea.
 <details>
 <summary><b>Exact statement and axioms (20 results)</b></summary>
 
-File: [`Econ/Structure.lean`](Econ/Structure.lean).
+File: [`Econ/Structure.lean`](Econ/Structure.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
 ```lean
-theorem pv_ranking_iff_below_threshold (R : ℝ) (hR : (0 : ℝ) < R) :
-    pvA R < pvB R ↔ R < 2
+noncomputable def pv1 (V c R : ℝ) : ℝ := V / R - c / R
+
+noncomputable def pv2 (V c₁ c₂ R : ℝ) : ℝ := V / R ^ 2 - (c₁ / R + c₂ / R ^ 2)
+
+noncomputable def pvA (R : ℝ) : ℝ := pv1 1 1 R
+
+noncomputable def pvB (R : ℝ) : ℝ := pv2 3 1 1 R
+
+theorem pv2_unit_cost (V R : ℝ) (hR : R ≠ 0) : pv2 V 1 1 R = (V - 1 - R) / R ^ 2
+
+theorem A_feasible : (1 : ℝ) ≤ 1
+
+theorem B_infeasible : ¬ ((1 : ℝ) + 1 ≤ 1)
+
+theorem pvA_zero (R : ℝ) : pvA R = 0
+
+theorem pvB_closed_form (R : ℝ) (hR : R ≠ 0) : pvB R = (2 - R) / R ^ 2
+
+theorem select_infeasible_below (R : ℝ) (hR : (1 : ℝ) ≤ R) (hR2 : R < 2) :
+    pvA R < pvB R
 
 theorem crossing_unique (R : ℝ) (hR : (0 : ℝ) < R) : pvB R = pvA R ↔ R = 2
 
 theorem ranking_flip_needs_no_shortfall :
-    ((1 : ℝ) + 1 ≤ 2) ∧ ((1 : ℝ) ≤ 2) ∧ (∀ R : ℝ, (1 : ℝ) ≤ R → R < 2 → pvA R < pvB R)
+    ((1 : ℝ) + 1 ≤ 2) ∧ ((1 : ℝ) ≤ 2) ∧
+    (∀ R : ℝ, (1 : ℝ) ≤ R → R < 2 → pvA R < pvB R) ∧
+    (∀ R : ℝ, (2 : ℝ) < R → pvB R < pvA R)
+
+def sunkB : ℕ → ℝ
+  | 0 => 0
+  | 1 => 1
+  | _ => 2
+
+def residualAfterB : ℕ → ℝ := fun d => 1 - sunkB d
 
 theorem starting_B_forecloses_A : residualAfterB 1 < 1
 
+theorem residual_after_B_is_exhausted : residualAfterB 2 = -1
+
+theorem feasible_menu_is_safe {P : Type} [Fintype P] (feasible : P → Prop)
+    [inst : DecidablePred feasible] (obj : P → ℝ) (hnon : ∃ p, feasible p) :
+    ∃ p, feasible p ∧ ∀ q, feasible q → obj p ≥ obj q
+
+theorem sunk_monotone (costs : ℕ → ℝ) (hc : ∀ n, 0 ≤ costs n) {d₁ d₂ : ℕ} (h : d₁ ≤ d₂) :
+    (Finset.range d₁).sum costs ≤ (Finset.range d₂).sum costs
+
+theorem pv_ranking_iff_below_threshold (R : ℝ) (hR : (0 : ℝ) < R) :
+    pvA R < pvB R ↔ R < 2
+
+theorem sunk_strict (costs : ℕ → ℝ) (hc : ∀ n, 0 ≤ costs n) {d₁ d₂ : ℕ} (h : d₁ < d₂)
+    (hpos : ∃ n, d₁ ≤ n ∧ n < d₂ ∧ 0 < costs n) :
+    (Finset.range d₁).sum costs < (Finset.range d₂).sum costs
+
+theorem credit_enlarges_menu_iff_shortfall_exists (S L : ℝ) (hL : 0 < L) :
+    (∃ c : ℝ, S < c ∧ c ≤ S + L) ∧ (∀ c : ℝ, c ≤ S → c ≤ S + L)
+
 theorem no_credit_no_gap (S : ℝ) : ∀ c : ℝ, c ≤ S + 0 ↔ c ≤ S
+
+noncomputable def pvBp : Blueprint → ℝ → ℝ
+  | .A => pvA
+  | .B => pvB
+
+def goodsFeasibleBp : Blueprint → Prop
+  | .A => (1 : ℝ) ≤ 1
+  | .B => (2 : ℝ) ≤ 1
+
+theorem A_goodsFeasible : goodsFeasibleBp .A
+
+theorem B_not_goodsFeasible : ¬ goodsFeasibleBp .B
+
+theorem unfinishable_wins_iff_below_threshold (R : ℝ) (hR : (0 : ℝ) < R) :
+    (∃ p : Blueprint, ¬ goodsFeasibleBp p ∧
+        ∀ q : Blueprint, q ≠ p → pvBp q R < pvBp p R) ↔ R < 2
+
+theorem no_boom_above_threshold (R : ℝ) (hR : (0 : ℝ) < R) (h : (2 : ℝ) ≤ R) :
+    ¬ ∃ p : Blueprint, ¬ goodsFeasibleBp p ∧
+        ∀ q : Blueprint, q ≠ p → pvBp q R < pvBp p R
 ```
 
 `pvA` and `pvB` are present values of the two blueprints under dated costs, in the same
@@ -490,7 +820,7 @@ in the author's favour and our first draft mis-said it.
 <details>
 <summary><b>Exact statement and axioms (23 results)</b></summary>
 
-File: [`Econ/Demand.lean`](Econ/Demand.lean).
+File: [`Econ/Demand.lean`](Econ/Demand.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
 ```lean
 structure Pref where
@@ -511,11 +841,104 @@ Rothbard insisted. `money_mono` is the only behavioural assumption. The theorem 
 The three declarations that carry the argument:
 
 ```lean
+def affordable (p M q m : ℕ) : Prop := q * p + m ≤ M
+
+structure Pref where
+  rank : ℕ → ℕ → ℕ
+  money_mono : ∀ q m m', m < m' → rank q m < rank q m'
+
+def optimum (P : Pref) (p M q m : ℕ) : Prop :=
+  affordable p M q m ∧
+    ∀ q' m', affordable p M q' m' → P.rank q' m' ≤ P.rank q m
+
+theorem one_unit_law_of_demand (P : Pref) (M p p' : ℕ) (_hp : 1 ≤ p) (hpp : p < p')
+    (hbuy : p' ≤ M)
+    (hlow : optimum P p M 0 M)
+    (hhigh : optimum P p' M 1 (M - p')) : False
+
+theorem one_unit_law_of_demand'_exists (P : Pref) (M p p' : ℕ) (hp : 1 ≤ p) (hpp : p < p')
+    (hbuy : p' ≤ M)
+    (hlow : ∃ m, optimum P p M 0 m)
+    (hhigh : ∃ m, optimum P p' M 1 m) : False
+
+def giffenRank (q : Fin 3) (m : Fin 7) : ℕ :=
+  if q.val = 0 then
+    if m.val = 6 then 30 else m.val
+  else if q.val = 1 then
+    if m.val ≤ 2 then m.val
+    else if m.val = 3 then 10
+    else if m.val = 4 then 50
+    else 51 + (m.val - 4)
+  else if m.val ≤ 1 then 40 + m.val else 45 + (m.val - 2)
+
+theorem giffen_monotone : ∀ q : Fin 3, ∀ m₁ m₂ : Fin 7,
+    m₁.val < m₂.val → giffenRank q m₁ < giffenRank q m₂
+
+theorem giffen_demand_rises :
+    (∀ q : Fin 3, ∀ m : Fin 7, q.val * 2 + m.val ≤ 6 → giffenRank q m ≤ giffenRank 1 4) ∧
+    (∀ q : Fin 3, ∀ m : Fin 7, q.val * 3 + m.val ≤ 6 → giffenRank q m ≤ giffenRank 2 0)
+
+theorem giffen_reversal_is_strict :
+    giffenRank 1 4 > giffenRank 2 2 ∧ giffenRank 1 4 > giffenRank 0 6 ∧
+    giffenRank 2 0 > giffenRank 1 3 ∧ giffenRank 2 0 > giffenRank 0 6
+
+theorem giffen_feasible : 1 * 2 + 4 ≤ 6 ∧ 2 * 3 + 0 ≤ 6
+
+theorem giffen_cycle_leg_missing : 2 * 2 + 2 ≤ 6 ∧ ¬(1 * 3 + 4 ≤ 6)
+
+def r0 : ℕ → ℕ := fun m => if m = 6 then 30 else if m < 6 then m else m + 24
+
+def r1 : ℕ → ℕ :=
+  fun m => if m ≤ 2 then m else if m = 3 then 10 else if m = 4 then 50 else 51 + (m - 4)
+
+def r2 : ℕ → ℕ := fun m => if m ≤ 1 then 40 + m else 45 + (m - 2)
+
+def grank (q m : ℕ) : ℕ :=
+  if q = 0 then r0 m else if q = 1 then r1 m else if q = 2 then r2 m else m
+
+theorem r0_lt (m) (h : m < 6) : r0 m = m
+
+theorem r0_6 : r0 6 = 30
+
+theorem r0_gt (m) (h : 6 < m) : r0 m = m + 24
+
+theorem r1_le (m) (h : m ≤ 2) : r1 m = m
+
+theorem r1_3 : r1 3 = 10
+
+theorem r1_4 : r1 4 = 50
+
+theorem r1_gt (m) (h : 4 < m) : r1 m = 51 + (m - 4)
+
+theorem r2_le (m) (h : m ≤ 1) : r2 m = 40 + m
+
+theorem r2_gt (m) (h : 1 < m) : r2 m = 45 + (m - 2)
+
+theorem extends_giffenRank :
+    ∀ q : Fin 3, ∀ m : Fin 7, grank q.val m.val = giffenRank q m
+
+theorem grank_mono : ∀ q m m', m < m' → grank q m < grank q m'
+
+def Pg : Pref := ⟨grank, grank_mono⟩
+
+theorem giffen_optimum_price2 : optimum Pg 2 6 1 4
+
+theorem giffen_optimum_price3 : optimum Pg 3 6 2 0
+
 theorem two_unit_law_is_false :
     optimum Pg 2 6 1 4 ∧ optimum Pg 3 6 2 0 ∧ 2 < 3 ∧ 1 < 2
 
+def surplus (V : ℕ → ℤ) (p : ℤ) (q : ℕ) : ℤ := (Finset.range q).sum V - (q : ℤ) * p
+
+def bestBuy (V : ℕ → ℤ) (p : ℤ) (q : ℕ) : Prop :=
+  ∀ q' : ℕ, surplus V p q' ≤ surplus V p q
+
 theorem ladder_never_rises (V : ℕ → ℤ) {p p' : ℤ} (hpp : p < p') {q q' : ℕ}
     (hq : bestBuy V p q) (hq' : bestBuy V p' q') : q' ≤ q
+
+def RepresentedBy (P : Pref) (V : ℕ → ℤ) : Prop :=
+  ∀ q m q' m', P.rank q m < P.rank q' m' ↔
+    (Finset.range q).sum V + (m : ℤ) < (Finset.range q').sum V + (m' : ℤ)
 
 theorem this_buyer_has_no_ladder (V : ℕ → ℤ) (hV : RepresentedBy Pg V) : False
 ```
@@ -593,18 +1016,30 @@ function, so it does not answer it. We would rather hand you the boundary than a
 <details>
 <summary><b>Exact statement and axioms (6 results)</b></summary>
 
-File: [`Econ/Aggregate.lean`](Econ/Aggregate.lean).
+File: [`Econ/Aggregate.lean`](Econ/Aggregate.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
 ```lean
 theorem individually_undersized_sum_exceeds (F : ℝ) (hF : (0 : ℝ) < F) :
     ∃ p : Fin 3 → ℝ, (∀ i, 0 < p i ∧ p i < F) ∧ F < p 0 + p 1 + p 2
 
+theorem fair_division_is_feasible {n : ℕ} (hn : 0 < n) (F : ℝ) (hF : (0 : ℝ) ≤ F)
+    (p : Fin n → ℝ) (hp : ∀ i, p i ≤ F / n) : Finset.univ.sum p ≤ F
+
+theorem per_plan_cap_at_the_whole_fund_is_not_enough (F : ℝ) (hF : (0 : ℝ) < F) :
+    (∃ p : Fin 2 → ℝ, (∀ i, 0 ≤ p i ∧ p i ≤ F) ∧ F < p 0 + p 1) ∧
+    (∀ p : Fin 2 → ℝ, (∀ i, p i ≤ F / 2) → p 0 + p 1 ≤ F)
+
+theorem delusion_needs_no_oversized_plan (F L : ℝ) (hF : (0 : ℝ) < F) (hL : (0 : ℝ) < L) :
+    ∃ p : Fin 2 → ℝ, (∀ i, 0 < p i ∧ p i ≤ F) ∧ (∀ i, p i ≤ F + L) ∧
+      F < p 0 + p 1
+
+theorem one_more_sound_plan_can_break_the_fund (F : ℝ) (hF : (0 : ℝ) < F) :
+    ∃ p : Fin 2 → ℝ, ∃ q : ℝ, (∀ i, 0 < p i ∧ p i ≤ F) ∧ 0 < q ∧ q < F ∧
+      p 0 + p 1 ≤ F ∧ F < p 0 + p 1 + q
+
 theorem removing_any_single_plan_repairs_it (F : ℝ) (hF : (0 : ℝ) < F) :
     ∃ p : Fin 3 → ℝ, (∀ i, 0 < p i ∧ p i ≤ F) ∧ F < p 0 + p 1 + p 2 ∧
       p 0 + p 1 ≤ F ∧ p 0 + p 2 ≤ F ∧ p 1 + p 2 ≤ F
-
-theorem fair_division_is_feasible {n : ℕ} (hn : 0 < n) (F : ℝ) (hF : (0 : ℝ) ≤ F)
-    (p : Fin n → ℝ) (hp : ∀ i, p i ≤ F / n) : Finset.univ.sum p ≤ F
 ```
 
 The witnesses are small on purpose: `3F/4` per plan for the overreaching list and for the
@@ -671,11 +1106,21 @@ difference between a quantity and a shape, and it stops there.
 <details>
 <summary><b>Exact statement and axioms (6 results)</b></summary>
 
-File: [`Econ/Shape.lean`](Econ/Shape.lean). A plan is two numbers (`out1`, `out2`); a supply is
-two numbers (`sup1`, `supTotal`).
+File: [`Econ/Shape.lean`](Econ/Shape.lean). A plan is two numbers (`out1`, `out2`); a supply is two numbers (`sup1`, `supTotal`).
+
+Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
 ```lean
+structure Plan where
+  out1 : ℝ
+  out2 : ℝ
+
+structure Supply where
+  sup1 : ℝ
+  supTotal : ℝ
+
 def lumpOK (a : Plan) (S : ℝ) : Prop := a.out1 + a.out2 ≤ S
+
 def stageOK (a : Plan) (s : Supply) : Prop :=
   a.out1 ≤ s.sup1 ∧ a.out1 + a.out2 ≤ s.supTotal
 
@@ -774,19 +1219,21 @@ with the processes already started" is about those processes, which is what the 
 <details>
 <summary><b>Exact statement and axioms (12 results)</b></summary>
 
-File: [`Econ/Pipeline.lean`](Econ/Pipeline.lean).
+File: [`Econ/Pipeline.lean`](Econ/Pipeline.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
 ```lean
 def needA : ℕ → ℝ
   | 0 => 10
   | 1 => 6
   | 2 => 2
-  | _ => 0                                  -- one process winding down
+  | _ => 0
 
 def needB : ℕ → ℝ
   | 1 => 5
   | 2 => 2
-  | _ => 0                                  -- one process STARTING at date 1
+  | _ => 0
+
+def fund (S₀ d : ℝ) (t : ℕ) : ℝ := S₀ - d * t
 
 def covers (S₀ d : ℝ) : Prop :=
   needA 0 ≤ S₀ ∧ needA 1 ≤ S₀ - d ∧ needA 2 ≤ S₀ - 2 * d
@@ -865,59 +1312,96 @@ at once, and what the fund has to meet on any given date is their **sum**.
   needed us to invent a single process that spends 10, then 6, then 2. No process behaves like that.
 - **The fund cannot see who it owes.** A completely different trio (4, 4, 2 and 4, 1 and 2, 1)
   produces exactly the same bills on every date. Feasibility is a statement about sums, so to the
-  fund the two economies are the same economy.
+  fund the two economies are the same economy. And they really are different economies, not one
+  economy relabelled: the first trio's opening bills are 6, 3 and 1, the second's are 4, 4 and 2,
+  and squaring each before adding — a calculation no reordering changes — gives 46 against 36.
 - **Only something starting can make the total need rise.** If every process asks for no more next
-  date than it asks this date, the total cannot rise either. So on the occasions when the total
-  *does* rise — the case where Hayek's "rate at which the need for capital decreases" stops being a
-  number at all, which section 9's last bullet turned on — some process must be growing. That is his
-  own first use of the fund, "part of the fund available will be used to start new processes,"
-  arriving as an arithmetic necessity rather than as a description.
+  date than it asks this date, the total cannot rise either — and the same holds from any date to
+  the next, not just from the first to the second. So on the occasions when the total
+  *does* rise — the case section 9's last bullet turned on, where Hayek's "rate at which the need
+  for capital decreases" has gone negative and the phrase for it stops denoting — some process must
+  be growing. That growth is our arithmetic on our own schedules. Hayek's sentence, "part of the
+  fund available will be used to start new processes," is how he means the fund to be divided;
+  nothing here proves that division necessary, and `docs/citations.md` C19 already says the
+  structural theorem must not be cited as his.
+
+One limitation we can now state instead of inheriting: our feasibility test only looks at the
+first three dates, because that is the horizon section 9's test uses. An economy that asks for
+nothing on those three dates and 100 on the fourth passes our test against a fund that would owe
+100 against 7. The file says this about itself, as a proved fact, rather than leaving it to a
+comment: `window_misses_a_late_bill`.
 
 What this section is not: nobody here chooses anything, no price or interest rate appears, and
 nothing starts a process by itself. The last result is a fact about sums of schedules, and "has
 started" means only "demanding more next date than this one." The numerals are ours, not Hayek's.
 
 <details>
-<summary><b>Exact statement and axioms (9 results)</b></summary>
+<summary><b>Exact statement and axioms (14 results)</b></summary>
 
-File: [`Econ/Processes.lean`](Econ/Processes.lean). Each schedule is written as an `if`-chain on
-the date so that its value at an arbitrary later date reduces; only the bills matter.
+File: [`Econ/Processes.lean`](Econ/Processes.lean). Each schedule is written as an `if`-chain on the date so that its value at an arbitrary later date reduces; only the bills matter.
+
+Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
 ```lean
 abbrev Process := ℕ → ℝ
 
-def aggregate (procs : List Process) (t : ℕ) : ℝ := (procs.map (fun p => p t)).sum
+def aggregate (procs : List Process) (t : ℕ) : ℝ :=
+  (procs.map (fun p => p t)).sum
 
 def feasible (procs : List Process) (S₀ d : ℝ) : Prop :=
   aggregate procs 0 ≤ S₀ ∧ aggregate procs 1 ≤ S₀ - d ∧ aggregate procs 2 ≤ S₀ - 2 * d
 
--- winding-down processes; the bills each one presents
+def feasibleEveryDate (procs : List Process) (S₀ d : ℝ) : Prop :=
+  ∀ t : ℕ, aggregate procs t ≤ S₀ - ↑t * d
+
+theorem feasible_of_feasibleEveryDate (procs : List Process) (S₀ d : ℝ)
+    (h : feasibleEveryDate procs S₀ d) : feasible procs S₀ d
+
+def procLate : Process := fun t => if t = 3 then 100 else 0
+
+theorem window_misses_a_late_bill :
+    feasible [procLate] 10 1 ∧ ¬ feasibleEveryDate [procLate] 10 1 ∧
+      aggregate [procLate] 3 > 10 - 3 * (1 : ℝ)
+
+theorem aggregate_cons (p : Process) (ps : List Process) (t : ℕ) :
+    aggregate (p :: ps) t = p t + aggregate ps t
+
+theorem aggregate_nil (t : ℕ) : aggregate [] t = 0
+
 def procA : Process :=
   fun t => if t = 0 then 6 else if t = 1 then 4 else if t = 2 then 1 else 0
+
 def procB : Process :=
   fun t => if t = 0 then 3 else if t = 1 then 1 else 0
+
 def procC : Process :=
   fun t => if t = 0 then 1 else if t = 1 then 1 else if t = 2 then 1 else 0
 
--- a second, different decomposition of the same bills
+theorem needA_is_three_processes : ∀ t, aggregate [procA, procB, procC] t = needA t
+
 def procD : Process :=
   fun t => if t = 0 then 4 else if t = 1 then 4 else if t = 2 then 2 else 0
+
 def procE : Process :=
   fun t => if t = 0 then 4 else if t = 1 then 1 else 0
+
 def procF : Process :=
   fun t => if t = 0 then 2 else if t = 1 then 1 else 0
 
--- the decomposition of the missed-failure bills
+theorem decomposition_not_unique : ∀ t, aggregate [procD, procE, procF] t = needA t
+
+def billSq0 (procs : List Process) : ℝ := (procs.map (fun p => (p 0) ^ 2)).sum
+
+theorem decompositions_differ : [procA, procB, procC] ≠ [procD, procE, procF]
+
 def procG : Process :=
   fun t => if t = 0 then 6 else if t = 1 then 4 else if t = 2 then 2 else 0
+
 def procH : Process :=
   fun t => if t = 0 then 3 else if t = 1 then 1 else if t = 2 then 1 else 0
+
 def procI : Process :=
   fun t => if t = 0 then 1 else if t = 1 then 1 else 0
-
-theorem needA_is_three_processes : ∀ t, aggregate [procA, procB, procC] t = needA t
-
-theorem decomposition_not_unique : ∀ t, aggregate [procD, procE, procF] t = needA t
 
 theorem needC_is_three_processes : ∀ t, aggregate [procG, procH, procI] t = needC t
 
@@ -925,13 +1409,14 @@ theorem three_process_buffer_covered : feasible [procA, procB, procC] 12 5
 
 theorem three_process_missed_failure_fails : ¬ feasible [procG, procH, procI] 10 3.9
 
-theorem aggregate_cons (p : Process) (ps : List Process) (t : ℕ) :
-    aggregate (p :: ps) t = p t + aggregate ps t
-
-theorem aggregate_nil (t : ℕ) : aggregate [] t = 0
+theorem aggregate_noninc_step (procs : List Process) (t : ℕ)
+    (h : ∀ p ∈ procs, p (t + 1) ≤ p t) : aggregate procs (t + 1) ≤ aggregate procs t
 
 theorem aggregate_noninc_of_processes_noninc (procs : List Process)
     (h : ∀ p ∈ procs, p 1 ≤ p 0) : aggregate procs 1 ≤ aggregate procs 0
+
+theorem rising_step_needs_a_ramping_process (procs : List Process) (t : ℕ)
+    (h : aggregate procs t < aggregate procs (t + 1)) : ∃ p ∈ procs, p t < p (t + 1)
 
 theorem rising_aggregate_needs_a_ramping_process (procs : List Process)
     (h : aggregate procs 0 < aggregate procs 1) : ∃ p ∈ procs, p 0 < p 1
@@ -948,8 +1433,10 @@ Axiom set of all nine: `propext, Classical.choice, Quot.sound`.
 ## 11. One ruler, two scarce things: why a labour-time ledger cannot work
 
 Mises's 1920 essay on socialist calculation is usually remembered for a political conclusion.
-Its actual argument is a measuring argument, and it is the most exact thing in the whole
-calculation literature — so we wrote it down using his own numbers.
+At this point in the essay his argument is a measuring argument — that reading is our reading, not
+a theorem, and the essay is not only that: it also contains the ownership inference, quoted below so
+nobody thinks we lost it. The measuring part is the part we can check, so we wrote it down using his
+own numbers.
 
 He asks you to imagine two goods, P and Q. Each takes **ten hours of socially necessary
 labour**. But P is made from 2 units of a raw material and 8 hours of work; Q from 1 unit of
@@ -969,45 +1456,74 @@ instance of that with his numbers, and his own named second defect (counting hou
 distinguishing skilled from unskilled) is another instance of the same theorem. One derivation
 covers both.
 
+His second complaint got sharper in the checking. The word Mises uses for the exchange rate a
+planner would have to assume between skilled and unskilled hours is "arbitrary" — and arbitrary
+is a quantifier. So the theorem now fixes *no* ratio: whatever positive rate you choose between
+the two kinds of hour, there is a job the economy can do and a job it cannot that come to exactly
+the same weighted hour count. Our first version only refuted the one-for-one count.
+
 The other half is proved too, in the direction that is actually true. If the second factor is
-**absent from every candidate**, then the labour number decides perfectly well — the ruler's
-resolution is exactly the resolution of the problem. And the exact condition under which any
+**absent from every candidate**, then on those candidates the labour number decides: feasibility
+there is a test on hours and nothing else. That is the whole of the positive direction we prove, and
+we say plainly that it is thin — unfolding two definitions and some arithmetic. What earns its place
+is the scope, because the same test is simply wrong for candidates that do use the material: at the
+supplies below, a bundle needing no work and 2 units of material passes the hours test and fails the
+test of what exists. And the exact condition under which any
 score suffices is proved as an if-and-only-if: the score works precisely when feasibility never
-varies inside a tie. That is the honest version of the slogan "a one-factor metric works when
+varies inside a tie. That condition is not ours: mathlib already knows it, as
+`Function.FactorsThrough` and `Function.factorsThrough_iff`, and we checked those names exist in the
+mathlib version this repository pins before writing the sentence. Our proof is the axiom-free one;
+the fact is theirs. What is ours is putting *that* condition where a slogan used to be. That is the
+honest version of the slogan "a one-factor metric works when
 one factor binds" — a slogan this repository used to carry, and retired: our own
 [`docs/citations.md`](docs/citations.md) §4d shows that in Mises's own accounting the material
 factor is binding *and* pays no rent at once, so "which factor binds" cannot be the condition
-his example needs. What his example really needs is a scarce thing that earns a rent, and this
-file does not model rents at all.
+his example needs. What his example really needs is a scarce thing that earns a rent — and here we can be exact
+about it instead of apologetic. Put a price ρ on the raw material and value each good by its
+hours plus ρ per unit of material: then P is worth more than Q **exactly when ρ exceeds 1**. The
+gap between them is precisely ρ − 1, so the ranking Mises asserts is a positive scarcity rent and
+nothing else — and the plain labour clock he is criticizing is the special case ρ = 1, where the
+gap closes and the two look equal. What this file still does not model is how such a rent could
+ever be *formed* where there is no market to form it in.
 
 Two things this file does **not** say. It does not prove P is *worth more* than Q: nothing here
 defines value, and we compare only fit against a supply, never worth. And **no statement in it
-mentions ownership** — not private, not public. Mises's next move historically was from
-"calculation fails" to "so the means of production must be privately owned." That step is not
-in this theorem and is not defended anywhere in this repository; the map's §4 keeps the two
-apart on purpose.
+mentions ownership** — not private, not public. Mises does make the ownership move, and it is
+not some later historical step: it is in this same essay, two pages before the example above —
+"Exchange relations between production goods can only be established on the basis of private
+ownership of the means of production." That step is not in this theorem and is not defended
+anywhere in this repository; the map's §4 keeps the two apart on purpose, and the quotation is
+here so nobody thinks we forgot it.
 
 <details>
-<summary><b>Exact statement and axioms (10 results)</b></summary>
+<summary><b>Exact statement and axioms (11 results)</b></summary>
 
-File: [`Econ/Calculation.lean`](Econ/Calculation.lean). `Bundle`, `fits`, `embodied`, `P`, `Q`,
-`S₀`, `Mix`, `hours`, `fitsMix` and the two task mixes are definitions; the 10 theorems below
+File: [`Econ/Calculation.lean`](Econ/Calculation.lean). `Bundle`, `fits`, `embodied`, `P`, `Q`, `S₀`, `Mix`, `hours`, `fitsMix` and the two task mixes are definitions; the 11 theorems below
 are the counted results. `metric_decides_iff_constant_on_fibres` is the load-bearing one and
 `no_metric_only_criterion` is derived from it rather than proved a second time.
 
-**Axioms:** nine of the ten use **no axioms at all** — the whole calculation is decidable
-arithmetic on naturals plus one Leibniz step. `one_factor_world_metric_decides` alone needs
-`propext`.
+Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
+**Axioms:** eight of the eleven use **no axioms at all** — the whole calculation is decidable
+arithmetic on naturals plus one Leibniz step. `hours_number_decides_the_material_free_slice` needs
+`propext`, and the two results added last (`no_skill_ratio_decides_quality_scarcity`,
+`rent_restores_the_ranking`) need `propext, Classical.choice, Quot.sound`.
 
 ```lean
 structure Bundle where
   labour : ℕ
   mat : ℕ
 
-@[expose] def fits (S : Bundle) (x : Bundle) : Prop :=
+def fits (S : Bundle) (x : Bundle) : Prop :=
   x.labour ≤ S.labour ∧ x.mat ≤ S.mat
 
-@[expose] def embodied (mu : ℕ) (x : Bundle) : ℕ := x.labour + mu * x.mat
+def embodied (mu : ℕ) (x : Bundle) : ℕ := x.labour + mu * x.mat
+
+/- The stipulation lives in the parameter, not in a theorem: Mises writes that a unit of `a`
+"is produced by an hour's socially necessary labor" (printed p. 28), which is `mu = 1` above. An
+earlier draft of this file carried it as `theorem unit_of_a_costs_one_hour : embodied 1 ⟨0, 1⟩ = 1
+:= rfl`, which is a definitional unfolding of a definition we wrote and establishes nothing about
+him; it is gone, and this note is where the transcription is recorded. -/
 
 theorem metric_decides_iff_constant_on_fibres {α : Type} (feas : α → Prop) (metric : α → ℕ) :
     (∃ c : ℕ → Prop, ∀ x, feas x ↔ c (metric x)) ↔
@@ -1017,14 +1533,12 @@ theorem no_metric_only_criterion {α : Type} (feas : α → Prop) (metric : α �
     (x y : α) (hmetric : metric x = metric y) (hx : feas x) (hy : ¬ feas y) :
     ¬ ∃ c : ℕ → Prop, ∀ z, feas z ↔ c (metric z)
 
-theorem one_factor_world_metric_decides (S : Bundle) :
-    ∃ c : ℕ → Prop, ∀ x, x.mat = 0 → (fits S x ↔ c (embodied 1 x))
+theorem hours_number_decides_the_material_free_slice (S x : Bundle) (hxmat : x.mat = 0) :
+    fits S x ↔ embodied 1 x ≤ S.labour
 
 def P : Bundle := ⟨8, 2⟩
 
 def Q : Bundle := ⟨9, 1⟩
-
-theorem unit_of_a_costs_one_hour : embodied 1 ⟨0, 1⟩ = 1
 
 theorem mises_PQ_equivalent_in_labour_terms :
     embodied 1 P = 10 ∧ embodied 1 Q = 10
@@ -1033,7 +1547,7 @@ theorem mises_PQ_differ_in_material : Q.mat < P.mat
 
 def S₀ : Bundle := ⟨9, 1⟩
 
-theorem mises_PQ_feasibility_differs : fits S₀ Q ∧ ¬ fits S₀ P
+theorem pq_feasibility_differs_at_S₀ : fits S₀ Q ∧ ¬ fits S₀ P
 
 theorem labour_metric_cannot_decide_material_scarcity :
     ¬ ∃ c : ℕ → Prop, ∀ z, fits S₀ z ↔ c (embodied 1 z)
@@ -1042,9 +1556,9 @@ structure Mix where
   skilled : ℕ
   plain : ℕ
 
-@[expose] def hours (m : Mix) : ℕ := m.skilled + m.plain
+def hours (m : Mix) : ℕ := m.skilled + m.plain
 
-@[expose] def fitsMix (S : Mix) (m : Mix) : Prop :=
+def fitsMix (S : Mix) (m : Mix) : Prop :=
   m.skilled ≤ S.skilled ∧ m.plain ≤ S.plain
 
 def lightOnSkill : Mix := ⟨0, 10⟩
@@ -1059,6 +1573,13 @@ theorem equal_hours_unequal_executability :
 
 theorem hours_metric_cannot_decide_quality_scarcity :
     ¬ ∃ c : ℕ → Prop, ∀ m, fitsMix S₁ m ↔ c (hours m)
+
+theorem no_skill_ratio_decides_quality_scarcity (κ : ℕ) (hκ : 0 < κ) :
+    ¬ ∃ c : ℕ → Prop, ∀ m : Mix, fitsMix S₁ m ↔ c (κ * m.skilled + m.plain)
+
+def valueAt (ρ : ℝ) (b : Bundle) : ℝ := (b.labour : ℝ) + ρ * (b.mat : ℝ)
+
+theorem rent_restores_the_ranking (ρ : ℝ) : valueAt ρ P > valueAt ρ Q ↔ 1 < ρ
 ```
 </details>
 
@@ -1092,28 +1613,45 @@ exact **precisely when there is one element or no surplus to divide** — so the
 sloppiness but a missing condition, and the condition is exactly whether anything is left over after
 the elements are split up.
 
-Wieser's separate complaint on the facing page comes out as a theorem too. The reckoning falls as
-outside options improve: on this method *the person with the least to fall back upon is the one whose
-possessions are worth more*, which is Wieser's reductio, and we prove the reckoning is strictly
-decreasing in what the elements can earn elsewhere.
+Wieser's separate complaint on the facing page comes out as a theorem too. What he *asserts* is an
+invariance: two people in identical circumstances, agreeing about the best arrangements, "must
+obviously ascribe precisely the same value to their productive possessions, although one of them
+should have something better to fall back upon." What he *reports* of the method is that it breaks
+the invariance, and that reported half is the theorem: the reckoning falls as outside options
+improve, so it cannot satisfy his invariance. The invariance itself is a claim about value, and
+nothing here states or refutes it.
+
+**Then we broke our own result, which is the part worth reading.** Every theorem above charges the
+*whole* return of 10 to each breakage: lose one element, the combination is destroyed. But Wieser
+himself, two pages earlier, says that is the rare case — "only a portion of the return from the
+combination ever depends upon any one single element of production; never (except in a few cases
+which scarcely require to be considered) the entire return." So we made the surviving share a
+parameter and asked what the over-count needs. The answer is exact: the reckoning lands above the
+best return precisely when the shares that survive the breakages together fall short of the copies
+of the surplus the method counts twice. On his own three elements, letting a single unit survive
+each breakage turns his 12 into 9 — below the return of 10. The direction of his complaint flips on
+his own numbers, so what this file refutes is loss-imputation applied to combinations that genuinely
+do break up completely, not loss-imputation applied to anything complementary.
 
 Two limits stated in the file itself. It formalizes **Wieser's account of Menger's method**, not
 Menger's own book — whether the *Principles* really reckons the residue to each factor is a question
 about a different text, and every name in our file is deliberately neutral about whose method it
 describes. And Wieser's own remedy — value by "that which is secured by its possession" rather than
-by loss — is quoted but not encoded, because the passage gives no algorithm for it. Nothing here
-shows his positive theory is right; it shows his predecessor's procedure cannot be.
+by loss — is quoted but not encoded, because this passage does not say how to carry it out. He does
+write a procedure elsewhere: the simultaneous equations of section 14. Nothing here shows his
+positive theory is right; it shows his predecessor's procedure cannot be, on the arrangements the
+refutation is about.
 
 <details>
-<summary><b>Exact statement and axioms (10 results)</b></summary>
+<summary><b>Exact statement and axioms (16 results)</b></summary>
 
-File: [`Econ/LossImputation.lean`](Econ/LossImputation.lean). `elementLoss`,
-`lossImputationTotal` and `wieserOutside` are definitions; the 10 theorems are the counted
-results. `sum_erase_eq_total_sub` is bookkeeping — it is a theorem rather than a library call
+File: [`Econ/LossImputation.lean`](Econ/LossImputation.lean). `elementLoss`, `lossImputationTotal`, `wieserOutside`, `elementLossWithResidual`, `lossImputationTotalWithResidual` and `wieserResidual` are definitions; the 16 theorems are the counted results. `sum_erase_eq_total_sub` is bookkeeping — it is a theorem rather than a library call
 because this pinned mathlib has no additive "sum over `s` with one element removed" lemma under that
-name; the nearest is `sum_erase_add`, which is what its proof uses. **All 10 results rest on
+name; the nearest is `sum_erase_add`, which is what its proof uses. **All 16 results rest on
 `propext, Classical.choice, Quot.sound` and nothing else**; there is no order theory, no analysis and
-no economics in the proofs beyond the accounting.
+no economics in the proofs beyond the accounting. The residual-return results are the same bookkeeping with one more sum in it.
+
+Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
 
 ```lean
 def elementLoss (n : ℕ) (R : ℝ) (w : Fin n → ℝ) (i : Fin n) : ℝ :=
@@ -1150,6 +1688,37 @@ theorem wieser_loss_per_element (i : Fin 3) : elementLoss 3 10 wieserOutside i =
 theorem wieser_total_is_twelve : lossImputationTotal 3 10 wieserOutside = 12
 
 theorem wieser_excess_is_two : lossImputationTotal 3 10 wieserOutside - 10 = 2
+
+def elementLossWithResidual (n : ℕ) (R : ℝ) (w : Fin n → ℝ) (rho : Fin n → ℝ)
+    (i : Fin n) : ℝ :=
+  R - rho i - ∑ j ∈ Finset.univ.erase i, w j
+
+def lossImputationTotalWithResidual (n : ℕ) (R : ℝ) (w : Fin n → ℝ)
+    (rho : Fin n → ℝ) : ℝ :=
+  ∑ i : Fin n, elementLossWithResidual n R w rho i
+
+theorem lossImputationTotalWithResidual_eq (n : ℕ) (R : ℝ) (w rho : Fin n → ℝ) :
+    lossImputationTotalWithResidual n R w rho
+      = (n : ℝ) * R - ((n : ℝ) - 1) * ∑ j : Fin n, w j - ∑ j : Fin n, rho j
+
+theorem lossImputationTotal_eq_zero_residual (n : ℕ) (R : ℝ) (w : Fin n → ℝ) :
+    lossImputationTotal n R w = lossImputationTotalWithResidual n R w 0
+
+theorem lossImputation_excess_with_residual (n : ℕ) (R : ℝ) (w rho : Fin n → ℝ) :
+    lossImputationTotalWithResidual n R w rho - R
+      = ((n : ℝ) - 1) * (R - ∑ j : Fin n, w j) - ∑ j : Fin n, rho j
+
+theorem residual_exceeds_return_iff (n : ℕ) (R : ℝ) (w rho : Fin n → ℝ) :
+    R < lossImputationTotalWithResidual n R w rho
+      ↔ ∑ j : Fin n, rho j < ((n : ℝ) - 1) * (R - ∑ j : Fin n, w j)
+
+def wieserResidual : Fin 3 → ℝ := fun _ => 1
+
+theorem wieser_residual_total_is_nine :
+    lossImputationTotalWithResidual 3 10 wieserOutside wieserResidual = 9
+
+theorem wieser_residual_understates_return :
+    lossImputationTotalWithResidual 3 10 wieserOutside wieserResidual < 10
 ```
 </details>
 
@@ -1215,29 +1784,34 @@ chapter, and it is a separate row in our program map.
 <details>
 <summary><b>Exact statement and axioms (10 results)</b></summary>
 
-File: [`Econ/MarginalValue.lean`](Econ/MarginalValue.lean). `greedySet`, `needRank`, `secured`,
-`forgoneWithOneFewer` and `unitValue` are definitions — the last four build Menger's own operational
+File: [`Econ/MarginalValue.lean`](Econ/MarginalValue.lean). `greedySet`, `needRank`, `secured`, `forgoneWithOneFewer` and `unitValue` are definitions — the last four build Menger's own operational
 question, "what would be unattained with one unit fewer"; the 10 theorems are the counted results.
 `secured_eq_univ_of_ge` and `forgone_eq_singleton` are the two set identities that make the numerals
 computable rather than asserted, and they are stated as lemmas so the singleton step is checked and
 not assumed. **All 10 results rest on `propext, Classical.choice, Quot.sound` and nothing else**; no
 analysis, no probability, no economics beyond the greedy selection itself.
 
+Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
 ```lean
 def greedySet {α : Type} [Fintype α] [LinearOrder α]
-    (importance : α → ℕ) (Q : ℕ) : Finset α
+    (importance : α → ℕ) (Q : ℕ) : Finset α :=
+  Finset.filter (fun a => (Finset.univ.filter (fun b => importance b > importance a)).card < Q)
+    Finset.univ
 
 theorem greedySet_invariant_under_strictMono {α : Type} [Fintype α] [LinearOrder α]
     (importance : α → ℕ) (φ : ℕ → ℕ) (hφ : StrictMono φ) (Q : ℕ) :
     greedySet (fun a => φ (importance a)) Q = greedySet importance Q
 
-def needRank : Fin 10 → ℕ
+def needRank : Fin 10 → ℕ := fun k => 10 - k.val
 
-def secured (Q : ℕ) : Finset (Fin 10)
+def secured (Q : ℕ) : Finset (Fin 10) :=
+  Finset.filter (fun k : Fin 10 => k.val < Q) Finset.univ
 
-def forgoneWithOneFewer (Q : ℕ) : Finset (Fin 10)
+def forgoneWithOneFewer (Q : ℕ) : Finset (Fin 10) :=
+  secured Q \ secured (Q - 1)
 
-def unitValue (Q : ℕ) : ℕ
+def unitValue (Q : ℕ) : ℕ := (forgoneWithOneFewer Q).sum needRank
 
 theorem seven_units_secures_seven : (secured 7).card = 7
 
@@ -1263,6 +1837,76 @@ theorem menger_total_value_rises_as_supply_falls :
 ```
 </details>
 
+## 14. Every bill paid in full: Wieser's system of imputation
+
+Section 12 is Wieser saying that a popular way of valuing cooperating things — ask each one what
+the whole would lose without it — adds up to more than the product is worth. This section is his
+replacement, and it is the most concrete thing he writes: three equations, three unknowns, and an
+answer.
+
+His setup is a farmer's ledger rather than a theory of the firm. Three productive powers are at
+work in three combinations; each combination's joint output is worth a known amount — 100, 290
+and 590. The unknowns are what each power contributes: call them x, y and z. He writes the
+equations down himself, in print, and announces the solution: x = 40, y = 60, z = 70.
+
+**What we checked.** First, that his own numbers are right: multiply his coefficients by his own
+triple and each combination's bill comes to exactly the value of its output — 100, 290, 590, no
+residue. That is his sentence "the sum of all the productive contributions exactly exhausts the
+value of the total return", checked instead of asserted. Second, that he was entitled to write a
+single answer rather than a family of them: the determinant of his three equations is −22, which
+is not zero, and so exactly one assignment of values works. We prove the uniqueness by ordinary
+elimination rather than by quoting an inverse, so a reader can follow the argument: his three
+bills force z to be 70, and then x and y follow.
+
+**Why the second half matters more than the first.** Exhaustion is easy to demand; determination
+is the hard part. So we also do the case he warns about and does not compute: one combination,
+two unknowns, bill of 100. Then 40-and-60 pays the bill in full, and so does 50-and-50, and so
+does every other split. When there are fewer bills than unknowns the accounts close perfectly and
+tell you nothing about who earned what. His rule is that there must be at least as many equations
+as unknowns, and this is what the rule buys.
+
+**One correction to the text we read.** The scan of the 1893 translation mis-scans his middle
+equation, and taken literally the three equations give x = −60, y = 160, z = −10 — not the answer
+he prints on the next line. The editor's preface in the same volume states the same example with
+the readable coefficient, so the middle equation is as it should be, and it is the corrected
+reading that we check.
+
+**What this does not establish.** His next sentence after the rule is that the condition "is
+certainly fulfilled" — that in the real field of production there are always enough distinct
+combinations to pin down every factor's share. That is a claim about the world, and nothing here
+touches it; we prove uniqueness for his three displayed equations and nothing larger. And he
+himself grants a page later that "calculation can rarely be made so exactly, and never so
+comprehensively" — the system is an ideal of determination, not a working procedure.
+
+<details>
+<summary><b>Exact statement and axioms (4 results)</b></summary>
+
+File: [`Econ/ImputationSystem.lean`](Econ/ImputationSystem.lean). Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
+```lean
+def A : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![(1 : ℝ), 1, 0; 2, 0, 3; 0, 4, 5]
+
+def b : Fin 3 → ℝ := ![100, 290, 590]
+
+def wieserSolution : Fin 3 → ℝ := ![40, 60, 70]
+
+theorem wieser_system_satisfied : A.mulVec wieserSolution = b
+
+theorem A_det_is_neg_twenty_two : A.det = -22
+
+theorem imputation_unique (v : Fin 3 → ℝ) (hv : A.mulVec v = b) : v = wieserSolution
+
+def C : Matrix (Fin 1) (Fin 2) ℝ := !![(1 : ℝ), 1]
+
+def c : Fin 1 → ℝ := ![100]
+
+theorem one_equation_never_determines :
+    ∃ v w : Fin 2 → ℝ, C.mulVec v = c ∧ C.mulVec w = c ∧ v ≠ w
+```
+
+</details>
+
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
@@ -1277,13 +1921,22 @@ useful than any single theorem here, because it is the part that ends arguments 
 restarting them. Four of its findings are worth previewing, since each one is a place where
 the popular version of a position, on either side, does not survive contact with the text:
 
-- **The calculation debate has a real theorem in it, and it is not about ownership.**
-  Mises's actual argument is that a valuation built on one factor — labour time — ranks
-  plans correctly only when that factor is the only binding constraint. That is sharp,
-  true, and formalizable. The famous conclusion, that private ownership of the means of
-  production is therefore required, does not follow from it: the rigorous mechanism results
-  in the neighbourhood contain no ownership hypothesis at all. And the sentence usually
-  quoted as Mises's own version of it was written by an editor in 1990.
+- **The calculation debate has a real theorem in it, and it is not about ownership.** What
+  Mises actually gives is an example: two goods that each cost ten hours, one of them using
+  more of a material that is scarce, and the verdict that a labour-hour ruler calls them
+  equal. We tested whether his claim was the sharp modern one — that a labour ruler ranks
+  plans correctly *exactly when* labour is the only binding constraint — and it is not. That
+  biconditional is our own formulation, and it is **retired** in this repository
+  (`docs/citations.md` §4d), because in his accounting the material factor is binding and
+  earns no rent at the same time, so bindingness is not the condition. What is proved instead
+  is a condition and a sufficient case: a one-number ruler can decide feasibility exactly when
+  it is constant across everything feasibility distinguishes, and a world with no second
+  factor is one where it does. We also prove what his example is missing: value the material
+  at ρ per unit and P outranks Q exactly when ρ exceeds 1, which is a positive scarcity rent
+  and nothing else. The famous conclusion, that private ownership of the means of production
+  is therefore required, does not follow from any of this: the rigorous mechanism results in
+  the neighbourhood contain no ownership hypothesis at all. And the sentence usually quoted as
+  Mises's own version of it was written by an editor in 1990.
 - **Prices do not turn out to economize on knowledge, in our own file about prices.** Our
   characterization says which *form* a necessary message must take, and says nothing about
   its *size* — Hayek's claim was about size, and about discovery rather than verification.
@@ -1384,7 +2037,8 @@ unit from one behavioural axiom, and false as soon as a buyer may buy two, with 
 counterexample checked exhaustively. The rest of the program is
 inventoried claim by claim in [`docs/austrian-map.md`](docs/austrian-map.md) — Böhm-Bawerk's
 no-arbitrage term structure, Wieser's imputation
-system (whose double-counting defect is now proved, in section 12), the fractional-reserve pigeonhole argument with its
+system (both halves now proved: the double-counting defect in section 12, the simultaneous system and
+its determinacy in section 14), the fractional-reserve pigeonhole argument with its
 contract premise made a named hypothesis — and each is read from a primary text before any
 of it is encoded. Nothing in that list is claimed here until it has a file and a ledger row.
 
@@ -1480,6 +2134,29 @@ says so). Both fixes are in the history, with the reasoning.
 `docs/ledger.md` lists every theorem, what it assumes, and which logical building
 blocks it uses.
 
+The gate's own control file is counted in the headline number too, so here it
+is, same disclosure as every result section.
+
+<details>
+<summary><b>Exact statement and axioms (3 results)</b></summary>
+
+File: [`Verified/Check.lean`](Verified/Check.lean). These three are throwaway true propositions whose job is to be accepted by the audit -- that is what shows the detectors discriminate
+instead of always failing. They are about arithmetic and a 2x2 matrix, not about
+the economy, and they are counted in the headline number because they are
+machine-checked results like every other entry.
+
+Every declaration the file makes is listed below -- its signature as the file states it, with `@`-attribute lines and proof bodies dropped, as they are in every fold-out here.
+
+```lean
+theorem sq_add_ge_four_mul (a b : ℝ) : (a + b) ^ 2 ≥ 4 * a * b
+
+theorem gauss_sum (n : ℕ) : 2 * ∑ k ∈ Finset.range (n + 1), k = n * (n + 1)
+
+theorem two_dim_cs (a b c d : ℝ) :
+    (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)
+```
+</details>
+
 ## Our mistakes, left in on purpose
 
 The full commit history is public and unsquashed, and the citation ledger keeps its
@@ -1504,10 +2181,14 @@ invisible is not verifying anything.
 | `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
 | `Econ/Demand.lean` | the law of demand: proved for one unit from almost nothing, false for two units with an explicit table |
 | `Econ/Pipeline.lean` | Hayek's maximum fall-off rate: when a one-period test for "saving is falling too fast" reads the true threshold, and the budget slack that makes it misfire |
+| `Econ/Calculation.lean` | Mises's P and Q: one scalar score cannot decide executability while a second thing is scarce, the fibre-constancy condition under which it can, and the scarcity rent his example turns out to need |
+| `Econ/LossImputation.lean` | Wieser against Menger: reckoning each complementary element by its own loss counts the shared surplus n − 1 times over, exactly when that is right, and what changes when a broken combination keeps some of its return |
+| `Econ/MarginalValue.lean` | Menger's marginal law: a unit of a stock is worth its least important use, computed on his four example quantities, and the selection rule is proved invariant under every re-labelling of importance |
 | `Econ/Processes.lean` | what a capital structure is here: several dated processes against one fund, the two fall-off counterexamples rebuilt as sums of processes, and the fact that only a starting process can make total need rise |
+| `Econ/ImputationSystem.lean` | Wieser's simultaneous imputation: his three equations and his answer, checked; the non-zero determinant that makes the answer unique; and the one-equation case where the accounts close and nothing is determined |
 | `Econ/Shape.lean` | malinvestment is not overinvestment: equal total outlays, one completable plan and one not, plus the proof that a total-only feasibility test cannot tell them apart |
 | `Econ/Aggregate.lean` | the arithmetic behind "the impossibility is in the sum": jointly impossible plans, each individually sound, plus the rule that would prevent it and what that rule costs |
-| `Verified/Check.lean` | three throwaway true propositions whose job is to prove the audit works |
+| `Verified/Check.lean` (3) | three throwaway true propositions whose job is to prove the audit works |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
 | [`docs/austrian-map.md`](docs/austrian-map.md) | **every Austrian claim we could find, one per row, labelled proved / provable / identity / empirical / refuted / blocked** |
 | `docs/citations.md` | provenance ledger, corrections and retractions kept |

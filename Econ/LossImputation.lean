@@ -45,15 +45,32 @@ and, on the same page, the diagnosis:
 
 ## What is proved
 
-`lossImputation_excess_eq_pred_mul_surplus` is the footnote as algebra: the total that
-loss-imputation produces exceeds the best return by exactly **(n − 1) times the undivided surplus**
-— so for Wieser's three elements it is two copies of a surplus of 1, which is his "two units too
-many." `lossImputation_exact_iff` settles when the procedure is right: **iff there is one element or
-no surplus**. `lossImputation_exceeds_return` is the refutation proper. And
-`less_fallback_higher_valuation` formalizes his separate complaint on p. 84, that on Menger's
-principle "the higher valuation would be that of the person who had the least to fall back upon":
-the reckoning is strictly decreasing in what the elements earn elsewhere, so a better outside
-option makes a productive possession look *worth less*.
+`lossImputation_excess_eq_pred_mul_surplus` says the total that loss-imputation produces exceeds
+the best return by exactly **(n − 1) times the undivided surplus**. His footnote states the one
+instance — "Menger calculates it three times instead of only once" — and the n-general formula, like
+`lossImputation_exact_iff`'s condition (**iff there is one element or no surplus**), is **our**
+generalization of his single example, not a transcription of his claim: he never writes an n. What
+the transcription covers is the arithmetic of his three elements: two copies of a surplus of 1, his
+"two units too many." `lossImputation_exceeds_return` is the refutation proper.
+
+`less_fallback_higher_valuation` is the half of his two-persons passage that is a theorem. What he
+**asserts** (printed p. 84, lines 5628-5633) is an invariance: "Two persons who are both in exactly
+the same circumstances, and whose judgment agrees as to the best arrangements for production, must
+obviously ascribe precisely the same value to their productive possessions, although one of them
+should have something better to fall back upon in case the first plan falls through." What he
+**reports** of the method is that it breaks it: "the higher valuation would be that of the person who
+had the least to fall back upon" (lines 5634-5638). The theorem is the reported half — the reckoning is strictly
+decreasing in the outside options, so it cannot satisfy his invariance. The invariance itself is a
+claim about value, and no theorem here states or refutes it.
+
+`lossImputationTotalWithResidual` and its four results take up the assumption the refutation rests
+on. `elementLoss` charges the entire return `R` to every breakage; `residual_exceeds_return_iff`
+replaces that with a surviving share and says exactly when the reckoning still lands above the
+return: when the survivors together are smaller than the `(n − 1)` surplus copies. On his own
+numbers, one unit surviving each breakage is enough to turn 12 into 9, below the return of 10
+(`wieser_residual_total_is_nine`, `wieser_residual_understates_return`) — so what this file refutes
+is loss-imputation applied to combinations that really do break up completely, which is what his own
+general sentence about complementarity says is rare. See below.
 
 ## Faithfulness: what this file does NOT claim
 
@@ -62,14 +79,25 @@ option makes a productive possession look *worth less*.
   different book, not settled here. The theorems are about the procedure as the passage above
   describes it. Every name in this file is deliberately neutral about whose method it is.
 * **Wieser's remedy is not formalized.** His positive procedure — value by "what is secured by its
-  possession" rather than by loss — is quoted above but not encoded, because this passage does not
-  give an algorithm for it. Nothing here proves Wieser's own account correct.
+  possession" rather than by loss — is quoted above but not encoded, because *this* passage does not
+  say how to carry it out. He does write a procedure elsewhere: Book III ch. v supplies a literal
+  system of simultaneous equations with a solution, and that one is formalized in
+  `Econ/ImputationSystem.lean`. Nothing here proves Wieser's own account correct.
+* **The block quotes above are transcribed with the scan's typographic errors silently repaired.**
+  The OCR renders "Menger's" as "Monger's" at line 5584 and "Meuger's" at line 5664, and "units" as
+  "u-nits" at line 5586. We corrected those three in the quotes and say so here rather than letting
+  the reader think the scan reads smoothly.
 * **No name collision is being ridden.** The library survey (`docs/citations.md` §6b) records three
   neighbours this file is *not*: `atlas-lean`'s `ProductExhaustion` (the Euler/Wicksteed identity for
   a differentiable constant-returns product), `atlas-lean`'s `InputOutput/` Leontief quantity system,
   and `praxeology-lean`'s `ordinal_backward_value_imputation` (a single-agent ordinal fact about one
   unit). This file has no production function, no input-output matrix and no ordinal marginal unit:
   it is finite sums over a list of outside-options and one arithmetic identity.
+* **The worked example assumes total breakage; Wieser's general sentence does not.** Printed p. 82
+  (lines 5543-5546): "Only a portion of the return from the combination ever depends upon any one
+  single element of production; never (except in a few cases which scarcely require to be
+  considered) the entire return." `elementLoss` is the exception he brackets, and the residual
+  section above is what happens when the bracket is removed. His numbers are the exception's numbers.
 * Elements are individually re-employable at a stated outside value, and the best combination is
   the one actually chosen. Böhm-Bawerk's "substitution value" (discussed in Wieser's own second
   footnote, lines 5668–5697) is adjacent and is not modelled.
@@ -181,6 +209,94 @@ theorem wieser_excess_is_two : lossImputationTotal 3 10 wieserOutside - 10 = 2 :
   norm_num
 
 /-! ## Audit -/
+/-! ## What the reckoning assumes about a broken combination -/
+
+/-- **A partial breakage.** Wieser's own general description of complementarity, printed p. 82
+(lines 5543-5546): "Only a portion of the return from the combination ever depends upon any one
+single element of production; never (except in a few cases which scarcely require to be
+considered) the entire return." `elementLoss` above encodes the case he calls rare: losing one
+element destroys all of `R`. Here `rho i` is the part of the return that survives without element
+`i`, so breaking the combination costs `R - rho i` instead of the whole `R`, and the reckoning has
+less to charge. -/
+def elementLossWithResidual (n : ℕ) (R : ℝ) (w : Fin n → ℝ) (rho : Fin n → ℝ)
+    (i : Fin n) : ℝ :=
+  R - rho i - ∑ j ∈ Finset.univ.erase i, w j
+
+/-- The value the set comes to when each element is reckoned at a loss that leaves a survivor's
+share standing. -/
+def lossImputationTotalWithResidual (n : ℕ) (R : ℝ) (w : Fin n → ℝ)
+    (rho : Fin n → ℝ) : ℝ :=
+  ∑ i : Fin n, elementLossWithResidual n R w rho i
+
+/-- **The same accounting with survivors.** Each element's re-employment is still counted in
+`n − 1` different losses; the surviving shares are then subtracted once each, because each
+breakage leaves only its own `rho i` standing. -/
+theorem lossImputationTotalWithResidual_eq (n : ℕ) (R : ℝ) (w rho : Fin n → ℝ) :
+    lossImputationTotalWithResidual n R w rho
+      = (n : ℝ) * R - ((n : ℝ) - 1) * ∑ j : Fin n, w j - ∑ j : Fin n, rho j := by
+  have key : ∀ i : Fin n, elementLossWithResidual n R w rho i
+      = R - ∑ j : Fin n, w j + w i - rho i := by
+    intro i
+    rw [elementLossWithResidual, sum_erase_eq_total_sub]
+    ring
+  unfold lossImputationTotalWithResidual
+  rw [Finset.sum_congr rfl (fun i _ => key i)]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  ring
+
+/-- **The reckoning of the section above is the zero-residual case.** Loss-imputation as this file
+first defined it is `lossImputationTotalWithResidual` with `rho = 0`: the assumption that a broken
+combination returns nothing by itself. -/
+theorem lossImputationTotal_eq_zero_residual (n : ℕ) (R : ℝ) (w : Fin n → ℝ) :
+    lossImputationTotal n R w = lossImputationTotalWithResidual n R w 0 := by
+  rw [lossImputationTotal_eq, lossImputationTotalWithResidual_eq]
+  simp only [Pi.zero_apply, Finset.sum_const_zero]
+  ring
+
+/-- **The excess with survivors: the same surplus copies, less what stays standing.** -/
+theorem lossImputation_excess_with_residual (n : ℕ) (R : ℝ) (w rho : Fin n → ℝ) :
+    lossImputationTotalWithResidual n R w rho - R
+      = ((n : ℝ) - 1) * (R - ∑ j : Fin n, w j) - ∑ j : Fin n, rho j := by
+  rw [lossImputationTotalWithResidual_eq]
+  ring
+
+/-- **How much survival kills the over-count.** The reckoning lands above the best return exactly
+when the surviving shares together are smaller than the `(n − 1)` copies of the surplus that the
+zero-residual reckoning counts twice. Wieser's refutation of the method is therefore a refutation
+of the method applied to combinations that really are fully broken up; on combinations where
+something survives, the direction can flip, and this says by how much it has to survive for that
+to happen. -/
+theorem residual_exceeds_return_iff (n : ℕ) (R : ℝ) (w rho : Fin n → ℝ) :
+    R < lossImputationTotalWithResidual n R w rho
+      ↔ ∑ j : Fin n, rho j < ((n : ℝ) - 1) * (R - ∑ j : Fin n, w j) := by
+  have h := lossImputation_excess_with_residual n R w rho
+  constructor <;> intro hh <;> linarith
+
+/-- **A surviving share of our choosing, in his setting.** One unit of the return stays standing
+after each breakage. The value `1` is ours: his worked example assumes total breakage, while his
+general sentence above says that a portion survives. What the example then shows is the direction
+of his complaint reversing on his own numbers. -/
+def wieserResidual : Fin 3 → ℝ := fun _ => 1
+
+/-- With a unit surviving every breakage, the same three elements and the same outside options
+reckon to 9, not 12. -/
+theorem wieser_residual_total_is_nine :
+    lossImputationTotalWithResidual 3 10 wieserOutside wieserResidual = 9 := by
+  rw [lossImputationTotalWithResidual_eq, wieser_outside_return]
+  have hres : ∑ j : Fin 3, wieserResidual j = 3 := by
+    simp [wieserResidual, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+  rw [hres]
+  norm_num
+
+/-- And 9 falls *below* the return of 10: the same procedure that over-counted by two under total
+breakage now under-values the set. The defect the section above refutes is a property of the
+full-breakage reckoning, not of loss-imputation applied to any complementary arrangement. -/
+theorem wieser_residual_understates_return :
+    lossImputationTotalWithResidual 3 10 wieserOutside wieserResidual < 10 := by
+  rw [wieser_residual_total_is_nine]
+  norm_num
+
 
 #print axioms sum_erase_eq_total_sub
 #print axioms lossImputationTotal_eq
@@ -192,5 +308,11 @@ theorem wieser_excess_is_two : lossImputationTotal 3 10 wieserOutside - 10 = 2 :
 #print axioms wieser_loss_per_element
 #print axioms wieser_total_is_twelve
 #print axioms wieser_excess_is_two
+#print axioms lossImputationTotalWithResidual_eq
+#print axioms lossImputationTotal_eq_zero_residual
+#print axioms lossImputation_excess_with_residual
+#print axioms residual_exceeds_return_iff
+#print axioms wieser_residual_total_is_nine
+#print axioms wieser_residual_understates_return
 
 end Econ.LossImputation

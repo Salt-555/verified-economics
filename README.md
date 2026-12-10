@@ -2104,10 +2104,11 @@ times. Checking a citation by counting words in the document is the same instinc
 made us check a theorem by machine, and it has now caught four references in this
 project that were assumed rather than read.
 
-Nothing about the Austrian program is claimed in this repository yet. The
-primary-source reading is underway; whatever comes back, including results that
-*refute* the Austrian position, gets a file, a row in the ledger, and a plain-language
-section here.
+What is claimed above is claimed because it has a file and a ledger row; the rest of
+the program, claim by claim in the map above, is not claimed here until it has one.
+The primary-source reading is still underway; whatever comes back, including results
+that *refute* the Austrian position, gets a file, a row in the ledger, and a
+plain-language section here before it is claimed anywhere.
 
 ## The tools we chose not to build
 

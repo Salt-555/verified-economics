@@ -291,9 +291,9 @@ The main result, and the reason this repository exists. Proposition 1 of Nisan &
 Segal, *"The communication requirements of efficient allocations and supporting
 prices"*, J. Econ. Theory 129(1):192–224, 2006 — proved there in prose, and read off
 the author-hosted PDF before we encoded anything (`docs/citations.md` records the
-DOI). Our search found no machine-checked proof of either direction anywhere — not in
-Lean, not in Coq, not in Isabelle — and the searches themselves are recorded in that
-ledger rather than asserted.
+DOI). Our search found no machine-checked proof of either direction in Lean or in Isabelle;
+the Coq side is recorded in that ledger as unverified (CoqEcon was unreachable), and the
+searches themselves are recorded there rather than asserted.
 
 Setting: a group of people with private information about what they value. A
 *procedure* is any scheme for reaching a decision: somebody proposes something,
@@ -1426,7 +1426,7 @@ theorem rising_aggregate_needs_a_ramping_process (procs : List Process)
 are what make section 9's counterexamples structural rather than stipulated.
 `aggregate_cons` and `aggregate_nil` are housekeeping about sums, labelled as such.
 
-Axiom set of all nine: `propext, Classical.choice, Quot.sound`.
+Axiom set of all fourteen: `propext, Classical.choice, Quot.sound`.
 
 </details>
 
@@ -1486,8 +1486,9 @@ nothing else — and the plain labour clock he is criticizing is the special cas
 gap closes and the two look equal. What this file still does not model is how such a rent could
 ever be *formed* where there is no market to form it in.
 
-Two things this file does **not** say. It does not prove P is *worth more* than Q: nothing here
-defines value, and we compare only fit against a supply, never worth. And **no statement in it
+Two things this file does **not** say. It does not prove Mises's claim that P is worth more than
+Q *unconditionally*: `valueAt` is defined here and `rent_restores_the_ranking` does compare the
+two, but the comparison holds only when ρ exceeds 1. And **no statement in it
 mentions ownership** — not private, not public. Mises does make the ownership move, and it is
 not some later historical step: it is in this same essay, two pages before the example above —
 "Exchange relations between production goods can only be established on the basis of private
@@ -2150,7 +2151,7 @@ goes red if any fake failure slips through:
 
 | planted defect | gate answer |
 |---|---|
-| `theorem Gap1 := sorry` | `FAIL R3 … sorryAx` and `FAIL R5 … contains 'sorryAx'` |
+| `theorem Gap1 := sorry` | `FAIL R3 … sorryAx` and `FAIL R2 … depends on sorryAx` |
 | a smuggled axiom declaration | `FAIL R3 … axiom outside the allowed set: HiddenProbe.badAxiom` |
 | a theorem with no audit row | `FAIL R4 … N declarations but M '#print axioms' lines` |
 

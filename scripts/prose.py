@@ -21,6 +21,9 @@ P2  The headline count reconciles with the PER-FILE numbers stated in the README
     when two per-file numbers go wrong in opposite directions.
 P3  No visible paragraph may claim a quotation is verbatim while carrying the warning
     sign that marks a reconstructed source. docs/citations.md did exactly that.
+P4  The headline's spelled-out theorem count must equal the machine-readable marker.
+    The two live in the same paragraph and nothing reconciled them; a landing that
+    bumped the marker left the words stating the old number.
 
 Exit 0 = every prose claim resolves to an artifact. Exit 1 = at least one does not.
 """
@@ -97,6 +100,37 @@ def strip_attrs(text):
 def statement_part(text):
     i = text.find(":=")
     return text[:i].strip() if i >= 0 else text.strip()
+
+
+def words_to_int(phrase):
+    """Read an English number-word phrase ('One hundred and eighty-two') as an int, or
+    None if it holds a word this cannot parse. Returning None rather than a wrong number
+    is the point: P4 would rather fail loudly on an unreadable headline than compare a
+    miscount it invented."""
+    s = phrase.lower().replace("-", " ")
+    units = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+             "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+             "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+             "seventeen": 17, "eighteen": 18, "nineteen": 19}
+    tens = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+            "seventy": 70, "eighty": 80, "ninety": 90}
+    total = current = 0
+    seen = False
+    for w in s.split():
+        if w == "and":
+            continue
+        if w in units:
+            current += units[w]; seen = True
+        elif w in tens:
+            current += tens[w]; seen = True
+        elif w == "hundred":
+            current = (current or 1) * 100; seen = True
+        elif w in ("thousand", "million"):
+            scale = 1000 if w == "thousand" else 1000000
+            total += (current or 1) * scale; current = 0; seen = True
+        else:
+            return None
+    return total + current if seen else None
 
 
 def parse_source(path):
@@ -359,6 +393,40 @@ def main():
     if not hits:
         print(f"  OK: every paragraph that both carries a {WARN} flag and claims a "
               f"quotation verbatim also states its own scope")
+
+    # ------------------------------------------------- P4 headline spelled-out count
+    # The visible headline states the count in WORDS; the marker beside it is digits.
+    # Nothing reconciled the two, and on 2026-12-10 the PriceBits landing bumped the
+    # marker to 182 while the headline still read "seventy-one" -- a false number in
+    # the first sentence a reader sees, invisible to R6 and P2 because both parse only
+    # the marker. This closes the word-form escape.
+    print("== P4 the headline's spelled-out count equals the marker ==")
+    marker4 = re.search(r"<!--\s*theorem-count:\s*(\d+)\s*-->", readme)
+    head_line = next((l for l in readme.split("\n") if "theorems about" in l), None)
+    if head_line is None:
+        print("  NOTE P4: no line states a count before 'theorems about'; this rule is "
+              "blind to the headline as reworded")
+    else:
+        mm = re.match(r"^((?:[A-Za-z]+(?:[ -][A-Za-z]+)*)|\d[\d,]*)\s+theorems about\b",
+                      head_line)
+        if not mm:
+            print("  FAIL P4: a line carries 'theorems about' but no count phrase this "
+                  "can read sits before it")
+            fails += 1
+        else:
+            phrase = mm.group(1)
+            n = int(phrase.replace(",", "")) if phrase[0].isdigit() else words_to_int(phrase)
+            if n is None:
+                print(f"  FAIL P4: the headline count {phrase!r} is not a number this "
+                      f"can read")
+                fails += 1
+            elif marker4 and n != int(marker4.group(1)):
+                print(f"  FAIL P4: the headline reads {phrase!r} (= {n}) but the marker "
+                      f"says {marker4.group(1)} -- the spelled-out count drifted from "
+                      f"the machine-readable one")
+                fails += 1
+            elif marker4:
+                print(f"  OK: headline {phrase!r} == marker {marker4.group(1)}")
 
     print(f"== prose: {'CLEAN' if fails == 0 else str(fails) + ' DISAGREEMENT(S)'} ==")
     return 0 if fails == 0 else 1

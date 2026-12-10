@@ -1,6 +1,7 @@
 import Econ.Ricardo
 import Econ.Reswitching
 import Econ.Prices
+import Econ.PriceBits
 import Econ.Medium
 import Econ.Structure
 import Econ.Demand

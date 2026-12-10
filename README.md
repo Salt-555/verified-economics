@@ -7,7 +7,7 @@ a proof assistant rather than by a human reading a proof. The interesting part i
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 171 -->
+<!-- theorem-count: 182 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -31,6 +31,7 @@ axioms each one rests on, for readers who want them.
   - [12. Counting the same surplus three times](#12-counting-the-same-surplus-three-times)
   - [13. The least important use sets the price of every unit](#13-the-least-important-use-sets-the-price-of-every-unit)
   - [14. Every bill paid in full: Wieser's system of imputation](#14-every-bill-paid-in-full-wiesers-system-of-imputation)
+  - [15. How many bits must an efficient protocol carry](#15-how-many-bits-must-an-efficient-protocol-carry)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -77,6 +78,7 @@ part of this repository, documented rather than hidden.
 | [12](#12-counting-the-same-surplus-three-times) | Valuing each cooperating thing by what losing it would cost overstates the whole by (n − 1) copies of the surplus, and how much has to survive a breakage for the over-count to stop is an exact condition | proved, in Wieser's own numbers (his 12 against a return of 10), with the exact condition for when the method is right, and with the assumption it rests on made a variable: let one unit survive each breakage and his own numbers land at 9, below the return | `Econ/LossImputation.lean` (19) |
 | [13](#13-the-least-important-use-sets-the-price-of-every-unit) | What a unit of a stock is worth is set by its least important use — and the numbers used to describe importance cannot change the answer | proved on Menger's own example: his four quoted values (7 units → 4, 5 → 6, 3 → 8, 1 → 10) come out of one definition rather than four stipulations, plus the exact point where a good stops being scarce | `Econ/MarginalValue.lean` (10) |
 | [14](#14-every-bill-paid-in-full-wiesers-system-of-imputation) | Pricing several cooperating things at once: the bills come to exactly the product's value, and one set of numbers is the only one that can | proved on Wieser's own three equations and his own answer (40, 60, 70), with the one-equation case that does not determine anything | `Econ/ImputationSystem.lean` (4) |
+| [15](#15-how-many-bits-must-an-efficient-protocol-carry) | How much information an efficient protocol must carry: the bit-cost lower bound behind result 3 | proved for the finite (bit) branch, over distinct per-agent types, with the normalization a named hypothesis; the dimension branch stays open | `Econ/PriceBits.lean` (11) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -1937,6 +1939,163 @@ theorem one_equation_never_determines :
 
 </details>
 
+## 15. How many bits must an efficient protocol carry
+
+Result 3 shows that any procedure reliably reaching efficient allocations must carry
+supporting prices. Proposition 2 of the same Nisan–Segal paper asks the next question: how
+much information must those price-carrying messages contain? This file proves the paper's
+finite (bit) branch of that lower bound, in the setting the counting argument needs. The
+counting results quantify over agents holding *different* kinds of private information —
+Corollary 1's "for each `u₁ ∈ U₁` there is a dual `u₂ ∈ U₂`" — which the single shared type
+space of `Econ/Prices.lean` forces to be equal. `Econ/PriceBits.lean` is that
+generalization: a protocol whose acceptance sets are indexed per agent, `V : N → Type`.
+
+The argument is the paper's own, in its own order. A *normalized* state space is one in which
+two states between which every agent's utility differs only by a constant are the same state.
+On such a space the states at which every allocation is efficient — total surplus constant
+across allocations, the paper's `U*` — form a *fooling set*: Lemma 1 shows no two distinct
+states of `U*` can share supporting prices. Proposition 1 then forces distinct states to
+receive distinct messages, so the message correspondence restricted to `U*` has an injective
+selection, and the protocol uses at least `|U*|` distinct messages. For a finite message
+alphabet that is `prop2_card_bound`: the message space has at least `|U*|` elements, which
+read information-theoretically means an efficient protocol transmits at least `log|U*|` bits.
+
+Two scope limits, both load-bearing and both stated in the file. First, the quantitative form
+of the paper's normalization (a sup-norm inequality) reaches us through a lossy text extraction
+that drops its mathematical glyphs, so it is recorded as a ⚠ reconstruction in
+`docs/citations.md` and is deliberately not encoded; what Lemma 1's proof consumes is the
+normalization's prose consequence — that two distinct states cannot differ only by a per-agent
+constant — carried as the named hypothesis `NormalizedStates`, visible in every theorem that
+uses it and listed in `docs/ledger.md`. Second, the infinite-message (dimension) branch —
+"otherwise the dimension of its message space is at least `dim U*`" — is a different statement
+and is not claimed here; the exact communication burden for `N > 2` remains open in the
+publisher's own text.
+
+Prior art was checked before encoding (2026-12-10): no machine-checked proof of the §4 counting
+results was found in Lean, Rocq/Coq, or Isabelle outside this repository, which had already
+machine-checked Proposition 1; the MathEconLib and LeanEconomics libraries contain no
+communication-complexity results; archive.org returns zero hits for the topic; and a search of
+X surfaced nothing relevant. The searches are logged in `docs/citations.md`.
+
+<details>
+<summary><b>Exact statement and axioms (11 results)</b></summary>
+
+File: [`Econ/PriceBits.lean`](Econ/PriceBits.lean). Every declaration the file makes is listed below -- its signature as the file states it, with proof bodies dropped, as they are in every fold-out here. The type parameters `K` and `N`, the per-agent type spaces `V : N → Type`, and the message space `M`, with their finiteness instances, are section variables declared at the top of the file.
+
+```lean
+def Efficient (u : N → K → ℝ) (k : K) : Prop :=
+  ∀ k' : K, ∑ i : N, u i k' ≤ ∑ i : N, u i k
+
+def PriceEquilibrium (u : N → K → ℝ) (p : N → K → ℝ) (k : K) : Prop :=
+  (∀ i : N, ∀ k' : K, u i k' - p i k' ≤ u i k - p i k) ∧
+    (∀ k' : K, ∑ i : N, p i k' ≤ ∑ i : N, p i k)
+
+structure HProtocol (N K : Type) (V : N → Type) (M : Type) where
+  /-- `Λᵢ(vᵢ)`: the messages agent `i` finds acceptable at his own type. -/
+  accept : (i : N) → V i → Set M
+  /-- `h : M → K`, the allocation announced at each message. -/
+  outcome : M → K
+
+def profile (valuation : (i : N) → V i → K → ℝ) (u : (i : N) → V i) : N → K → ℝ :=
+  fun i => valuation i (u i)
+
+def accepted (P : HProtocol N K V M) (u : (i : N) → V i) : Set M :=
+  { m | ∀ i : N, m ∈ P.accept i (u i) }
+
+def hasExistence (P : HProtocol N K V M) : Prop :=
+  ∀ u : (i : N) → V i, (accepted P u).Nonempty
+
+def fibre (P : HProtocol N K V M) (i : N) (m : M) : Set (V i) :=
+  { v | m ∈ P.accept i v }
+
+def netValue (valuation : (i : N) → V i → K → ℝ) (i : N) (v : V i) (k khat : K) : ℝ :=
+  valuation i v k - valuation i v khat
+
+def netValueAt (valuation : (i : N) → V i → K → ℝ) (i : N) (k khat : K) : V i → ℝ :=
+  fun v => netValue valuation i v k khat
+
+noncomputable def messagePrices (P : HProtocol N K V M)
+    (valuation : (i : N) → V i → K → ℝ) (m : M) : N → K → ℝ :=
+  fun i k => sSup (netValueAt valuation i k (P.outcome m) '' fibre P i m)
+
+theorem fibre_finite (P : HProtocol N K V M) (i : N) (m : M) :
+    (fibre P i m).Finite
+
+theorem messagePrices_announced_eq_zero (P : HProtocol N K V M)
+    (valuation : (i : N) → V i → K → ℝ) (m : M) (i : N) (v : V i)
+    (hv : v ∈ fibre P i m) :
+    messagePrices P valuation m i (P.outcome m) = 0
+
+theorem messagePrices_individual_optimal (P : HProtocol N K V M)
+    (valuation : (i : N) → V i → K → ℝ) (m : M) (u : (i : N) → V i)
+    (hm : m ∈ accepted P u) (i : N) (k' : K) :
+    valuation i (u i) k' - messagePrices P valuation m i k' ≤
+      valuation i (u i) (P.outcome m) - messagePrices P valuation m i (P.outcome m)
+
+theorem messagePrices_attained (P : HProtocol N K V M)
+    (valuation : (i : N) → V i → K → ℝ) (m : M) (i : N) (k : K)
+    (v : V i) (hv : v ∈ fibre P i m) :
+    ∃ w ∈ fibre P i m,
+      messagePrices P valuation m i k = netValue valuation i w k (P.outcome m)
+
+theorem sum_messagePrices_le_zero (P : HProtocol N K V M)
+    (valuation : (i : N) → V i → K → ℝ) (m : M)
+    (hreal : ∀ (u : (i : N) → V i), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m))
+    (hv : ∀ i : N, ∃ v, v ∈ fibre P i m) (k : K) :
+    ∑ i : N, messagePrices P valuation m i k ≤ 0
+
+theorem prop1_onlyIf (P : HProtocol N K V M)
+    (valuation : (i : N) → V i → K → ℝ)
+    (hreal : ∀ (u : (i : N) → V i) (m : M), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m))
+    (u : (i : N) → V i) (m : M) (hm : m ∈ accepted P u) :
+    PriceEquilibrium (profile valuation u) (messagePrices P valuation m) (P.outcome m)
+
+def NormalizedStates (valuation : (i : N) → V i → K → ℝ) : Prop :=
+  ∀ u u' : (i : N) → V i,
+    (∀ i : N, ∃ c : ℝ, ∀ k : K, valuation i (u' i) k - valuation i (u i) k = c) →
+    u = u'
+
+def star (valuation : (i : N) → V i → K → ℝ) : Set ((i : N) → V i) :=
+  { u | ∀ k k' : K, ∑ i : N, valuation i (u i) k = ∑ i : N, valuation i (u i) k' }
+
+lemma eq_of_le_of_sum_eq {ι : Type} [Fintype ι] {f g : ι → ℝ}
+    (hle : ∀ i, f i ≤ g i) (hsum : ∑ i, f i = ∑ i, g i) : ∀ i, f i = g i
+
+lemma netPrice_const (valuation : (i : N) → V i → K → ℝ)
+    (s : (i : N) → V i) (hs : s ∈ star valuation)
+    (p : N → K → ℝ) (khat : K)
+    (h1 : ∀ i k', profile valuation s i k' - p i k' ≤ profile valuation s i khat - p i khat)
+    (h2 : ∀ k', ∑ i, p i k' ≤ ∑ i, p i khat) :
+    ∀ i k, valuation i (s i) k - p i k = valuation i (s i) khat - p i khat
+
+lemma lemma1 (valuation : (i : N) → V i → K → ℝ) (hNorm : NormalizedStates valuation)
+    (u u' : (i : N) → V i) (hu : u ∈ star valuation) (hu' : u' ∈ star valuation)
+    (hne : u ≠ u') :
+    ¬ ∃ (p : N → K → ℝ) (khat : K),
+      PriceEquilibrium (profile valuation u) p khat ∧
+      PriceEquilibrium (profile valuation u') p khat
+
+theorem prop2_injective_selection (valuation : (i : N) → V i → K → ℝ)
+    (hNorm : NormalizedStates valuation)
+    (P : HProtocol N K V M) (hex : hasExistence P)
+    (hreal : ∀ (u : (i : N) → V i) (m : M), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m)) :
+    ∃ sel : { u // u ∈ star valuation } → M,
+      (∀ x, sel x ∈ accepted P x.1) ∧ Function.Injective sel
+
+theorem prop2_card_bound [Fintype M] (valuation : (i : N) → V i → K → ℝ)
+    (hNorm : NormalizedStates valuation)
+    (P : HProtocol N K V M) (hex : hasExistence P)
+    (hreal : ∀ (u : (i : N) → V i) (m : M), m ∈ accepted P u →
+      Efficient (profile valuation u) (P.outcome m)) :
+    Nat.card { u // u ∈ star valuation } ≤ Nat.card M
+```
+
+Axiom set of all eleven counted results: `propext, Classical.choice, Quot.sound`.
+</details>
+
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
@@ -1999,11 +2158,12 @@ Theory of Money and Credit* is not in that book at all.
 - Two formulas in the Kiyotaki–Wright paper were unreadable in the copy we could
   access. Wherever a result eventually depends on them they will appear in the
   code as **named assumptions, visible in the theorem statement**, never as facts.
-- **The cost of prices in bits is not proved yet.** The follow-up to result 3 asks
-  how much information those price-carrying messages must contain; the expected
-  bound is logarithmic in the number of possible situations. It needs a
-  generalization first, because the paper's version compares agents with
-  *different* kinds of private information.
+- **The dimension half of the communication lower bound is not proved.** Result 15
+  proves the finite (bit) branch — over a finite message alphabet an efficient protocol in a
+  normalized problem carries at least `log|U*|` bits — over distinct per-agent information,
+  with the normalization a named hypothesis. The companion statement for an infinite message
+  space, a dimension bound, and the exact communication burden for `N > 2` remain open, as
+  they are in the publisher's own text. We cite them; we do not claim to have proved them.
 - A companion Nisan–Segal result, a `(2^L − 1)` bound, is about geometric
   dimension rather than bits. We **cite** it; we do not claim to have proved it.
 - **Nothing here says markets beat planning, or that any real institution behaves
@@ -2048,11 +2208,10 @@ book is the same instinct as checking a proof by machine, and it is cheap.
 What has changed since this section was first written: the first item used to be
 prospective and is now partly proved, so it is stated as a result plus a remainder.
 
-**The cost of prices, in bits.** Result 3 says price-carrying messages are necessary.
-The follow-up asks how many bits they need, with the expected answer logarithmic in the
-size of the situation space. This requires generalizing our protocol type first, so
-agents can hold genuinely different kinds of private information — the honest statement
-of the source theorem needs that, and encoding it is the interesting half.
+**The cost of prices, in bits.** Result 3 says price-carrying messages are necessary. The
+follow-up — how many bits they need — is now result 15: the generalization to genuinely
+different per-agent information is encoded, and the finite (bit) branch of the lower bound is
+proved. The remainder is the infinite-message dimension branch, which stays open.
 
 **The Austrian capital and money program, which is now partly proved.** Result 5
 formalizes the feasibility-and-selection core of the master-builder passage: below a
@@ -2204,6 +2363,7 @@ the results.
 | `Econ/Ricardo.lean` | comparative advantage, numeraire-free |
 | `Econ/Reswitching.lean` | reswitching; no aggregate capital quantity permitted |
 | `Econ/Prices.lean` | Nisan–Segal Proposition 1: the message ↔ price characterization, both directions, plus the non-vacuity witness |
+| `Econ/PriceBits.lean` | Nisan–Segal Proposition 2, bit branch: the message-space lower bound behind result 3, over distinct per-agent type spaces, with the normalization carried as a named hypothesis |
 | `Econ/Medium.lean` | Kiyotaki–Wright 1989, part 1: strategy space, what a medium is, barter's failure |
 | `Econ/Structure.lean` | the bricks theorem: cheap money selects the blueprint the savings cannot finish |
 | `Econ/Demand.lean` | the law of demand: proved for one unit from almost nothing, false for two units with an explicit table |

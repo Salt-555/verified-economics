@@ -196,6 +196,35 @@ Two corrections to the 2026-12-02 row for the old `Prices.prop1OnlyIf`:
 
 ---
 
+# Communication-lower-bound declarations (`Econ/PriceBits.lean`)
+
+Transcribed 2026-12-10 from `lake env lean Econ/PriceBits.lean`. Eleven proved
+declarations, every one on `[propext, Classical.choice, Quot.sound]`, no `sorryAx`
+anywhere. This is Nisan–Segal §4 (pp. 202–204): the heterogeneous generalization that
+divergence 1 of the `Prices.lean` section above logged as "task 2.0 of the counting
+phase", plus Lemma 1 and Proposition 2's bit branch. The quantitative Definition 3 (a
+sup-norm inequality) is a ⚠ reconstruction in `docs/citations.md` and is NOT encoded;
+its prose consequence is the named hypothesis `NormalizedStates`, which appears in the
+statement of every §4 theorem that consumes it. Statements are quoted with page numbers
+in `docs/citations.md` §2 and the file header.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| `PriceBits.fibre_finite` | per-agent `[Fintype (V i)]` | bookkeeping: the set the price supremum supervises is finite, which is what buys boundedness without any hypothesis on values |
+| `PriceBits.messagePrices_announced_eq_zero` | one fibre witness | `pᵢₖ̂ = 0`, heterogeneous: the quantity being maximized is `uᵢk̂ − uᵢk̂` at the announced allocation |
+| `PriceBits.messagePrices_individual_optimal` | only that a supremum bounds its own set, plus the playing type lying in his own fibre. **No efficiency hypothesis** | obligation (1) — their "by construction (1) holds" |
+| `PriceBits.messagePrices_attained` | `[∀ i, Fintype (V i)]` | on a finite type space each agent's fibre supremum is attained |
+| `PriceBits.sum_messagePrices_le_zero` | efficiency at one assembled profile; `Classical.choice` for the per-agent picks | obligation (2): `Σᵢ pᵢₖ ≤ 0`; Privacy Preservation is definitional here (acceptance is indexed by one agent's own type), so no line consumes it |
+| `PriceBits.prop1_onlyIf` | `hreal`: the announced allocation is efficient at every accepting profile | Proposition 1, "only if" direction, over DISTINCT per-agent type spaces — the `Prices.lean` theorem with divergence 1 repaired |
+| `PriceBits.eq_of_le_of_sum_eq` | termwise `≤` plus equal sums | a termwise inequality of real functions whose sums are equal is termwise equality |
+| `PriceBits.netPrice_const` | `s ∈ star` (constant surplus) and a price equilibrium at `s` | Lemma 1's key step: at a state of `U*`, `k ↦ uᵢk − pᵢk` is constant in `k` |
+| `PriceBits.lemma1` | `NormalizedStates`, both states in `star`, `u ≠ u'` | Lemma 1 (p. 203): distinct states of `U*` have disjoint price-equilibrium sets — the fooling set |
+| `PriceBits.prop2_injective_selection` | `NormalizedStates`, `hasExistence`, `hreal` | Proposition 2's first statement: the message correspondence restricted to `U*` has an injective selection |
+| `PriceBits.prop2_card_bound` | `[Fintype M]`, plus the above | Proposition 2, cardinality form (p. 203): `|U*| ≤ |M|`; read information-theoretically, at least `log|U*|` bits. The dimension branch is NOT claimed |
+| defs: `PriceBits.Efficient`, `PriceEquilibrium`, `HProtocol`, `profile`, `accepted`, `hasExistence`, `fibre`, `netValue`, `netValueAt`, `messagePrices`, `NormalizedStates`, `star` | definitions, not theorems | §2.1 `F*`, Definition 2, the heterogeneous Definition 1 (`HProtocol` carries only `accept` and `outcome`, so Privacy Preservation holds by construction), the §3 price construction, and the §4 objects: the named normalization hypothesis and the fooling set `U*` |
+
+---
+
 # Kiyotaki–Wright declarations (`Econ/Medium.lean`)
 
 Source: Kiyotaki & Wright (1989), "On Money as a Medium of Exchange", *JPE*

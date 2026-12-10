@@ -250,7 +250,7 @@ payoff 1; `B` = two stages, cost 1 at each, payoff 3.
 | `unfinishable_wins_iff_below_threshold` | `0 < R` | `(∃ p, ¬ goodsFeasibleBp p ∧ ∀ q ≠ p, pvBp q R < pvBp p R) ↔ R < 2`. **The menu-wide present-value winner is an unfinishable blueprint exactly below the threshold.** An equivalence, so it also says nothing at or above the threshold produces that winner. This replaces `feasible_menu_is_safe` as the file's claim about choice, because that one was a maximum-existence tautology |
 | `no_boom_above_threshold` | `0 < R`, `2 ≤ R` | no blueprint is both goods-infeasible and the menu-wide winner. The contrapositive half, stated on its own because it is the half that bounds policy readings |
 
-All sixteen: `[propext, Classical.choice, Quot.sound]`.
+All twenty: `[propext, Classical.choice, Quot.sound]`.
 
 Amendment round (2026-12-03), after two adversarial reviews of this file (`deleg_56062e86`,
 leaf agents `sa-0-6e9a9a75` and `sa-1-e4e2389a`). `feasible_menu_is_safe` is demoted to
@@ -503,6 +503,8 @@ claim and for the retired "only binding constraint" slogan.
 | `no_skill_ratio_decides_quality_scarcity` | `0 < κ` | his word "arbitrary" (lines 1461-1464) is a quantifier: for **every** positive conversion ratio κ, the metric κ·skilled + plain ties an executable task ⟨5,10⟩ with an unexecutable one ⟨0,5κ+10⟩ against S₁ |
 | `rent_restores_the_ranking` | none | pricing the material at ρ, `valueAt ρ P > valueAt ρ Q ↔ 1 < ρ`: the gap is exactly ρ − 1, so his value ranking is a positive scarcity rent; the labour metric is the ρ = 1 slice. Rent *formation* is still not modelled |
 
+Eleven results here; eight depend on no axioms, two on `propext, Classical.choice, Quot.sound`, and one on `[propext]` alone, and the ledger's axiom column was re-read against `#print axioms` after the deletion. One result was **removed** by adversarial review: `unit_of_a_costs_one_hour` was `embodied 1 ⟨0, 1⟩ = 1 := rfl`, a definitional unfolding of our own definition carrying a docstring that credited Mises with it. Two were **renamed to what they assert**: `one_factor_world_metric_decides` → `hours_number_decides_the_material_free_slice` (its witness is wrong off the slice: at `S₀`, `⟨0, 2⟩` has `embodied 1 = 2 ≤ 9` and fails `fits`) and `mises_PQ_feasibility_differs` → `pq_feasibility_differs_at_S₀` (the separating supply is ours). And `metric_decides_iff_constant_on_fibres` is now labelled a known fact: it is the Prop-valued case of mathlib's `Function.FactorsThrough` (`Logic/Function/Basic.lean:846`, `factorsThrough_iff` at `:895`, both checked in the pinned tree); our axiom-free proof is kept, the discovery claim is not.
+
 
 # Counting the same surplus three times (`Econ/LossImputation.lean`)
 
@@ -557,7 +559,7 @@ what that difference contains.
 | `unit_value_strictly_decreasing` | none | scarcer is dearer, strictly, over the whole range |
 | `menger_total_value_rises_as_supply_falls` | none | **ours, not his**: two extra units cost twelve units of total value in his numbering |
 
-Eleven results here; all rest on `propext, Classical.choice, Quot.sound`, and the ledger's axiom column was re-read against `#print axioms` after the deletion. One result was **removed** by adversarial review: `unit_of_a_costs_one_hour` was `embodied 1 ⟨0, 1⟩ = 1 := rfl`, a definitional unfolding of our own definition carrying a docstring that credited Mises with it. Two were **renamed to what they assert**: `one_factor_world_metric_decides` → `hours_number_decides_the_material_free_slice` (its witness is wrong off the slice: at `S₀`, `⟨0, 2⟩` has `embodied 1 = 2 ≤ 9` and fails `fits`) and `mises_PQ_feasibility_differs` → `pq_feasibility_differs_at_S₀` (the separating supply is ours). And `metric_decides_iff_constant_on_fibres` is now labelled a known fact: it is the Prop-valued case of mathlib's `Function.FactorsThrough` (`Logic/Function/Basic.lean:846`, `factorsThrough_iff` at `:895`, both checked in the pinned tree); our axiom-free proof is kept, the discovery claim is not. Nothing about prices, exchange, other agents
+All ten: `[propext, Classical.choice, Quot.sound]`. Nothing about prices, exchange, other agents
 or money appears; those are later chapters and separate map rows.
 
 # Gate probe declarations

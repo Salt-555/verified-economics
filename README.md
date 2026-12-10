@@ -45,7 +45,7 @@ axioms each one rests on, for readers who want them.
 
 Economics argues in words, and words let the same theorem mean something slightly
 different on every page it appears on. So we write the claims down in a formal
-language and hand them to a proof assistant, which refuses to be charmed. It
+language and hand them to a proof assistant. It
 checks a proof against the rules of logic, line by line. If it accepts a theorem,
 the theorem follows from its stated assumptions with no gaps, no "it can be
 shown", and no appeal to intuition. Everything here rests on three standard
@@ -168,9 +168,9 @@ theorem reversed_tech_ratio_fails : ¬ ((120 : ℝ) / 100 < (1 : ℝ))
 
 ## 2. The interest rate is not a dial
 
-This one was an actual fight between Cambridge, England and Cambridge,
-Massachusetts in the 1960s, and it was settled with word games and authority
-rather than proof. The claim under attack is something economists say out loud:
+This result responds to the Cambridge capital controversy of the 1960s, between
+Cambridge, England and Cambridge, Massachusetts. The claim it addresses is one
+economists state often:
 capital is scarcer when the interest rate is high, and a lower interest rate
 makes producers switch to more capital-intensive methods.
 
@@ -182,9 +182,9 @@ steering technique choice smoothly — cannot be right in general. Not "has
 exceptions". Impossible as a general statement, and here is a case you can
 compute.
 
-What makes this worth a machine: the original debate was poisoned by treating "the
-amount of capital" as a single measurable quantity, which is exactly the
-assumption that begs the question. Nothing in this file is permitted to use an
+What makes this worth a machine: the original dispute rested on treating "the
+amount of capital" as a single measurable quantity, which is the assumption at
+issue. Nothing in this file is permitted to use an
 aggregate capital quantity at all.
 
 <details>
@@ -1940,16 +1940,15 @@ theorem one_equation_never_determines :
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
-different logical strength glued together under one name, attacked or defended as if they
-were a single thing. So we read the primary sources and wrote down every assertion with
+different logical strength glued together under one name and treated as if they
+were a single claim. So we read the primary sources and wrote down every assertion with
 mathematical content in it, one row per claim, and labelled each: **proved here**,
 **provable and not yet done**, **true by definition**, **empirical**, **refuted or
 dissolved**, or **blocked** because the library we build on cannot express it yet.
 
-That document is [`docs/austrian-map.md`](docs/austrian-map.md), and it is arguably more
-useful than any single theorem here, because it is the part that ends arguments instead of
-restarting them. Four of its findings are worth previewing, since each one is a place where
-the popular version of a position, on either side, does not survive contact with the text:
+That document is [`docs/austrian-map.md`](docs/austrian-map.md). Four of its findings are
+worth previewing, since each one is a place where the commonly repeated version of a
+claim does not match the source text:
 
 - **The calculation debate has a real theorem in it, and it is not about ownership.** What
   Mises actually gives is an example: two goods that each cost ten hours, one of them using
@@ -2000,7 +1999,6 @@ Theory of Money and Credit* is not in that book at all.
 - Two formulas in the Kiyotaki–Wright paper were unreadable in the copy we could
   access. Wherever a result eventually depends on them they will appear in the
   code as **named assumptions, visible in the theorem statement**, never as facts.
-  If we cannot read it, we do not get to believe it silently.
 - **The cost of prices in bits is not proved yet.** The follow-up to result 3 asks
   how much information those price-carrying messages must contain; the expected
   bound is logarithmic in the number of possible situations. It needs a
@@ -2033,7 +2031,6 @@ only as third-party copies with unreliable mathematics. Any theorem that would
 need one of those formulas carries it as a *named hypothesis* in the statement, so
 the dependency is visible in the type, and it is listed as unverified in
 [`docs/ledger.md`](docs/ledger.md). Discharging one requires a commit that says so.
-We do not quietly upgrade a guess.
 
 **A citation is a claim about a document, and we log who checked it.**
 [`docs/citations.md`](docs/citations.md) records, for every source, whether we
@@ -2124,8 +2121,8 @@ and we recorded the decision so nobody here re-litigates it.
 
 ## Check it yourself rather than trusting us
 
-Nothing requires trusting this README, or us, or even our checking script. The
-proof assistant is the authority.
+Nothing requires trusting this README, or us, or even our checking script. Correctness
+is decided by the proof assistant.
 
 ```bash
 lake build          # builds everything; fails if any proof is broken
@@ -2197,9 +2194,8 @@ claim that another repository contained a file that does not exist, and a refere
 to a chapter by an economist whose name appears zero times in the source it was
 cited from. Each is a permanent correction row with the evidence that killed it.
 
-We keep them because a repository that asks you to trust its rigor should show you
-the rigor failing and being repaired. A verification project whose error log is
-invisible is not verifying anything.
+We keep them visible so that a reader can check the corrections along with
+the results.
 
 ## Layout
 

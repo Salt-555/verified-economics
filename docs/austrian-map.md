@@ -1,20 +1,17 @@
 # The Austrian claims, one at a time
 
-Austrian economics is usually argued as a temperament: a school people either belong to
-or mock. That is a bad way to do mathematics, because the school is not one claim, it is
-a bundle of claims with radically different logical strength sitting under the same flag.
+Austrian economics is not a single claim. It is a bundle of claims with very different
+logical strength.
 Some of them are theorems about finite structures, provable in an afternoon. Some of them
 are empirical generalizations nobody has ever stated precisely. Some are statements about
 what a *definition* permits, which are neither empirical nor deep. And some turn out, on
 reading, to be claims about the reader's information budget rather than about the
 economy.
 
-So we did the boring thing. We opened the primary texts — not the summaries, not the
-polemics for either side — and listed every assertion that has mathematical content,
+We opened the primary texts and listed every assertion that has mathematical content,
 then asked of each: is this provable from its own assumptions, is it an identity, is it
 empirical, or is it a claim about a model rather than a claim about the world? The result
-is the table below. It is the most useful thing in this repository, because it is the
-part that ends arguments rather than relitigating them.
+is the table below.
 
 Nothing here is claimed to have been *proved* unless it has a row in
 [`docs/ledger.md`](ledger.md), which means a machine checked it. The labels are:
@@ -122,10 +119,10 @@ ourselves.
 
 ---
 
-## What we expect to find, and why that is the point
+## What we found
 
-Reading the sources rather than the fights produced three surprises worth stating
-outright, because they are the honest summary of the project's direction.
+Reading the sources produced three surprises worth stating, because they summarize
+the project's direction.
 
 The Austrian claims that survive formalization best are **not** the famous ones. The
 calculation argument survives as a theorem about when a one-factor metric ranks plans
@@ -145,8 +142,7 @@ says. Mises's ordinalism is right and the textbook treatment of cardinal utility
 careless; Samuelson proved Mises's point in 1939. Hayek's protocol claim is right in form
 and provably silent in size. The interest-rate mechanism that the Austrians cared about
 breaks on reswitching, which is a Cambridge-weapons result, and we found it *inside* our
-own reswitching file rather than by going looking for a fight.
+own reswitching file.
 
-That is what we mean by removing debate rather than joining it: the disagreements that
-survive being written down precisely are worth having, and most of the ones that people
-actually have do not survive being written down at all.
+Disagreements that survive being written down precisely are worth having; most of the
+ones people actually have do not survive being written down at all.

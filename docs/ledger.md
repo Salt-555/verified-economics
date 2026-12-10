@@ -1,17 +1,23 @@
 # Declaration ledger
 
-Axiom data below was transcribed by hand on 2026-12-02 from the `#print axioms`
-output of `bash scripts/check.sh` over `Econ/Ricardo.lean`, `Econ/Reswitching.lean`
-and `Verified/Check.lean`, plus one direct `lake env lean Econ/Prices.lean` run for
-the Nisan–Segal section (Lean 4.36.0, mathlib v4.36.0). The script prints the raw
-lines; it does not write this file, and this table is not regenerated automatically,
-so if the two ever disagree, trust the script. Declaration counts per file are
-checked against the audit lines by gate rule R4, so a theorem with no audit row
-fails the build.
+Axiom data below was transcribed by hand from the `#print axioms` output of
+`bash scripts/check.sh` (Lean 4.36.0, mathlib v4.36.0). The first pass on 2026-12-02
+covered `Econ/Ricardo.lean`, `Econ/Reswitching.lean` and `Verified/Check.lean`, plus
+one direct `lake env lean Econ/Prices.lean` run for the Nisan–Segal section; later
+sections were added as the corpus grew, from later runs of the same check. The script
+prints the raw lines; it does not write this file, and this table is not regenerated
+automatically, so if the two ever disagree, trust the script. Declaration counts per
+file are checked against the audit lines by gate rule R4, so a theorem with no audit
+row fails the build.
 
-**Every declaration below reports the same axiom set:**
-`[propext, Classical.choice, Quot.sound]` — Lean's standard three. No
-`sorryAx` anywhere, so no declaration rests on an unchecked step.
+**Every declaration below rests on at most Lean's standard three axioms**
+`[propext, Classical.choice, Quot.sound]` — an upper bound enforced by gate rule R3
+(a subset test), never an expected value. Most report all three, but the corpus is
+deliberately more constructive than that in places, and the rows below say so:
+`Medium.trades_symmetric` and `Medium.barter_is_not_a_medium` depend on **no axioms
+at all**, and several `Demand` and `Econ.Calculation` results rest on `[propext]` or
+`[propext, Quot.sound]` alone. No corpus declaration rests on `sorryAx`, so none
+rests on an unchecked step.
 
 | Declaration | What it needs | Reads as |
 |---|---|---|

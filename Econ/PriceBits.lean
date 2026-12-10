@@ -38,11 +38,12 @@ That consequence is carried as the named hypothesis `NormalizedStates`, visible 
 theorem statement that uses it, and listed as such in `docs/ledger.md`.
 
 **Prior art, checked 2026-12-10.** No machine-checked proof of the §4 counting results
-(Proposition 2, Corollary 1) was found in Lean, Rocq/Coq, or Isabelle outside this repository,
-whose own Nisan–Segal content before this file was Proposition 1 in `Econ/Prices.lean`
-(`docs/citations.md` §6 and C24; GitHub code search, arXiv, and archive.org returned zero on
-2026-12-10). The exact communication burden for `N > 2` is still stated as an open problem in
-the publisher's own text (ScienceDirect `S0022053105000311`). This file therefore claims only
+(Proposition 2, Corollary 1) was found in Lean or Isabelle outside this repository, whose own
+Nisan–Segal content before this file was Proposition 1 in `Econ/Prices.lean`. The Rocq/Coq side
+is covered only indirectly — the CoqEcon org was unreachable from this host, so "no Rocq
+formalization exists" is unestablished rather than a finding (`docs/citations.md` §6b and C24).
+GitHub code search, arXiv, and archive.org returned zero on 2026-12-10. The exact communication
+burden for `N > 2` is still stated as an open problem in the publisher's own text (ScienceDirect `S0022053105000311`). This file therefore claims only
 a formalization of the paper's finite (bit) branch in the heterogeneous setting — it does NOT
 claim to resolve the `N > 2` dimension problem, which is a different (and open) statement.
 
@@ -232,9 +233,10 @@ Definition 3 (normalization) and its fooling set `U*`. -/
 normalized state space cannot contain two distinct states between which each agent's utility
 differs only by a constant. The quantitative Definition 3 (a sup-norm inequality) is a ⚠
 reconstruction in `docs/citations.md` and is deliberately NOT encoded; this hypothesis carries
-only what Lemma 1's proof consumes. It is satisfiable exactly when the type representation is
-faithful (no two distinct types with the same utility function), which is the paper's setting,
-where an agent's type IS his utility function. -/
+only what Lemma 1's proof consumes. It implies the type representation is faithful (no two
+distinct types with the same utility function) and is strictly stronger — it also identifies
+types whose utilities differ by a nonzero constant. The paper's setting satisfies it, where an
+agent's type IS his utility function. -/
 def NormalizedStates (valuation : (i : N) → V i → K → ℝ) : Prop :=
   ∀ u u' : (i : N) → V i,
     (∀ i : N, ∃ c : ℝ, ∀ k : K, valuation i (u' i) k - valuation i (u i) k = c) →

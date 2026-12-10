@@ -2,7 +2,7 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and seventy-one theorems about how trade, prices, money and capital work, each one checked by
+One hundred and eighty-two theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
@@ -2311,7 +2311,7 @@ goes red if any fake failure slips through:
 | a smuggled axiom declaration | `FAIL R3 … axiom outside the allowed set: HiddenProbe.badAxiom` |
 | a theorem with no audit row | `FAIL R4 … N declarations but M '#print axioms' lines` |
 
-It also plants one genuinely clean file and goes red if *that* gets rejected,
+It also plants two genuinely clean files and goes red if *either* gets rejected,
 because a detector that fails everything is as useless as one that passes
 everything. Twice now this self-test caught a bug in the gate rather than in the
 mathematics, including the day it flagged our two best-behaved results for using

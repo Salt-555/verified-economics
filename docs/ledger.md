@@ -600,12 +600,15 @@ detectors discriminate instead of always failing. Same axiom set for all three.
 | Declaration | What it needs | Reads as |
 |---|---|
 | `sq_add_ge_four_mul` | none | `(a+b)² ≥ 4ab` for all real `a, b`; `nlinarith` off `sq_nonneg (a-b)` |
-| `gauss_sum` | none | `∑ i < n, i = n(n-1)/2`, Gauss 1786, via `finset_sum_Ico_consecutive` |
-| `two_dim_cs` | none | a 2×2 matrix with entries in `[0,1]` lies in `cs`; `Fin 2` is small enough for `decide`, so this is a fact about `Fin 2`'s cardinals, not linear algebra |
+| `gauss_sum` | none | `2 · ∑ k ≤ n, k = n(n+1)` — Gauss's triangular sum — proved by induction from scratch via `Finset.sum_range_succ` |
+| `two_dim_cs` | none | Cauchy–Schwarz in two dimensions: `(ac+bd)² ≤ (a²+b²)(c²+d²)` for all real `a,b,c,d`; `nlinarith` off `sq_nonneg (ad−bc)` |
 
 The six planted **failure** shapes live inside `scripts/check.sh` rather than in a
 source file: they are meant to fail, and a failing file left in the tree would break
 `lake build` permanently.
+
+# Wieser's imputation system (`Econ/ImputationSystem.lean`)
+
 ## Source: Wieser, *Natural Value* (1893), printed pp. 88-89 and 101
 
 `Econ/ImputationSystem.lean`. His three equations, his answer, and the case he warns

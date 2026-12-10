@@ -24,7 +24,7 @@ extraction used to read the paper drops mathematical glyphs.
 **Status of this file.** Proposition 1 is proved, both directions, as
 `Prices.prop1`: the First Welfare direction
 (`firstWelfare_of_priceEquilibrium`, `prop1_if`) and the price extraction
-(`prop1_onlyIf`), nine declarations with no `sorry`. Definition 2 (price
+(`prop1_onlyIf`), twelve declarations with no `sorry`. Definition 2 (price
 equilibrium) and the protocol machinery are transcribed. What the encoding does
 and does not carry of Definition 1 is in "Scope actually encoded" below.
 

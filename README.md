@@ -46,20 +46,29 @@ axioms each one rests on, for readers who want them.
 ## Start here: what this is
 
 Economics argues in words, and words let the same theorem mean something slightly
-different on every page it appears on. So we write the claims down in a formal
-language and hand them to a proof assistant. It
-checks a proof against the rules of logic, line by line. If it accepts a theorem,
-the theorem follows from its stated assumptions with no gaps, no "it can be
-shown", and no appeal to intuition. Everything here rests on three standard
-logical building blocks and nothing else: no hidden assumption, no placeholder
-steps.
+different on every page it appears on. This repository is a method for closing that
+gap. A claim is written down in a formal language and handed to a proof assistant,
+which checks the proof against the rules of logic, line by line. If it accepts a
+theorem, the theorem follows from its stated assumptions with no gaps, no "it can be
+shown", and no appeal to intuition. Everything here rests on three standard logical
+building blocks and nothing else: no hidden assumption, no placeholder steps.
 
-What comes back is a list of what survives, what collapses, and what turns out to
-depend on an assumption nobody noticed being made. A proof assistant does not make
-an economics claim true. It makes it impossible to be vague. Several famous
-arguments turn out, when you write down what they actually say, to be saying
-something different from what everybody remembered — and that is the interesting
-part of this repository, documented rather than hidden.
+The output is a claim sorted into one of six statuses — proved here, provable but not
+yet done, an identity, empirical, refuted or dissolved, or blocked on a missing piece
+of library. What the repo offers is the method that sorts them; the theorems are the
+evidence the method works. The standard does not vary by school: the same checker, the
+same honesty rules, the same gate. A claim that fails is recorded as refuted or
+dissolved, with the defeat named and the correction kept rather than deleted.
+
+A proof assistant does not make an economics claim true. It makes it impossible to be
+vague. Several famous arguments turn out, when you write down what they actually say,
+to be saying something different from what everybody remembered — and that is the
+interesting part of this repository, documented rather than hidden. The method is a
+starting point rather than a finished ledger. Once a claim is precise enough to check,
+the same machinery can surface the next question — what a model implies that nobody
+has stated, what a counterexample refutes, what two schools actually disagree about —
+and test it the same way. Building that generative step is where the work is heading;
+the results below are where it has reached.
 
 ## The results, at a glance
 

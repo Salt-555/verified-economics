@@ -18,10 +18,12 @@ for results too deep to prove by hand, not a requirement for contributing.
 
 ## The loop
 
-Results are added by a repeatable loop, not by dropping theorems in by hand. A claim
-enters the corpus only by completing these six steps.
+Results are added by a repeatable loop, not by dropping theorems in by hand. The loop
+is the repo's method and is meant to be reusable: the same neutral loop, run on a claim
+from any school, turns an argument into a checkable result or a recorded refusal. A
+claim enters the corpus only by completing these six steps.
 
-1. **Pick** a load-bearing open question.
+1. **Identify or generate** a load-bearing open question.
 2. **Check prior art.**
 3. **Draft and scope** the formal statement.
 4. **Prove or refute** it.
@@ -32,18 +34,33 @@ A claim that has not completed all six steps gets no ledger row, no fold-out, an
 line in the headline count. The queue, the rules, and the gate all exist to keep that
 true.
 
-### 1. Pick
+### 1. Identify or generate
 
-The queue is [`docs/austrian-map.md`](docs/austrian-map.md). Rows labelled
-**PROVABLE, NOT YET DONE** are the challenge list; **BLOCKED** rows name a missing
-library piece and wait for it. The depth here is Austrian and the Austrian claims are
-not finished, so new work belongs on that frontier first. The method itself is
-school-agnostic — a classical result like minimax already lives in
+A candidate claim enters the loop one of two ways.
+
+**Identify.** The queue is [`docs/austrian-map.md`](docs/austrian-map.md). Rows
+labelled **PROVABLE, NOT YET DONE** are the challenge list; **BLOCKED** rows name a
+missing library piece and wait for it. The depth here is Austrian and the Austrian
+claims are not finished, so new work belongs on that frontier first. The method itself
+is school-agnostic — a classical result like minimax already lives in
 `Econ/Minimax.lean` — and the map broadens to other traditions once the Austrian ones
 are resolved.
 
-When a row is picked, pin down in one sentence what the theorem would say and what it
-would not say. If you cannot, the row is not ready.
+**Generate.** The loop is a launchpad, not only a ledger: the machinery that checks a
+claim can surface the next one. Four sources, roughly in order of how often they pay:
+
+- *Formalization surfaces hidden assumptions.* Writing a claim down makes its premises
+  explicit; ask what follows from a premise nobody had stated.
+- *Model variation.* Change one assumption in a formalized model and see what the
+  checker says about the result.
+- *Counterexample search.* Attack a claimed law. A certified counterexample that bounds
+  it — "this holds exactly under condition X" — is a result in its own right.
+- *Cross-school comparison.* Two schools disagree; formalize both and isolate the
+  assumption difference underneath the disagreement.
+
+Either way, a candidate is not a claim until it is pinned down. Write one sentence
+stating what the theorem would say and what it would not say. If you cannot, it is not
+ready.
 
 ### 2. Check prior art
 

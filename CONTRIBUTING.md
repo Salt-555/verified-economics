@@ -8,6 +8,14 @@ statement — and to record each with machine-checked rigor where it is a theore
 [README](README.md) is the public face; this file is the working spec for the loop
 that fills it.
 
+## Before you start
+
+This is a Lean 4 + mathlib project; the pinned toolchain is in `lean-toolchain`, and
+the README's **check it yourself** section has the exact build and verify commands.
+Your proof is real when `bash scripts/check.sh` is green and its axiom audit is clean.
+A direct Lean proof is enough to take part — the proof-campaign machinery in step 4 is
+for results too deep to prove by hand, not a requirement for contributing.
+
 ## The loop
 
 Results are added by a repeatable loop, not by dropping theorems in by hand. A claim
@@ -28,10 +36,11 @@ true.
 
 The queue is [`docs/austrian-map.md`](docs/austrian-map.md). Rows labelled
 **PROVABLE, NOT YET DONE** are the challenge list; **BLOCKED** rows name a missing
-library piece and wait for it. Work the Austrian frontier to exhaustion before
-broadening the map to other traditions: the method below is school-agnostic (a
-classical result like minimax already lives in `Econ/Minimax.lean`), but the depth is
-Austrian and the Austrian claims are not finished.
+library piece and wait for it. The depth here is Austrian and the Austrian claims are
+not finished, so new work belongs on that frontier first. The method itself is
+school-agnostic — a classical result like minimax already lives in
+`Econ/Minimax.lean` — and the map broadens to other traditions once the Austrian ones
+are resolved.
 
 When a row is picked, pin down in one sentence what the theorem would say and what it
 would not say. If you cannot, the row is not ready.

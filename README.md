@@ -2481,6 +2481,7 @@ the results.
 | `Econ/Aggregate.lean` | the arithmetic behind "the impossibility is in the sum": jointly impossible plans, each individually sound, plus the rule that would prevent it and what that rule costs |
 | `Econ/Minimax.lean` | von Neumann's minimax theorem for finite zero-sum games, via Sion: the mixed-strategy saddle point that foundations the game-theoretic content (the Kiyotaki–Wright money work) |
 | `Verified/Check.lean` (3) | three throwaway true propositions whose job is to prove the audit works |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | how to contribute: the six-step loop, the honesty rules, the six status labels |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
 | [`docs/austrian-map.md`](docs/austrian-map.md) | **every Austrian claim we could find, one per row, labelled proved / provable / identity / empirical / refuted / blocked** |
 | `docs/citations.md` | provenance ledger, corrections and retractions kept |

@@ -2,12 +2,12 @@
 
 [![Lean Action CI](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Salt-555/verified-economics/actions/workflows/lean_action_ci.yml)
 
-One hundred and eighty-two theorems about how trade, prices, money and capital work, each one checked by
+One hundred and ninety-six theorems about how trade, prices, money and capital work, each one checked by
 a proof assistant rather than by a human reading a proof. The interesting part is
 not that a computer helped. It is that the claims below are no longer opinions
 about what a model says — they are theorems, and you can verify every one of them
 on your own laptop ([instructions below](#check-it-yourself-rather-than-trusting-us)).
-<!-- theorem-count: 182 -->
+<!-- theorem-count: 196 -->
 
 **Everything on this page is navigable, and nothing above a grey fold-out bar
 contains an equation.** The fold-outs hold the exact formal statements and the
@@ -32,6 +32,7 @@ axioms each one rests on, for readers who want them.
   - [13. The least important use sets the price of every unit](#13-the-least-important-use-sets-the-price-of-every-unit)
   - [14. Every bill paid in full: Wieser's system of imputation](#14-every-bill-paid-in-full-wiesers-system-of-imputation)
   - [15. How many bits must an efficient protocol carry](#15-how-many-bits-must-an-efficient-protocol-carry)
+  - [16. Every finite zero-sum game has a saddle point in mixed strategies](#16-every-finite-zero-sum-game-has-a-saddle-point-in-mixed-strategies)
 - [The whole Austrian program, claim by claim](#the-whole-austrian-program-claim-by-claim)
 - [What is not proved, said plainly](#what-is-not-proved-said-plainly)
 - [Two honesty rules, enforced by machinery](#two-honesty-rules-enforced-by-machinery)
@@ -79,6 +80,7 @@ part of this repository, documented rather than hidden.
 | [13](#13-the-least-important-use-sets-the-price-of-every-unit) | What a unit of a stock is worth is set by its least important use — and the numbers used to describe importance cannot change the answer | proved on Menger's own example: his four quoted values (7 units → 4, 5 → 6, 3 → 8, 1 → 10) come out of one definition rather than four stipulations, plus the exact point where a good stops being scarce | `Econ/MarginalValue.lean` (10) |
 | [14](#14-every-bill-paid-in-full-wiesers-system-of-imputation) | Pricing several cooperating things at once: the bills come to exactly the product's value, and one set of numbers is the only one that can | proved on Wieser's own three equations and his own answer (40, 60, 70), with the one-equation case that does not determine anything | `Econ/ImputationSystem.lean` (4) |
 | [15](#15-how-many-bits-must-an-efficient-protocol-carry) | How much information an efficient protocol must carry: the bit-cost lower bound behind result 3 | proved for the finite (bit) branch, over distinct per-agent types, with the normalization a named hypothesis; the dimension branch stays open | `Econ/PriceBits.lean` (11) |
+| [16](#16-every-finite-zero-sum-game-has-a-saddle-point-in-mixed-strategies) | Von Neumann's minimax theorem: every finite two-player zero-sum game has a saddle point in mixed strategies | proved; the theorem is classical (1928), the contribution is the machine-checked certificate and a simplex that fits Sion's API | `Econ/Minimax.lean` (14) |
 | — | "Debt can outgrow the income that services it, so it must eventually fail" | **assertion withdrawn**; model kept and quarantined | `drafts/DebtBands.lean` |
 
 ## 1. Better at everything, still needs to trade
@@ -2096,6 +2098,108 @@ theorem prop2_card_bound [Fintype M] (valuation : (i : N) → V i → K → ℝ)
 Axiom set of all eleven counted results: `propext, Classical.choice, Quot.sound`.
 </details>
 
+## 16. Every finite zero-sum game has a saddle point in mixed strategies
+
+Von Neumann's 1928 minimax theorem is the foundation of game theory: in any finite
+two-player zero-sum game — any payoff matrix, any finite number of moves per side —
+there is a pair of probability mixes over pure moves, one for each player, such that
+neither player can improve their expected payoff by switching unilaterally. The row
+player's best guaranteed outcome equals the column player's worst allowed outcome, and
+the saddle point achieves both.
+
+This file is not a new theorem, and it does not claim to be one. Von Neumann proved it
+in 1928, and mathlib's `Mathlib/Topology/Sion.lean` formalizes Sion's general minimax
+theorem. What was missing, and what this file supplies, is the finite matrix-game
+specialization with a simplex that fits Sion's `Set`-based hypotheses: mathlib's
+point-set simplex is deprecated at this pin, and its replacement is a type of formal
+convex combinations rather than a `Set`, so Sion cannot consume it directly. The file
+therefore defines its own `mixed n` simplex (the `mixed` and `pay` definitions are those
+of `drafts/SimplexSpike.lean`, verbatim), proves it convex, nonempty and compact,
+verifies Sion's four analytic obligations on the bilinear payoff, and instantiates the
+fixed-point theorem.
+
+Why it is in a repository about economics: game theory is the language in which the
+money and equilibrium questions are posed. `Econ/Medium.lean` formalizes the rules of
+the Kiyotaki–Wright search game; any future existence result for that game, or for the
+equilibrium objects the Austrian program keeps reaching for, stands on a minimax
+theorem of exactly this kind. This file is that foundation, machine-checked.
+
+What it does not claim: the theorem is classical, and the value here is the certificate,
+not the discovery. It contains no economic claim beyond game theory — no money, no
+prices, no institutions — and it says nothing about whether real players behave as if
+they found such a saddle point.
+
+<details>
+<summary><b>Exact statement and axioms (14 results)</b></summary>
+
+File: [`Econ/Minimax.lean`](Econ/Minimax.lean). The dimensions `m` and `n` are section
+variables (`variable {m n : ℕ}`); `mixed` and `pay` are the two definitions, and the
+remaining fourteen declarations are the counted theorems. Every declaration the file
+makes is listed below -- its signature as the file states it, with `@`-attribute lines
+and proof bodies dropped, as they are in every fold-out here.
+
+```lean
+noncomputable def mixed (n : ℕ) : Set (Fin n → ℝ)
+
+noncomputable def pay {m n : ℕ} (A : Fin m → Fin n → ℝ) (p : Fin m → ℝ) (q : Fin n → ℝ) : ℝ
+
+theorem nonempty_mixed (n : ℕ) [NeZero n] : (mixed n).Nonempty
+
+theorem convex_mixed (n : ℕ) : Convex ℝ (mixed n)
+
+theorem compact_mixed (n : ℕ) : IsCompact (mixed n)
+
+theorem pay_eq_dot (A : Fin m → Fin n → ℝ) (y : Fin n → ℝ) (x : Fin m → ℝ) :
+    pay A x y = ∑ i : Fin m, x i * ∑ j : Fin n, A i j * y j
+
+theorem pay_eq_dot_right (A : Fin m → Fin n → ℝ) (x : Fin m → ℝ) (y : Fin n → ℝ) :
+    pay A x y = ∑ j : Fin n, (∑ i : Fin m, x i * A i j) * y j
+
+theorem pay_left_combo (A : Fin m → Fin n → ℝ) (y : Fin n → ℝ) (x1 x2 : Fin m → ℝ)
+    (a b : ℝ) :
+    pay A (a • x1 + b • x2) y = a * pay A x1 y + b * pay A x2 y
+
+theorem pay_right_combo (A : Fin m → Fin n → ℝ) (x : Fin m → ℝ) (y1 y2 : Fin n → ℝ)
+    (a b : ℝ) :
+    pay A x (a • y1 + b • y2) = a * pay A x y1 + b * pay A x y2
+
+theorem continuous_pay_left (A : Fin m → Fin n → ℝ) (y : Fin n → ℝ) :
+    Continuous fun x : Fin m → ℝ => pay A x y
+
+theorem continuous_pay_right (A : Fin m → Fin n → ℝ) (x : Fin m → ℝ) :
+    Continuous fun y : Fin n → ℝ => pay A x y
+
+theorem lsc_pay_left (A : Fin m → Fin n → ℝ) (y : Fin n → ℝ) :
+    LowerSemicontinuousOn (fun x => pay A x y) (mixed m)
+
+theorem usc_pay_right (A : Fin m → Fin n → ℝ) (x : Fin m → ℝ) :
+    UpperSemicontinuousOn (fun y => pay A x y) (mixed n)
+
+theorem quasiconvex_pay_left (A : Fin m → Fin n → ℝ) (y : Fin n → ℝ) :
+    QuasiconvexOn ℝ (mixed m) fun x => pay A x y
+
+theorem quasiconcave_pay_right (A : Fin m → Fin n → ℝ) (x : Fin m → ℝ) :
+    QuasiconcaveOn ℝ (mixed n) fun y => pay A x y
+
+theorem exists_saddle_point_mixed {m n : ℕ} [NeZero m] [NeZero n] (A : Fin m → Fin n → ℝ) :
+    ∃ p ∈ mixed m, ∃ q ∈ mixed n,
+      IsSaddlePointOn (mixed m) (mixed n) (pay A) p q
+```
+
+The headline is `exists_saddle_point_mixed`: for every `m`-by-`n` real payoff matrix
+`A`, there exist mixes `p` in `mixed m` and `q` in `mixed n` such that
+`IsSaddlePointOn (mixed m) (mixed n) (pay A) p q` — no unilateral deviation helps either
+player. `mixed` and `pay` are the simplex and the bilinear expected payoff; the twelve
+lemmas between them are the simplex's convexity, nonemptiness and compactness, the
+payoff's bilinearity and continuity, and Sion's four analytic obligations
+(lower/upper semicontinuity, quasiconvexity, quasiconcavity), which the bilinear payoff
+discharges because it is affine in each argument.
+
+Axiom set of all fourteen counted results: `propext, Classical.choice, Quot.sound` — the
+ordinary background of mathlib, with nothing economics- or game-theory-specific smuggled
+in. No `sorry`; the audit rows are in `docs/ledger.md`.
+</details>
+
 ## The whole Austrian program, claim by claim
 
 Most arguments about Austrian economics are arguments about a bundle of claims with wildly
@@ -2375,6 +2479,7 @@ the results.
 | `Econ/ImputationSystem.lean` | Wieser's simultaneous imputation: his three equations and his answer, checked; the non-zero determinant that makes the answer unique; and the one-equation case where the accounts close and nothing is determined |
 | `Econ/Shape.lean` | malinvestment is not overinvestment: equal total outlays, one completable plan and one not, plus the proof that a total-only feasibility test cannot tell them apart |
 | `Econ/Aggregate.lean` | the arithmetic behind "the impossibility is in the sum": jointly impossible plans, each individually sound, plus the rule that would prevent it and what that rule costs |
+| `Econ/Minimax.lean` | von Neumann's minimax theorem for finite zero-sum games, via Sion: the mixed-strategy saddle point that foundations the game-theoretic content (the Kiyotaki–Wright money work) |
 | `Verified/Check.lean` (3) | three throwaway true propositions whose job is to prove the audit works |
 | `docs/ledger.md` | per-theorem ledger of assumptions and axioms |
 | [`docs/austrian-map.md`](docs/austrian-map.md) | **every Austrian claim we could find, one per row, labelled proved / provable / identity / empirical / refuted / blocked** |

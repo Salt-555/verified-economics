@@ -417,3 +417,31 @@ since re-checked in the files myself.
   GitHub org 404s, so CoqEcon is covered only indirectly (GitHub search, arXiv). Treat "no Rocq
   formalization exists" as unestablished rather than as a finding.
 
+## 7. Von Neumann minimax (`Econ/Minimax.lean`): sources, route, and novelty boundary
+
+**The theorem is classical; the file claims no discovery.** Von Neumann's minimax theorem
+for finite two-player zero-sum games is attributed to von Neumann (1928); the general
+version used as the route here is Sion (1958). Neither original was opened: no verbatim
+quotation is made anywhere in `Econ/Minimax.lean`, so there is no reconstruction-vs-encoded
+question. The route is mathlib's `Sion.exists_isSaddlePointOn`
+(`Mathlib/Topology/Sion.lean`), verified present at the pinned `v4.36.0` on 2026-12-10.
+
+**What the file adds.** The pinned mathlib formalizes Sion's general theorem but does not
+carry a finite matrix-game specialization as a standalone theorem, and its point-set simplex
+is deprecated at this pin (its replacement is a type of formal convex combinations, not a
+`Set`, so Sion's `Set`-based API cannot consume it). `Econ/Minimax.lean` therefore supplies
+its own `mixed n` simplex and the bilinear `pay`, and instantiates Sion. The `mixed` and
+`pay` definitions are those of `drafts/SimplexSpike.lean`, verbatim; that spike is the
+provenance and the reason the file exists.
+
+**Novelty boundary (checked, not assumed).** Against the pinned mathlib snapshot on
+2026-12-10: no finite matrix-game minimax specialization found (greps for the saddle-point
+and minimax names return only the general Sion theorems). A broader external sweep across
+other Lean/Coq economics libraries was NOT run for this file; the prior-art check is against
+the pin only. The honest claim is "machine-checked certificate for a classical theorem plus a
+Sion-compatible simplex," not "new theorem."
+
+**Audit.** All fourteen theorems depend on `[propext, Classical.choice, Quot.sound]`; no
+`sorry`; verified in-corpus (`lake env lean Econ/Minimax.lean`, 2026-12-10) and by the
+proof-finder certificate (verification id 1, both kernels accepted).
+

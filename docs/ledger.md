@@ -626,3 +626,39 @@ production is not formalized and not approached.
 | `one_equation_never_determines` | none | for `C = !![1, 1]` and `c = ![100]` there are `v ≠ w` with `C.mulVec v = c = C.mulVec w`: (40, 60) and (50, 50). Fewer bills than unknowns closes the books and determines nothing |
 
 All four depend on `[propext, Classical.choice, Quot.sound]` and nothing else; no `sorry`.
+
+# Von Neumann's minimax theorem (`Econ/Minimax.lean`)
+
+## Source: von Neumann (1928); Sion (1958); route via mathlib's `Sion.exists_isSaddlePointOn`
+
+`Econ/Minimax.lean`. Von Neumann's minimax theorem for finite two-player zero-sum games,
+proved by instantiating Sion's fixed-point theorem to the bilinear payoff on a hand-rolled
+simplex. The `mixed` and `pay` definitions are those of `drafts/SimplexSpike.lean`,
+verbatim; that spike settled the representation question (mathlib's point-set simplex is
+deprecated at this pin and its replacement is a type of formal convex combinations, not a
+`Set`, so it does not fit Sion's `Set`-based API). The theorem is classical and is not
+claimed as new; the contribution is the machine-checked certificate and the finite-game
+specialization, which the pinned mathlib does not carry as a standalone theorem. Neither
+original was opened — no verbatim quotation is made anywhere in the file — so there is no
+reconstruction-vs-encoded question; the route is mathlib's `Sion.exists_isSaddlePointOn`,
+verified present at the pin.
+
+| Declaration | What it needs | Reads as |
+|---|---|---|
+| defs: `Minimax.mixed`, `Minimax.pay` | definitions, not theorems | `mixed n` is the probability simplex on `Fin n` (nonnegative vectors summing to 1); `pay A p q` is the bilinear expected payoff of matrix game `A` when the row player mixes `p` and the column player mixes `q` |
+| `Minimax.nonempty_mixed` | `NeZero n` | the simplex on `n ≥ 1` pure strategies is inhabited: the uniform mix |
+| `Minimax.convex_mixed` | none | the simplex is convex |
+| `Minimax.compact_mixed` | none | the simplex is compact (closed inside the cube) |
+| `Minimax.pay_eq_dot` | none | the payoff re-associates to the row-major dot product |
+| `Minimax.pay_eq_dot_right` | none | the payoff re-associates to the column-major dot product |
+| `Minimax.pay_left_combo` | none | the payoff is affine in the row mix |
+| `Minimax.pay_right_combo` | none | the payoff is affine in the column mix |
+| `Minimax.continuous_pay_left` | none | the payoff is continuous in the row mix |
+| `Minimax.continuous_pay_right` | none | the payoff is continuous in the column mix |
+| `Minimax.lsc_pay_left` | none | Sion obligation: row payoff lower semicontinuous on the row simplex |
+| `Minimax.usc_pay_right` | none | Sion obligation: column payoff upper semicontinuous on the column simplex |
+| `Minimax.quasiconvex_pay_left` | none | Sion obligation: row payoff quasiconvex on the row simplex (affine, so sublevel sets convex) |
+| `Minimax.quasiconcave_pay_right` | none | Sion obligation: column payoff quasiconcave on the column simplex (affine, so superlevel sets convex) |
+| `Minimax.exists_saddle_point_mixed` | `NeZero m`, `NeZero n` | the headline: every finite matrix game has a saddle point in mixed strategies, via `Sion.exists_isSaddlePointOn` |
+
+All fourteen theorems depend on `[propext, Classical.choice, Quot.sound]` and nothing else; no `sorry`. The two nonemptiness hypotheses are load-bearing, not decoration: the battery `mixed 1` is inhabited and `mixed 0 = ∅` (both checkable by `decide`) shows the theorem would be vacuous on the empty game.

@@ -132,7 +132,8 @@ These are not style suggestions.
   honest docstring does not save an over-claiming identifier.
 - **Corrections stay visible.** Retracted claims are kept with their refutation rather
   than deleted; the deletion destroys the evidence that the correction happened.
-- **The gate must pass.** Commit locally; do not push without Salt's go-ahead.
+- **The gate must pass.** Nothing enters the corpus that `scripts/check.sh` has not
+  accepted. Committed work is pushed as it lands; the remote stays current.
 
 ## The status vocabulary
 

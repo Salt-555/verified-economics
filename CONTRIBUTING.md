@@ -133,7 +133,8 @@ These are not style suggestions.
 - **Corrections stay visible.** Retracted claims are kept with their refutation rather
   than deleted; the deletion destroys the evidence that the correction happened.
 - **The gate must pass.** Nothing enters the corpus that `scripts/check.sh` has not
-  accepted. Committed work is pushed as it lands; the remote stays current.
+  accepted. Run the gate yourself before you propose a result; a red gate means the work
+  is not ready, however good the proofs are.
 
 ## The status vocabulary
 
